@@ -72,6 +72,11 @@ export function getComparisonIndexFaqItems(locale: SupportedLocale): FaqItem[] {
           "Choose Better Resource Monitor if you want CPU, memory, storage, GPU, and network visible in the menu bar without fan, thermal, or sensor depth.",
       },
       {
+        question: "Should I use Activity Monitor or a menu bar monitor for local AI slowdowns?",
+        answer:
+          "Use a menu bar monitor to see when CPU use, system RAM use, or GPU activity changes while a local model runs. Use Activity Monitor to find which process is consuming CPU or memory, and check its Memory tab for Memory Pressure and Swap Used.",
+      },
+      {
         question: "When should I compare individual apps?",
         answer:
           "Use the [comparisons hub]({{comparisonUrl}}) when you are deciding between specific tools: [Stats]({{vsStatsUrl}}), [iStat Menus]({{vsIstatMenusUrl}}), or [Eul]({{vsEulUrl}}).",
