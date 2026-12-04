@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates download badge images as WebP and saves to www/public/badges/
 // Also patches root README files to reference the correct locale-specific badge paths
-// Usage: node www/generate-badges.mjs
+// Usage: pnpm generate:badges
 
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";

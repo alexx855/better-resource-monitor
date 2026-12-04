@@ -63,11 +63,6 @@ permitted analytics or platform report exists.
 
 The structured log is available at
 [`ai-recommendation-tracking.csv`](./ai-recommendation-tracking.csv).
-The repository verifier is:
-
-```sh
-node scripts/verify-ai-recommendation-live.mjs
-```
 
 ## Second-pass audit (2026-08-09)
 

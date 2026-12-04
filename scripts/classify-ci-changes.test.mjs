@@ -13,7 +13,7 @@ test("website, documentation and generated schemas avoid macOS builds", () => {
   assert.equal(requiresMacOSChecks([
     "www/src/pages/index.astro", "README.es.md", "CONTRIBUTING.md",
     "images/appstore/en/simplicity.png", "src-tauri/gen/schemas/desktop-schema.json",
-    ".github/dependabot.yml", "scripts/verify-pages-deployment.mjs",
+    ".github/dependabot.yml", "scripts/check-locale-parity.mjs",
   ]), false);
   assert.equal(requiresMacOSChecks([]), false);
 });

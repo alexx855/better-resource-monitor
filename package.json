@@ -46,7 +46,8 @@
     "build:www": "pnpm --filter www build",
     "preview:www": "pnpm --filter www preview",
     "check:www": "pnpm --filter www check",
-    "build:screenshots": "node scripts/build-screenshots.mjs"
+    "build:screenshots": "node scripts/build-screenshots.mjs",
+    "generate:badges": "pnpm --filter www generate:badges"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.4"
