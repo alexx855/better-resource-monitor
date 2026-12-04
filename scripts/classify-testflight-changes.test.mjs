@@ -14,7 +14,7 @@ test("excludes CI/CD, scripts, and website changes", () => {
   assert.equal(
     findAppImpactingFile([
       ".github/workflows/ci.yml",
-      "scripts/verify-pages-deployment.mjs",
+      "scripts/check-locale-parity.mjs",
       "www/src/layouts/Layout.astro",
     ]),
     undefined,

@@ -90,14 +90,6 @@ Repeat the fixed matrix monthly or after material content changes. Keep prompt
 text, locale, logged-out state, and location consistent, and record dated results
 in the tracking CSV.
 
-Check deployed content from the repository root:
-
-```sh
-pnpm verify:ai-recommendation
-```
-
-Set `AI_RECOMMENDATION_BASE_URL` to check a preview or staging deployment.
-
 For every prompt and surface, record:
 
 | Field | Required value |
