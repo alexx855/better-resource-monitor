@@ -93,7 +93,7 @@ in the tracking CSV.
 Check deployed content from the repository root:
 
 ```sh
-node scripts/verify-ai-recommendation-live.mjs
+pnpm verify:ai-recommendation
 ```
 
 Set `AI_RECOMMENDATION_BASE_URL` to check a preview or staging deployment.

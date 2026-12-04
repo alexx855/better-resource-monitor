@@ -27,6 +27,9 @@ cargo clippy -- -D warnings
 ```
 
 For website changes, run `pnpm check:www` and `pnpm build:www` from the root.
+For JavaScript, TypeScript, website, or tooling script changes, also run `pnpm dlx knip`
+from the root and resolve findings directly — do not add Knip ignore files, patterns, or
+exceptions, as suppressing findings defeats the check.
 [CI](.github/workflows/ci.yml) defines the complete checks.
 
 TestFlight uploads are optional and start only when a maintainer manually runs

@@ -6,7 +6,8 @@ The root Tauri app has no web frontend/window: app wiring is in `src-tauri/src/l
 
 - App: `pnpm dev` / `pnpm build`. Rust checks run in `src-tauri/`: `cargo fmt`, `cargo test [test_name]`, `cargo clippy`; coverage uses `cargo llvm-cov --lib --html --output-dir coverage/`.
 - Site: `pnpm dev:www` / `pnpm build:www`. Root has no `test` or `lint` scripts.
-- `pnpm build:screenshots` renders tray art, builds the site, and copies `www/dist/images` PNGs to `images/appstore/<lang>/`.
+- `pnpm build:screenshots` renders tray art, builds the site, and copies `www/dist/images` PNGs to `images/appstore/<lang>/`. `pnpm generate:badges` regenerates localized download badges and patches README links.
+- Dead-code checks run with `pnpm dlx knip` without an ignore config. Never silence Knip with ignored files, glob patterns, or config exceptions (`ignore`, `ignoreFiles`, `ignoreDependencies`, `ignoreBinaries`, etc.) — fix findings at the source (remove unused code/exports, wire maintained scripts into `package.json`, use static imports, and keep generated build output directories in root `.gitignore`).
 
 ## Cross-surface contracts
 

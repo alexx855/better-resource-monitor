@@ -1,6 +1,6 @@
 import { marketingCopy, siteMarketingLocales, type SiteMarketingLocale } from "./translations";
 
-export const locales = siteMarketingLocales;
+const locales = siteMarketingLocales;
 export type SupportedLocale = SiteMarketingLocale;
 export const localizedLocales = locales.filter((locale) => locale !== "en");
 export const comparisonPageKeys = ["vs-stats", "vs-eul", "vs-istat-menus"] as const;
@@ -10,7 +10,7 @@ export const internalSlugs = ["comparison", "privacy-policy", "terms"] as const;
 
 export type InternalSlug = (typeof internalSlugs)[number];
 
-export type LocalizedPageDescriptor =
+type LocalizedPageDescriptor =
   | { kind: "comparison-index" }
   | { kind: "legal"; slug: "privacy-policy" | "terms" };
 

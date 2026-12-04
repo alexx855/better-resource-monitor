@@ -13,6 +13,8 @@ dist
 dist-ssr
 .wrangler/
 .astro/
+src-tauri/target/
+src-tauri/gen/schemas/
 *.local
 
 # Editor directories and files
