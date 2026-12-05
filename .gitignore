@@ -33,7 +33,6 @@ src-tauri/gen/schemas/
 .dev.vars*
 !.dev.vars.example
 .gsc-config.json
-scripts/.build-number
 
 # App Store Connect credentials and provisioning artifacts
 *.p12

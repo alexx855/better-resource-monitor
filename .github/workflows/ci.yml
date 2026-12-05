@@ -67,6 +67,9 @@ jobs:
       - name: Audit JavaScript dependencies
         run: pnpm audit --prod --audit-level high
 
+      - name: Check release version parity
+        run: python3 scripts/check-release-version.py
+
       - name: Check locale parity
         run: node scripts/check-locale-parity.mjs
 
