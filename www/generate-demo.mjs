@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Generates an animated demo GIF of the macOS menu bar tray climbing into an
-// alert state (>= 81%) and recovering, using the real Rust tray renderer.
+// Generates an unboxed animated demo GIF of the macOS menu bar tray climbing
+// into an alert state (>= 81%) and recovering, plus the macOS-rounded web icon.
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, statSync } from "node:fs";
@@ -13,9 +13,8 @@ import sharp from "sharp";
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(ROOT, "..");
 const OUT_PATH = join(ROOT, "public", "better-resource-monitor.gif");
-
-const PAD_X = 16;
-const PAD_Y = 10;
+const ICON_SRC_PATH = join(REPO_ROOT, "src-tauri", "icons", "icon.png");
+const ICON_OUT_PATH = join(ROOT, "public", "icon.png");
 
 const FRAMES = [
   { mem: 54, cpu: 24, gpu: 18, storage: "19.5 GB", storageBytes: 19500000000, down: "0.8 MB", up: "0.1 MB", delay: 1000 },
@@ -31,7 +30,29 @@ const FRAMES = [
   { mem: 58, cpu: 29, gpu: 21, storage: "19.5 GB", storageBytes: 19500000000, down: "0.9 MB", up: "0.1 MB", delay: 850 },
 ];
 
+async function generateRoundedAppIcon() {
+  const size = 512;
+  const mask = Buffer.from(
+    `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${size}" height="${size}" rx="115" ry="115" fill="#fff"/></svg>`,
+  );
+
+  await sharp(ICON_SRC_PATH)
+    .resize(size, size)
+    .ensureAlpha()
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toFile(ICON_OUT_PATH);
+
+  const meta = await sharp(ICON_OUT_PATH).metadata();
+  assert.equal(meta.width, size);
+  assert.equal(meta.height, size);
+  assert.equal(meta.hasAlpha, true);
+  console.log(`Generated ${ICON_OUT_PATH} (${meta.width}x${meta.height}, rounded RGBA PNG)`);
+}
+
 async function main() {
+  await generateRoundedAppIcon();
+
   execFileSync("cargo", ["build", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon"], {
     cwd: REPO_ROOT,
     stdio: "inherit",
@@ -44,9 +65,6 @@ async function main() {
   try {
     let trayWidth;
     let trayHeight;
-    let canvasW;
-    let canvasH;
-    let innerBgPng;
     const rawFrames = [];
 
     for (let i = 0; i < FRAMES.length; i++) {
@@ -79,49 +97,22 @@ async function main() {
       if (trayWidth === undefined) {
         trayWidth = frameMeta.width;
         trayHeight = frameMeta.height;
-        canvasW = trayWidth + PAD_X * 2;
-        canvasH = trayHeight + PAD_Y * 2;
-        innerBgPng = await sharp({
-          create: {
-            width: canvasW - 2,
-            height: canvasH - 2,
-            channels: 4,
-            background: { r: 18, g: 22, b: 24, alpha: 1 },
-          },
-        })
-          .png()
-          .toBuffer();
       } else {
         assert.equal(frameMeta.width, trayWidth, `Frame ${i} width mismatch`);
         assert.equal(frameMeta.height, trayHeight, `Frame ${i} height mismatch`);
       }
 
-      const raw = await sharp({
-        create: {
-          width: canvasW,
-          height: canvasH,
-          channels: 4,
-          background: { r: 40, g: 49, b: 54, alpha: 1 },
-        },
-      })
-        .composite([
-          { input: innerBgPng, left: 1, top: 1 },
-          { input: framePath, left: PAD_X, top: PAD_Y },
-        ])
-        .ensureAlpha()
-        .raw()
-        .toBuffer();
-
-      assert.equal(raw.length, canvasW * canvasH * 4, `Frame ${i} raw buffer length mismatch`);
+      const raw = await sharp(framePath).ensureAlpha().raw().toBuffer();
+      assert.equal(raw.length, trayWidth * trayHeight * 4, `Frame ${i} raw buffer length mismatch`);
       rawFrames.push(raw);
     }
 
     await sharp(Buffer.concat(rawFrames), {
       raw: {
-        width: canvasW,
-        height: canvasH * FRAMES.length,
+        width: trayWidth,
+        height: trayHeight * FRAMES.length,
         channels: 4,
-        pageHeight: canvasH,
+        pageHeight: trayHeight,
       },
     })
       .gif({
@@ -135,8 +126,8 @@ async function main() {
 
     const outMeta = await sharp(OUT_PATH, { animated: true }).metadata();
     assert.equal(outMeta.format, "gif");
-    assert.equal(outMeta.width, canvasW);
-    assert.equal(outMeta.pageHeight, canvasH);
+    assert.equal(outMeta.width, trayWidth);
+    assert.equal(outMeta.pageHeight, trayHeight);
     assert.equal(outMeta.pages, FRAMES.length);
     assert.equal(outMeta.loop, 0);
 

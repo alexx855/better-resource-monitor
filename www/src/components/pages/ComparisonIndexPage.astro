@@ -136,13 +136,15 @@ const faqItems = [
 
   .comparison-card {
     color: var(--c-text);
+    background: var(--c-surface);
+    border: var(--border-width) solid color-mix(in srgb, var(--c-border) 55%, transparent);
+    border-top: var(--border-width-thick) solid var(--c-border);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     min-block-size: 0;
     padding: var(--space-5);
     text-decoration: none;
-    border-top: var(--border-width-thick) solid var(--c-border);
   }
 
   @media (min-width: 820px) {

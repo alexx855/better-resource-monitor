@@ -100,19 +100,17 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
   - **Default**: Transparent background, `0` padding, no shadow (`box-shadow: none`).
   - **Hover / Active**: `translateY(-2px)` on fine-pointer hover; `scale(0.98)` on `:active`.
 - **Content Panels (`.content-panel`)**:
-  - `1px solid var(--c-border)`, `background: var(--c-surface-alt)`, `color: var(--c-text)`, square `0px` corners. Never nest a bordered card or bordered `<pre>` inside another `.content-panel`.
-- **Framed Menu Bar Specimen (`.tray-specimen`)**:
-  - Full-span `1px` framed `--c-surface` container with `--c-text`, `10px` orange corner ticks (`::before` / `::after`), and `border-color: var(--c-border-strong)` on fine-pointer hover. Renders the `1071×63` animated live menu bar GIF (`better-resource-monitor.gif`) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to the static `1039×86` PNG (`better-resource-monitor-storage.png`), and conditional preload on `prefers-reduced-motion: no-preference`.
+  - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on surface contrast (`#1b2124` over `#121618`) rather than heavy 4-sided borders. Never nest bordered boxes inside boxes.
+- **Menu Bar Live Preview (`.tray-specimen`)**:
+  - Seamless borderless flex container (`margin: 0 0 var(--space-6); padding: 0; background: transparent; border: 0;`) displaying the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #121618` so normal frames sit invisibly against the canvas and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to the static `1039×86` PNG (`better-resource-monitor-storage.png`), and conditional preload on `prefers-reduced-motion: no-preference`.
 - **Comparison Tables (`.table-scroll`)**:
-  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`.
-  - Sticky column headers (`thead th`) and sticky left row headers (`tbody th`).
-  - Column 2 (`Better Resource Monitor`) uses `3px solid var(--c-brand)` top border on `thead th:nth-child(2)` and `--c-brand-tint` on body cells (`--c-brand-tint-strong` on row hover).
+  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with horizontal row hairlines only (and a subtle `1px` right divider on sticky column 1).
+  - Column 2 (`Better Resource Monitor`) uses `2px solid var(--c-brand)` top border on `thead th:nth-child(2)` and `--c-brand-tint` on body cells (`--c-brand-tint-strong` on row hover).
 - **Code Workbench & Copy Button (`.code-panel` + `.copy-button`)**:
-  - `.code-panel` hosts a `--c-surface` top bar and a flush `--c-bg` `<pre>` inside (no inner border).
-  - `.copy-button` uses `white-space: nowrap; min-block-size: 32px; min-inline-size: 44px; border: 1px solid var(--c-border); background: var(--c-surface-alt); color: var(--c-text);` with `.copy-button:hover` (`border-color: var(--c-brand); transform: translateY(-1px)`), `:active` (`scale(0.96)`), `:disabled` (`opacity: 0.55; cursor: not-allowed`), and Invoker Command (`command="--copy"`) icon swap + sibling `role="status"` live region.
+  - Unboxed `.code-panel` with a flush `--c-surface` `<pre>` directly beneath an unbordered title/copy bar.
+  - `.copy-button` uses `white-space: nowrap; min-block-size: 32px; min-inline-size: 44px; border: 1px solid color-mix(in srgb, var(--c-border) 65%, transparent); background: var(--c-surface); color: var(--c-text);` with `:hover`, `:active`, `:disabled`, and Invoker Command (`command="--copy"`) icon swap + sibling `role="status"` live region.
 - **Native FAQ Disclosures (`.faq-disclosure`)**:
-  - Non-exclusive `<details>` / `<summary>` (first item `open` by default, zero headings inside `<summary>`).
-  - Left-aligned rotating chevron `::before` mask, `1px` hairline border (`.faq-disclosure[open]` shifts to `border-color: var(--c-brand)` and `--c-surface-alt`), progressive `::details-content` height animation (`220ms ease-out`).
+  - Non-exclusive `<details>` / `<summary>` open bottom-ruled accordion rows (`border: 0; border-bottom: 1px solid ...;`, shifting bottom rule to `var(--c-brand)` when `[open]`, first item `open` by default, zero headings inside `<summary>`).
 - **Comparison Index Cards (`.comparison-card`)**:
   - `.content-panel` cards with `4px solid var(--c-border)` top rule shifting to `var(--c-brand)` and `-2px` lift on fine-pointer hover; internal `grid-template-rows: subgrid` aligns titles, descriptions, and bottom-left `.card-link` actions across asymmetric 3-column desktop tracks (`1.18fr 1fr 1fr`).
 
@@ -120,11 +118,11 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 
 ## 5. Layout Principles
 
-- **Architectural Sheet**: Centered `1200px` (`--max-width`) container (`.spec-sheet`) with `1px` `--c-border-subtle` side rails on viewports `>= 1240px`.
+- **Layout Sheet**: Centered `1200px` (`--max-width`) `.spec-sheet` on clean `#121618` canvas without outer drafting grid lines or vertical side-rail boxes.
 - **Overflow Prevention**: `overflow-x: clip` on both `html` and `body`; never `overflow-x: hidden` and never `100vw`. Image-bearing and text grid tracks always use `minmax(0, 1fr)`.
-- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` separated by `1px solid var(--c-border)` horizontal rules (`.spec-band`).
+- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` separated by quiet `1px` low-contrast horizontal rules (`.spec-band`).
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
-  1. **Hero Stage**: Balanced topbar (`32×32` app icon mark on the left, locale switcher on the right) → full-span framed `.tray-specimen` (animated `1071×63` live menu bar GIF with `<picture>` reduced-motion fallback) → asymmetric **8/4 split** (`h1` + tagline vs. centered orange-topped download badge dock).
+  1. **Hero Stage**: Unbordered topbar (`36×36` macOS-rounded app icon mark on the left, locale switcher on the right) → seamless unboxed `1039×43` `.tray-specimen` live menu bar GIF (`<picture>` reduced-motion fallback) → asymmetric **8/4 split** (`h1` + tagline vs. unboxed right-aligned download badges).
   2. **Comparison & Proof Matrix**: Asymmetric **4/8 header** (title + 3-up quick-start links) → full-span sticky comparison ledger + fused footnote bar.
   3. **Why & Alerts**: Asymmetric **7/5 split** pairing the enlarged Why lead prose beside the orange-topped Alerts specification panel.
   4. **Best Fit**: Symmetric **6/6 decision matrix** contrasting Better Resource Monitor (`--c-brand-tint`) against deeper sensor tools (`--c-surface`).
@@ -136,12 +134,11 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 
 ## 6. Depth & Elevation
 
-Depth comes strictly from **surface lightness steps and `1px` hairline borders** — never drop shadows, glassmorphism, or radial blurs.
+Depth comes from **subtle surface lightness steps and quiet horizontal hairlines** — never stacked boxes-over-boxes, drop shadows, glassmorphism, or blur filters.
 
-1. **Level 0 — Canvas (`#121618`)**: Viewport background and inset code blocks.
-2. **Level 1 — Sheet & Structural Containers (`#1b2124` + `1px` `#38444a`)**: `.tray-specimen`, `.hero-actions`, `.decision-panel--secondary`, `.compat-panel`, `.code-panel__bar`, `.site-footer`, closed `.faq-disclosure`.
-3. **Level 2 — Elevated Panels & Sticky Chrome (`#232b2f` + `1px` `#38444a`)**: `.content-panel`, `thead th`, open `.faq-disclosure`, `.copy-button`.
-4. **Level 3 — Signal Emphasis (`--c-brand-tint` / `--c-brand` top accent / `4px` focus ring)**: Featured table column, primary Best Fit panel, open FAQ border, active actions.
+1. **Level 0 — Canvas (`#121618`)**: Viewport background, comparison tables, FAQ rows, unboxed hero badges, compatibility prose, and credits.
+2. **Level 1 — Quiet Tonal Surfaces (`#1b2124`)**: `.thesis-alerts`, `.decision-panel--secondary`, `<pre>` code blocks, and `.comparison-card`.
+3. **Level 2 — Signal Emphasis (`--c-brand-tint` / `--c-brand` top accent / `4px` focus ring)**: Featured table column, primary Best Fit panel, open FAQ bottom rule, and `.thesis-alerts` top rule.
 
 ---
 

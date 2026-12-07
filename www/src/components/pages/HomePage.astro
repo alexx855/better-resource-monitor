@@ -39,7 +39,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
   preloadImageMedia="(prefers-reduced-motion: no-preference)"
 >
   <style is:global>
-    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: framed animated macOS menu bar normal and warning GIF with reduced-motion fallback */
+    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: unboxed live macOS menu bar normal and warning GIF over seamless #121618 ground */
     .home-sheet {
       padding-block-end: var(--space-5);
     }
@@ -54,7 +54,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     /* ── Hero Band ──────────────────────────────────────────────────────── */
     .hero-band {
-      padding-block: var(--space-4) var(--band-pad-y);
+      padding-block: var(--space-5) var(--band-pad-y);
     }
 
     .hero-topbar {
@@ -63,15 +63,13 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
-      padding-block-end: var(--space-3);
-      margin-block-end: var(--space-4);
-      border-bottom: var(--border-width) solid var(--c-border);
+      margin-block-end: var(--space-5);
     }
 
     .hero-mark {
       display: block;
-      inline-size: 32px;
-      block-size: 32px;
+      inline-size: 36px;
+      block-size: 36px;
       flex-shrink: 0;
     }
 
@@ -97,40 +95,15 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       }
     }
 
-    /* Framed full-span macOS menu bar specimen */
+    /* Seamless borderless macOS menu bar live preview */
     .tray-specimen {
-      position: relative;
-      margin: 0 0 var(--space-5);
-      padding: clamp(var(--space-2), 1.6vw, var(--space-4));
-      background: var(--c-surface);
-      color: var(--c-text);
-      border: var(--border-width) solid var(--c-border);
+      margin: 0 0 var(--space-6);
+      padding: 0;
+      background: transparent;
+      border: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .tray-specimen::before,
-    .tray-specimen::after {
-      content: "";
-      position: absolute;
-      inline-size: 10px;
-      block-size: 10px;
-      pointer-events: none;
-    }
-
-    .tray-specimen::before {
-      inset-block-start: -1px;
-      inset-inline-start: -1px;
-      border-top: 2px solid var(--c-brand);
-      border-left: 2px solid var(--c-brand);
-    }
-
-    .tray-specimen::after {
-      inset-block-end: -1px;
-      inset-inline-end: -1px;
-      border-bottom: 2px solid var(--c-brand);
-      border-right: 2px solid var(--c-brand);
     }
 
     .tray-specimen picture {
@@ -145,17 +118,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       block-size: auto;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .tray-specimen {
-        transition: border-color var(--transition-fast);
-      }
-
-      .tray-specimen:hover {
-        border-color: var(--c-border-strong);
-      }
-    }
-
-    /* Asymmetric 7/5 hero split */
+    /* Asymmetric 8/4 hero split */
     .hero-stage {
       align-items: center;
     }
@@ -183,18 +146,16 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     .hero-actions {
       grid-column: 1 / -1;
-      padding: var(--space-4) var(--space-5);
-      background: var(--c-surface);
-      color: var(--c-text);
-      border: var(--border-width) solid var(--c-border);
-      border-top: var(--border-width-thick) solid var(--c-brand);
+      padding: 0;
+      background: transparent;
+      border: 0;
     }
 
     .hero-badges {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: var(--space-4);
     }
 
@@ -221,7 +182,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
       .hero-badges {
         flex-direction: column;
-        align-items: center;
+        align-items: flex-end;
         justify-content: center;
         gap: var(--space-3);
       }
@@ -332,6 +293,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     .thesis-alerts {
       grid-column: 1 / -1;
       padding: var(--space-5);
+      border: 0;
       border-top: var(--border-width-thick) solid var(--c-brand);
     }
 
@@ -376,7 +338,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     .decision-panel--primary {
       background: var(--c-brand-tint);
       color: var(--c-text);
-      border-color: var(--c-border-strong);
+      border: 0;
     }
 
     .decision-panel--primary p {
@@ -386,6 +348,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     .decision-panel--secondary {
       background: var(--c-surface);
       color: var(--c-text);
+      border: 0;
     }
 
     @media (min-width: 640px) {
@@ -427,10 +390,12 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .compat-panel {
-      padding: var(--space-4) var(--space-5);
-      background: var(--c-surface);
+      padding: var(--space-4) 0 0;
+      margin-block-start: var(--space-4);
+      background: transparent;
       color: var(--c-text);
-      border: var(--border-width) solid var(--c-border);
+      border: 0;
+      border-top: var(--border-width) solid color-mix(in srgb, var(--c-border) 38%, transparent);
     }
 
     .compat-panel h3 {
@@ -465,6 +430,8 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     .code-panel {
       min-inline-size: 0;
+      background: transparent;
+      border: 0;
     }
 
     .code-panel__bar {
@@ -473,10 +440,10 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
-      padding: var(--space-3) var(--space-4);
-      background: var(--c-surface);
+      padding: 0 0 var(--space-3);
+      background: transparent;
       color: var(--c-text);
-      border-bottom: var(--border-width) solid var(--c-border);
+      border: 0;
     }
 
     .code-panel__bar h3 {
@@ -486,13 +453,13 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .code-panel__body {
-      padding: var(--space-4) var(--space-5);
+      padding: 0;
     }
 
     .code-panel__body pre {
       margin-block: var(--space-3);
       border: 0;
-      background: var(--c-bg);
+      background: var(--c-surface);
       color: var(--c-text);
     }
 
@@ -522,8 +489,8 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       letter-spacing: 0;
       white-space: nowrap;
       color: var(--c-text);
-      background: var(--c-surface-alt);
-      border: var(--border-width) solid var(--c-border);
+      background: var(--c-surface);
+      border: var(--border-width) solid color-mix(in srgb, var(--c-border) 65%, transparent);
       padding: var(--space-2) var(--space-3);
       min-inline-size: 44px;
       min-block-size: 32px;
@@ -615,15 +582,15 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     .faq-outro {
       margin-block-start: var(--space-5);
-      padding: var(--space-4) var(--space-5);
-      border: var(--border-width) solid var(--c-border);
-      background: var(--c-surface);
-      color: var(--c-text);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--c-text-dim);
     }
 
     .faq-outro p {
       font-size: var(--fs-sm);
-      color: var(--c-text);
+      color: var(--c-text-dim);
       margin: 0;
     }
 
@@ -648,17 +615,17 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       list-style: none;
       margin: 0;
       padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: var(--space-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-6);
     }
 
     .credits-list li {
       margin: 0;
-      padding: var(--space-4);
-      background: var(--c-surface);
-      color: var(--c-text);
-      border: var(--border-width) solid var(--c-border);
+      padding: var(--space-1) 0;
+      background: transparent;
+      color: var(--c-text-dim);
+      border: 0;
       font-size: var(--fs-sm);
     }
 
@@ -677,7 +644,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     <!-- Band 00: Masthead, Full-Span Menu Bar Specimen & Asymmetric Hero -->
     <section class="spec-band spec-band--first hero-band">
       <div class="hero-topbar">
-        <img class="hero-mark" src="/icon.png" alt="" width="32" height="32" decoding="async" />
+        <img class="hero-mark" src="/icon.png" alt="" width="36" height="36" decoding="async" />
         <Fragment set:html={hero.languageSwitcherHtml} />
       </div>
 
@@ -769,7 +736,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
           <div class="install-intro">
             <Fragment set:html={installation.introHtml} />
           </div>
-          <div class="compat-panel content-panel">
+          <div class="compat-panel">
             <h3 id={installation.compatibility.id}>{installation.compatibility.title}</h3>
             <Fragment set:html={installation.compatibility.bodyHtml} />
           </div>
@@ -777,7 +744,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
         <div class="install-commands">
           {installation.commands.map((cmd) => (
-            <div class="code-panel content-panel">
+            <div class="code-panel">
               <div class="code-panel__bar">
                 <h3 id={cmd.id}>{cmd.title}</h3>
                 <span class="copy">
@@ -815,7 +782,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       </div>
       <div class="faq-grid">
         {istatFaq.items.map((item, index) => (
-          <details class="faq-disclosure content-panel" open={index === 0}>
+          <details class="faq-disclosure" open={index === 0}>
             <summary id={item.id}>{item.question}</summary>
             <div class="faq-answer">
               <Fragment set:html={item.answerHtml} />
