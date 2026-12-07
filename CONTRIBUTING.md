@@ -27,6 +27,10 @@ cargo clippy -- -D warnings
 ```
 
 For website changes, run `pnpm check:www` and `pnpm build:www` from the root.
+For JavaScript, TypeScript, website, or tooling script changes, also run `pnpm dlx knip`
+from the root. Adding Knip config files, `package.json#knip` blocks, or any ignore/exclude
+rules is forbidden (enforced by `scripts/knip-policy.test.mjs`) — delete unused files,
+scripts, exports, or dependencies instead of suppressing findings.
 [CI](.github/workflows/ci.yml) defines the complete checks.
 
 TestFlight uploads are optional and start only when a maintainer manually runs

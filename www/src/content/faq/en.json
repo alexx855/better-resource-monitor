@@ -8,7 +8,7 @@
     {
       "id": "best-fit",
       "question": "Who is Better Resource Monitor for?",
-      "answer": "It is for Mac users who want a lightweight, always-visible menu bar view of CPU, memory, storage, GPU, and network usage without admin prompts or telemetry. It works on Intel and Apple Silicon Macs running macOS 13 or newer."
+      "answer": "Better Resource Monitor is for Apple Silicon and Intel Mac users who want an always-visible menu bar summary of CPU, memory, storage, GPU, and network usage. It runs on macOS 13 or later without admin prompts or telemetry."
     },
     {
       "id": "not-best-fit",
@@ -32,8 +32,8 @@
     },
     {
       "id": "gpu-monitoring",
-      "question": "How does GPU monitoring work?",
-      "answer": "On macOS, it reads device utilization from Apple Silicon GPUs through Apple's public IOAccelerator API. That keeps GPU monitoring available in both the App Store and GitHub versions without relying on private APIs or sudo."
+      "question": "What GPU and memory readings does Better Resource Monitor show?",
+      "answer": "The menu bar shows how busy the Apple Silicon GPU is and how much system RAM is in use as two separate percentages. The App Store and GitHub builds both read GPU utilization through Apple’s public IOAccelerator API. For the Memory Pressure graph, open the Memory tab in Activity Monitor."
     },
     {
       "id": "privacy",
@@ -52,8 +52,8 @@
     },
     {
       "id": "activity-monitor",
-      "question": "Is Better Resource Monitor a macOS Activity Monitor alternative?",
-      "answer": "It is an always-visible menu bar companion for quick glances at CPU, memory, storage, GPU, and network usage. It does not replace Activity Monitor's detailed process list or full-window tools; open Activity Monitor when you need to inspect or manage individual processes."
+      "question": "Is there a free, open-source menu bar alternative to Activity Monitor on Mac?",
+      "answer": "Better Resource Monitor is a free, open-source app for keeping CPU, memory, storage, GPU, and network usage visible in the menu bar. Open Activity Monitor when you need to see which process is using those resources or stop a process."
     }
   ]
 }

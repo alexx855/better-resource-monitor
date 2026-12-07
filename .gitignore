@@ -13,6 +13,8 @@ dist
 dist-ssr
 .wrangler/
 .astro/
+src-tauri/target/
+src-tauri/gen/schemas/
 *.local
 
 # Editor directories and files
@@ -31,7 +33,6 @@ dist-ssr
 .dev.vars*
 !.dev.vars.example
 .gsc-config.json
-scripts/.build-number
 
 # App Store Connect credentials and provisioning artifacts
 *.p12

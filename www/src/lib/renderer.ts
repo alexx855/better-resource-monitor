@@ -1,5 +1,5 @@
 import satori from "satori";
-import { createRequire } from "node:module";
+import { Resvg } from "@resvg/resvg-js";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -16,8 +16,6 @@ export const imageBackgroundStyle = {
     "url(\"data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 55.5H56M55.5 0V56' stroke='%2322272F' stroke-width='1'/%3E%3C/svg%3E\")",
   backgroundSize: "56px 56px",
 };
-
-const require = createRequire(import.meta.url);
 
 type FontAsset =
   | "JetBrainsMono-Regular.ttf"
@@ -67,8 +65,6 @@ export async function renderImage(
 
   const svg = await satori(element, { width, height, fonts });
 
-  const resvgPackage = "@resvg/resvg-js";
-  const { Resvg } = require(resvgPackage);
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
   });

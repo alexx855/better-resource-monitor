@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-// Enforces the structural half of the locale invariant documented in
-// AGENTS.md: website locales (www/src/lib/marketing-copy.json) drive the
-// canonical set, and every other locale-bearing surface (content collections,
-// READMEs, the app's i18n prefix map) must cover exactly that set.
-// Translated wording still needs human review.
-
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +25,24 @@ if (!locales.includes("en")) {
   fail(`canonical locale set ${JSON.stringify(locales)} must include "en"`);
 }
 console.log(`canonical locales: ${locales.join(", ")}`);
+
+// Each tag becomes a route suffix and an App Store screenshot directory.
+const screenshotTags = new Map();
+for (const [locale, { screenshotLang }] of Object.entries(marketingCopy)) {
+  let tag;
+  if (typeof screenshotLang === "string") {
+    try {
+      [tag] = Intl.getCanonicalLocales(screenshotLang);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+  if (!tag) fail(`invalid screenshotLang for "${locale}": ${JSON.stringify(screenshotLang)}`);
+  if (screenshotTags.has(tag)) {
+    fail(`duplicate screenshotLang "${tag}" for "${screenshotTags.get(tag)}" and "${locale}"`);
+  }
+  screenshotTags.set(tag, locale);
+}
 
 // 2. Every locale object mirrors en's key set (one level deep for nested objects).
 const enCopy = marketingCopy.en;

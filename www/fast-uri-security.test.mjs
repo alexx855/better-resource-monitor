@@ -3,11 +3,11 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 // Resolve through the owning packages so this works with pnpm's isolated layout.
-let require = createRequire(import.meta.url);
+let requireDependency = createRequire(import.meta.url);
 for (const dependency of ["@astrojs/check", "@astrojs/language-server", "volar-service-yaml", "yaml-language-server", "ajv"]) {
-  require = createRequire(require.resolve(dependency));
+  requireDependency = createRequire(requireDependency.resolve(dependency));
 }
-const fastUri = require("fast-uri");
+const fastUri = requireDependency("fast-uri");
 
 test("rejects backslash authority introducers before URL policy can diverge", () => {
   const baseUrl = "https://allowed.com/";
