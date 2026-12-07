@@ -3,7 +3,6 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { getAlternateLinks, getLocaleMeta } from "./lib/site";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
 
 const productionOrigin = "https://better-resource-monitor.alexpedersen.dev";
@@ -24,7 +23,6 @@ function assertNoExecutableHtml(html: string, source: string) {
 
 const homeReadmeLabels = {
   en: {
-    languages: "Choose language",
     comparison: "Menu bar monitor comparison",
     preview: "Example menu bar readings for CPU, memory, storage, GPU, and network in normal and warning states",
     copy: "Copy",
@@ -33,7 +31,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Failed",
   },
   es: {
-    languages: "Elegir idioma",
     comparison: "Comparación de monitores para la barra de menús",
     preview: "Ejemplos en la barra de menús de CPU, memoria, almacenamiento, GPU y red en estado normal y de alerta",
     copy: "Copiar",
@@ -42,7 +39,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Error",
   },
   pl: {
-    languages: "Wybierz język",
     comparison: "Porównanie monitorów na pasek menu",
     preview: "Przykładowe odczyty CPU, pamięci, dysku, GPU i sieci na pasku menu w stanie normalnym i ostrzegawczym",
     copy: "Kopiuj",
@@ -51,7 +47,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Błąd",
   },
   "pt-br": {
-    languages: "Escolher idioma",
     comparison: "Comparação de monitores de barra de menus",
     preview: "Exemplos na barra de menus de CPU, memória, armazenamento, GPU e rede em estado normal e de alerta",
     copy: "Copiar",
@@ -60,7 +55,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Falha",
   },
   "zh-cn": {
-    languages: "选择语言",
     comparison: "菜单栏监视器对比",
     preview: "菜单栏示例，展示正常和警告状态下的 CPU、内存、存储、GPU 和网络读数",
     copy: "复制",
@@ -71,7 +65,6 @@ const homeReadmeLabels = {
 } satisfies Record<
   SiteMarketingLocale,
   {
-    languages: string;
     comparison: string;
     preview: string;
     copy: string;
@@ -119,10 +112,9 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   const previewMatch = previewParagraph?.[1].match(/<picture>[\s\S]*?<\/picture>|<img\s+src="\/better-resource-monitor\.gif"[^>]*>/);
   const titleMatch = heroHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   const taglineMatch = heroHtml.match(/<p>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>/);
-  const languageSwitcherMatch = heroHtml.match(/<nav\s+class="language-switcher"[\s\S]*?<\/nav>/);
   const badgesParagraph = heroParagraphs.find((m) => m[1].includes("/badges/"));
 
-  if (!previewMatch || !titleMatch || !taglineMatch || !languageSwitcherMatch || !badgesParagraph) {
+  if (!previewMatch || !titleMatch || !taglineMatch || !badgesParagraph) {
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
@@ -190,8 +182,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   if (!quickLinksMatch || !tableMatch || !footnoteMatch) {
     throw new Error(`${filename}: failed to parse Comparison section structure`);
   }
-  const quickLinksIndex = comparisonSection.content.indexOf(quickLinksMatch[0]);
-  const comparisonIntroHtml = comparisonSection.content.slice(0, quickLinksIndex).trim();
 
   // Section 6: Credits
   const creditsSection = sections[6];
@@ -203,7 +193,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       previewHtml: previewMatch[0],
       titleHtml: titleMatch[1].trim(),
       taglineHtml: taglineMatch[1].trim(),
-      languageSwitcherHtml: languageSwitcherMatch[0],
       badgesHtml: badgesParagraph[1].trim(),
     },
     why: {
@@ -244,7 +233,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     comparison: {
       id: comparisonSection.id,
       title: comparisonSection.title,
-      introHtml: comparisonIntroHtml,
       quickLinksHtml: quickLinksMatch[0],
       tableHtml: tableMatch[0],
       footnoteHtml: footnoteMatch[0],
@@ -296,7 +284,6 @@ const homeBody = defineCollection({
       previewHtml: z.string(),
       titleHtml: z.string(),
       taglineHtml: z.string(),
-      languageSwitcherHtml: z.string(),
       badgesHtml: z.string(),
     }),
     why: z.object({
@@ -350,7 +337,6 @@ const homeBody = defineCollection({
     comparison: z.object({
       id: z.string(),
       title: z.string(),
-      introHtml: z.string(),
       quickLinksHtml: z.string(),
       tableHtml: z.string(),
       footnoteHtml: z.string(),
@@ -377,16 +363,8 @@ const homeBody = defineCollection({
         const filename = locale === "en" ? "README.md" : `README.${locale}.md`;
         const raw = await readFile(resolve(rootDir, filename), "utf-8");
         const labels = homeReadmeLabels[locale];
-        const languageLinks = getAlternateLinks()
-          .filter((link) => link.locale !== locale)
-          .map(({ locale, hrefLang, href }) =>
-            `<a href="${href}" lang="${hrefLang}" hreflang="${hrefLang}">${getLocaleMeta(locale).label}</a>`,
-          );
         const body = raw
-          // Use the shared site locale metadata for switcher links.
-          .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->/,
-            `<nav class="language-switcher" aria-label="${labels.languages}">${languageLinks.join(" ")}</nav>`,
-          )
+          .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->\s*/u, "")
           .replace(/<p align="center">\s*<a href="#[\s\S]*?<\/p>\s*/u, "")
           .trim();
 

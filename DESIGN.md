@@ -92,7 +92,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 Every interactive control must explicitly support default, `:hover`, `:active`, `:focus-visible`, and `:disabled` / `[aria-disabled="true"]` states.
 
 - **Text Links (`a:not(:has(img)):not(.comparison-card)`)**:
-  - **Default**: `background-color: var(--c-brand); color: var(--c-on-brand); text-decoration: none; border: 0; padding: 0.06em 0.42em; font-size: 0.92em; line-height: 1.2; border-radius: 0px;` (single visual source of truth across prose links, language switcher, comparison quicklinks, subpage home links, and footer links; coarse-pointer hit-target expansion uses an invisible `::after` pseudo-element rather than enlarging the orange fill)
+  - **Default**: `background-color: var(--c-brand); color: var(--c-on-brand); text-decoration: none; border: 0; padding: 0.06em 0.42em; font-size: 0.92em; line-height: 1.2; border-radius: 0px;` (single visual source of truth across prose links, comparison quicklinks, subpage home links, and footer links; coarse-pointer hit-target expansion uses an invisible `::after` pseudo-element rather than enlarging the orange fill)
   - **Hover** (`@media (hover: hover) and (pointer: fine)`): `transform: translateY(-1px);` (no color swap).
   - **Active**: `transform: scale(0.97);`
   - **Focus-visible**: Instant `4px solid var(--c-brand)` outline with `2px` offset.
@@ -125,8 +125,8 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` — separated purely by whitespace and tonal surface shifts (`0` horizontal section border lines).
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
   1. **macOS Topbar Demo**: Full-width darker borderless `#0b0e10` bar (`--c-menubar`) at `y = 0` holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
-  2. **Hero Stage**: Locale switcher topbar → asymmetric **8/4 split** (`.hero-brand` lockup with larger `clamp(60px, 7.5vw, 96px)` macOS-rounded `icon.png` directly left of `h1` + tagline vs. unboxed right-aligned download badges).
-  2. **Comparison & Proof Matrix**: Asymmetric **4/8 header** (title + 3-up quick-start links) → full-span sticky comparison ledger + fused footnote bar.
+  2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with larger `clamp(60px, 7.5vw, 96px)` macOS-rounded `icon.png` directly left of `h1` + tagline vs. unboxed right-aligned download badges).
+  2. **Comparison & Proof Matrix**: Asymmetric **4/8 header** (title paired directly with 3 comparison links) → full-span sticky comparison ledger + fused footnote bar.
   3. **Why & Alerts**: Asymmetric **7/5 split** pairing the enlarged Why lead prose beside the orange-topped Alerts specification panel.
   4. **Best Fit**: Symmetric **6/6 decision matrix** contrasting Better Resource Monitor (`--c-brand-tint`) against deeper sensor tools (`--c-surface`).
   5. **Installation Workbench**: Asymmetric **5/7 split** pairing distribution & Compatibility card beside copyable Homebrew and Build-from-Source terminal panels.
@@ -162,7 +162,7 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 
 | Breakpoint | Grid Columns | Key Reflow Rules |
 | --- | --- | --- |
-| `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` and `.language-switcher` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
+| `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
 | `640px–819px` | `6` | Best Fit decision panels split `3/3`; FAQs and comparison index remain 1-column for comfortable line measures |
 | `820px–959px` | `6` | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
 | `960px–1239px` | `12` | Full asymmetric splits (`8/4` Hero, `4/8` Comparison header, `7/5` Why+Alerts, `6/6` Best Fit, `5/7` Install, `4/8` Credits) |

@@ -66,43 +66,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     /* ── Hero Band ──────────────────────────────────────────────────────── */
     .hero-band {
-      padding-block: var(--space-6) var(--band-pad-y);
-    }
-
-    .hero-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: var(--space-3);
-      margin-block-end: var(--space-5);
-    }
-
-    @media (min-width: 640px) {
-      .hero-topbar {
-        justify-content: flex-end;
-      }
-    }
-
-    .hero-topbar .language-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      flex-wrap: balance;
-      align-items: center;
-      gap: var(--space-3);
-    }
-
-    @media (pointer: coarse) {
-      .hero-topbar .language-switcher a {
-        position: relative;
-      }
-
-      .hero-topbar .language-switcher a::after {
-        content: "";
-        position: absolute;
-        inset-block: -8px;
-        inset-inline: -4px;
-      }
+      padding-block: clamp(var(--space-6), 5vw, var(--space-8)) var(--band-pad-y);
     }
 
     /* Real macOS menu bar live preview — zero container border */
@@ -219,7 +183,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
     /* ── Band 01: Comparison & Proof Matrix ─────────────────────────────── */
     .comparison-header {
-      align-items: end;
+      align-items: center;
       margin-block-end: var(--space-5);
     }
 
@@ -228,12 +192,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .comparison-heading-col h2 {
-      margin-block-end: var(--space-2);
-    }
-
-    .comparison-intro p {
-      font-size: var(--fs-sm);
-      color: var(--c-text-muted);
       margin-block-end: 0;
     }
 
@@ -670,12 +628,8 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     </div>
 
     <div class="container spec-sheet home-sheet">
-      <!-- Band 00: Locale Switcher, Brand Lockup & Asymmetric 8/4 Hero -->
+      <!-- Band 00: Brand Lockup & Asymmetric 8/4 Hero -->
       <section class="spec-band spec-band--first hero-band">
-        <div class="hero-topbar">
-          <Fragment set:html={hero.languageSwitcherHtml} />
-        </div>
-
         <div class="spec-grid hero-stage">
         <div class="hero-primary">
           <div class="hero-brand">
@@ -698,9 +652,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       <div class="spec-grid comparison-header">
         <div class="comparison-heading-col">
           <h2 id={comparison.id}>{comparison.title}</h2>
-          <div class="comparison-intro">
-            <Fragment set:html={comparison.introHtml} />
-          </div>
         </div>
         <div class="comparison-quicklinks">
           <Fragment set:html={comparison.quickLinksHtml} />
