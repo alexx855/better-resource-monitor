@@ -92,7 +92,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 Every interactive control must explicitly support default, `:hover`, `:active`, `:focus-visible`, and `:disabled` / `[aria-disabled="true"]` states.
 
 - **Text Links (`a:not(:has(img)):not(.comparison-card)`)**:
-  - **Default**: `background-color: var(--c-brand); color: var(--c-on-brand); text-decoration: none; border: 1px solid transparent; padding: 0.14em 0.42em; border-radius: 0px;`
+  - **Default**: `background-color: var(--c-brand); color: var(--c-on-brand); text-decoration: none; border: 0; padding: 0.06em 0.42em; line-height: 1.2; border-radius: 0px;` (keeps wrapped inline links clearly separated vertically even when hovered)
   - **Hover** (`@media (hover: hover) and (pointer: fine)`): `transform: translateY(-1px);` (no color swap).
   - **Active**: `transform: scale(0.97);`
   - **Focus-visible**: Instant `4px solid var(--c-brand)` outline with `2px` offset.

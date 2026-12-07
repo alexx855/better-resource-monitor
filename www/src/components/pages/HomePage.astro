@@ -94,6 +94,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .hero-topbar .language-switcher a {
+      padding: var(--space-1) var(--space-2);
       font-size: var(--fs-sm);
       max-inline-size: 100%;
     }
@@ -509,6 +510,11 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       align-items: center;
       gap: var(--space-2);
       cursor: pointer;
+    }
+
+    .copy-button:focus-visible {
+      outline: var(--border-width-thick) solid var(--c-brand);
+      outline-offset: 2px;
     }
 
     .copy-button:disabled {
