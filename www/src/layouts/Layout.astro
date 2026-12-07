@@ -109,10 +109,11 @@ const footerPages = [
     })} />
 
     <style is:inline>
-      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: borderless unboxed live macOS menu bar normal and warning GIF over seamless #121618 ground */
-      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · simplified structural dividers, removed outer drafting grid and nested panel borders, let tonal surface steps (#121618 / #1b2124) carry hierarchy */
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS dark #0b0e10 full-width topbar live GIF over borderless #121618/#1b2124 tonal spec sheet */
+      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · real macOS #0b0e10 topbar live GIF at y=0, zero section/FAQ/panel borders, clean 12-column retícula alignment across all bands */
       :root {
         /* Colors — 60 / 30 / 10 Anodized Slate + single orange accent */
+        --c-menubar: #0b0e10;
         --c-bg: #121618;
         --c-surface: #1b2124;
         --c-surface-alt: #232b2f;
@@ -282,10 +283,10 @@ const footerPages = [
         background: transparent;
       }
 
-      /* Quiet horizontal band separators */
+      /* Quiet band spacing without horizontal divider lines */
       .spec-band {
         padding-block: var(--band-pad-y);
-        border-top: var(--border-width) solid color-mix(in srgb, var(--c-border) 38%, transparent);
+        border-top: 0;
       }
 
       .spec-band--first {
@@ -564,7 +565,7 @@ const footerPages = [
       td {
         padding: var(--space-3) var(--space-4);
         text-align: left;
-        border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
+        border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 26%, transparent);
         border-right: 0;
         vertical-align: middle;
         font-size: var(--fs-sm);
@@ -580,7 +581,7 @@ const footerPages = [
         font-weight: 700;
         font-size: var(--fs-sm);
         letter-spacing: 0;
-        border-bottom: var(--border-width) solid var(--c-border);
+        border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
         padding-block: var(--space-4);
       }
 
@@ -588,7 +589,7 @@ const footerPages = [
         position: sticky;
         inset-inline-start: 0;
         z-index: 3;
-        border-right: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
+        border-right: 0;
       }
 
       tbody th {
@@ -601,12 +602,11 @@ const footerPages = [
         font-size: var(--fs-sm);
         letter-spacing: 0;
         text-transform: none;
-        border-right: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
+        border-right: 0;
       }
 
       /* Highlight Better Resource Monitor column (column 2 across all comparison tables) */
       thead th:nth-child(2) {
-        border-top: 2px solid var(--c-brand);
         background: var(--c-brand-tint-strong);
         color: var(--c-text);
       }
@@ -660,11 +660,11 @@ const footerPages = [
         margin-block-end: 0;
       }
 
-      /* Native <details> / <summary> FAQ Disclosures — open bottom-ruled rows */
+      /* Native <details> / <summary> FAQ Disclosures — borderless tonal rows */
       .faq-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-3) var(--space-6);
+        gap: var(--space-2) var(--gutter);
         align-items: start;
       }
 
@@ -678,14 +678,13 @@ const footerPages = [
         background: transparent;
         color: var(--c-text);
         border: 0;
-        border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 45%, transparent);
         overflow-wrap: break-word;
       }
 
       .faq-disclosure[open] {
-        background: transparent;
+        background: var(--c-surface);
         color: var(--c-text);
-        border-bottom-color: var(--c-brand);
+        border: 0;
       }
 
       .faq-disclosure > summary {
@@ -693,7 +692,7 @@ const footerPages = [
         display: flex;
         align-items: flex-start;
         gap: var(--space-3);
-        padding: var(--space-4) var(--space-2) var(--space-4) 0;
+        padding: var(--space-4);
         font-weight: 700;
         font-size: var(--fs-md);
         line-height: 1.38;
@@ -735,7 +734,7 @@ const footerPages = [
       }
 
       .faq-answer {
-        padding: 0 var(--space-2) var(--space-4) calc(0.95em + var(--space-3));
+        padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 0.95em + var(--space-3));
         color: var(--c-text-dim);
         font-size: var(--fs-base);
         line-height: 1.65;
@@ -751,7 +750,7 @@ const footerPages = [
 
       @media (hover: hover) and (pointer: fine) {
         .faq-disclosure:hover {
-          border-bottom-color: var(--c-border-strong);
+          background: var(--c-surface);
         }
       }
 
@@ -761,9 +760,9 @@ const footerPages = [
       }
 
       .content-page__header {
-        padding-block-end: var(--space-6);
+        padding-block-end: var(--space-5);
         margin-block-end: var(--space-6);
-        border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 38%, transparent);
+        border: 0;
       }
 
       .content-page__prose {
@@ -772,19 +771,19 @@ const footerPages = [
 
       .content-page__prose h2 {
         margin-block-start: var(--space-8);
-        padding-block-start: var(--space-5);
-        border-top: var(--border-width) solid color-mix(in srgb, var(--c-border) 38%, transparent);
+        padding-block-start: var(--space-4);
+        border: 0;
       }
 
       .content-page__prose h3 {
         margin-block-start: var(--space-5);
       }
 
-      /* Footer — clean top-ruled strip aligned to 1200px container */
+      /* Footer — darker #0b0e10 tonal bookend matching topbar */
       .site-footer {
         margin-block-start: auto;
-        border-top: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
-        background: transparent;
+        border: 0;
+        background: var(--c-menubar);
         color: var(--c-text);
       }
 

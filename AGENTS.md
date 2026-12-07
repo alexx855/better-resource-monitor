@@ -20,6 +20,9 @@ Dead-code checks run with `pnpm dlx knip` with zero Knip config or exclusions (e
 
 - Do not add skip-to-content unless persistent navigation/repeated chrome is added before main content.
 - Follow `DESIGN.md` and `www/src/layouts/Layout.astro` for links: all text links, including language/footer navigation, use the same brand-filled style (white text, no underline). `a:has(img)` badges remain transparent without shadow; `.comparison-card` retains its card treatment.
+- Place the live tray demo GIF (`better-resource-monitor.gif`) at the very top of the homepage inside a full-width darker borderless `#0b0e10` topbar strip mimicking the macOS menu bar, and at the top (line 1) of all root `README*.md` files.
+- Keep layouts clean and borderless without horizontal divider rules or boxes-over-boxes: separate bands via spacing and quiet tonal steps (`#0b0e10` topbar/footer, `#121618` ground, `#1b2124` surfaces, `--c-brand-tint` emphasis), reserving subtle horizontal hairlines strictly for data table rows.
+- Keep `www/public/icon.png` masked with native macOS rounded corners via `www/generate-demo.mjs`, leaving `src-tauri/icons/icon.png` unmasked for Tauri/App Store builds.
 
 ## Releases
 

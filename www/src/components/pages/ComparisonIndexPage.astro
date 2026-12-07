@@ -137,8 +137,7 @@ const faqItems = [
   .comparison-card {
     color: var(--c-text);
     background: var(--c-surface);
-    border: var(--border-width) solid color-mix(in srgb, var(--c-border) 55%, transparent);
-    border-top: var(--border-width-thick) solid var(--c-border);
+    border: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -176,13 +175,12 @@ const faqItems = [
     .comparison-card {
       transition:
         transform 140ms var(--ease-out),
-        border-color var(--transition-fast);
+        background-color var(--transition-fast);
     }
 
     @media (hover: hover) and (pointer: fine) {
       .comparison-card:hover {
-        border-color: var(--c-border-strong);
-        border-top-color: var(--c-brand);
+        background: var(--c-surface-alt);
         transform: translateY(-2px);
       }
     }

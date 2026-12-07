@@ -2,6 +2,7 @@
 name: "Better Resource Monitor — Telemetry Spec Sheet"
 description: "Dark anodized-slate monospace hardware specification sheet with a 60/30/10 palette, signal-orange brand actions, 12-column hairline grid, and tactile native disclosures."
 colors:
+  menubar: "#0b0e10"
   ground: "#121618"
   surface: "#1b2124"
   surfaceAlt: "#232b2f"
@@ -47,7 +48,8 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 
 | Token | Value | 60/30/10 Role | Contrast / Pair | Use For | Never Use For |
 | --- | --- | --- | --- | --- | --- |
-| `--c-bg` | `#121618` | 60% Dominant | — | Document canvas, code block fill, `theme-color` | Warm brown tints or `#000` absolute black |
+| `--c-menubar` | `#0b0e10` | Surface Dark | — | Full-width topbar live menu bar strip (`y = 0`), footer bookend, and normal-state tray GIF background | Text-heavy cards |
+| `--c-bg` | `#121618` | 60% Dominant | — | Document canvas, tables, FAQ closed rows | Warm brown tints or `#000` absolute black |
 | `--c-surface` | `#1b2124` | 30% Secondary | — | Level-1 panels, table base, footer band, `.tray-specimen` | Primary link backgrounds |
 | `--c-surface-alt` | `#232b2f` | 30% Secondary | — | Level-2 elevated `.content-panel`, sticky `thead`, open FAQ disclosures | Full-page canvas |
 | `--c-border` | `#38444a` | 30% Secondary | — | `1px` structural band dividers, panel hairlines, table cell rules | Thick multi-pixel side stripes |
@@ -100,29 +102,30 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
   - **Default**: Transparent background, `0` padding, no shadow (`box-shadow: none`).
   - **Hover / Active**: `translateY(-2px)` on fine-pointer hover; `scale(0.98)` on `:active`.
 - **Content Panels (`.content-panel`)**:
-  - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on surface contrast (`#1b2124` over `#121618`) rather than heavy 4-sided borders. Never nest bordered boxes inside boxes.
-- **Menu Bar Live Preview (`.tray-specimen`)**:
-  - Seamless borderless flex container (`margin: 0 0 var(--space-6); padding: 0; background: transparent; border: 0;`) displaying the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #121618` so normal frames sit invisibly against the canvas and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to the static `1039×86` PNG (`better-resource-monitor-storage.png`), and conditional preload on `prefers-reduced-motion: no-preference`.
+  - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on subtle tonal surface contrast (`#1b2124` over `#121618`) with **zero borders**. Never nest boxes over boxes.
+- **macOS Topbar Live Preview (`.menubar-demo` + `.tray-specimen`)**:
+  - Full-width darker borderless strip at the very top of the page (`#0b0e10`, `--c-menubar`, zero border) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #0b0e10` so normal frames sit seamlessly inside the `#0b0e10` strip and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png`, and conditional preload on `prefers-reduced-motion: no-preference`.
 - **Comparison Tables (`.table-scroll`)**:
-  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with horizontal row hairlines only (and a subtle `1px` right divider on sticky column 1).
-  - Column 2 (`Better Resource Monitor`) uses `2px solid var(--c-brand)` top border on `thead th:nth-child(2)` and `--c-brand-tint` on body cells (`--c-brand-tint-strong` on row hover).
+  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with subtle horizontal row hairlines only (`0` vertical dividers, `0` bottom border on last row).
+  - Column 2 (`Better Resource Monitor`) uses `--c-brand-tint-strong` header fill and `--c-brand-tint` body cell fill (`--c-brand-tint-strong` on row hover).
 - **Code Workbench & Copy Button (`.code-panel` + `.copy-button`)**:
-  - Unboxed `.code-panel` with a flush `--c-surface` `<pre>` directly beneath an unbordered title/copy bar.
-  - `.copy-button` uses `white-space: nowrap; min-block-size: 32px; min-inline-size: 44px; border: 1px solid color-mix(in srgb, var(--c-border) 65%, transparent); background: var(--c-surface); color: var(--c-text);` with `:hover`, `:active`, `:disabled`, and Invoker Command (`command="--copy"`) icon swap + sibling `role="status"` live region.
+  - Unboxed `.code-panel` with a flush `--c-surface` `<pre>` directly beneath a borderless title/copy bar.
+  - `.copy-button` uses `white-space: nowrap; min-block-size: 32px; min-inline-size: 44px; border: 0; background: var(--c-surface); color: var(--c-text);` shifting to `var(--c-surface-alt)` on hover (`var(--c-brand)` when copied) and Invoker Command (`command="--copy"`) icon swap + sibling `role="status"` live region.
 - **Native FAQ Disclosures (`.faq-disclosure`)**:
-  - Non-exclusive `<details>` / `<summary>` open bottom-ruled accordion rows (`border: 0; border-bottom: 1px solid ...;`, shifting bottom rule to `var(--c-brand)` when `[open]`, first item `open` by default, zero headings inside `<summary>`).
+  - Non-exclusive `<details>` / `<summary>` aligned flush to the 12-column `--gutter` with **zero borders** (`border: 0;` everywhere; `background: transparent` closed → `background: var(--c-surface)` on hover and when `[open]`, first item `open` by default, zero headings inside `<summary>`).
 - **Comparison Index Cards (`.comparison-card`)**:
-  - `.content-panel` cards with `4px solid var(--c-border)` top rule shifting to `var(--c-brand)` and `-2px` lift on fine-pointer hover; internal `grid-template-rows: subgrid` aligns titles, descriptions, and bottom-left `.card-link` actions across asymmetric 3-column desktop tracks (`1.18fr 1fr 1fr`).
+  - Borderless `--c-surface` cards (`--c-surface-alt` and `-2px` lift on fine-pointer hover) using internal `grid-template-rows: subgrid` alignment across asymmetric 3-column desktop tracks (`1.18fr 1fr 1fr`).
 
 ---
 
 ## 5. Layout Principles
 
-- **Layout Sheet**: Centered `1200px` (`--max-width`) `.spec-sheet` on clean `#121618` canvas without outer drafting grid lines or vertical side-rail boxes.
+- **Layout Sheet**: Centered `1200px` (`--max-width`) `.spec-sheet` aligned on a strict 12-column retícula (`--gutter`) over clean `#121618` ground with **zero** band divider borders or outer grid lines.
 - **Overflow Prevention**: `overflow-x: clip` on both `html` and `body`; never `overflow-x: hidden` and never `100vw`. Image-bearing and text grid tracks always use `minmax(0, 1fr)`.
-- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` separated by quiet `1px` low-contrast horizontal rules (`.spec-band`).
+- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` — separated purely by whitespace and tonal surface shifts (`0` horizontal section border lines).
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
-  1. **Hero Stage**: Unbordered topbar (`36×36` macOS-rounded app icon mark on the left, locale switcher on the right) → seamless unboxed `1039×43` `.tray-specimen` live menu bar GIF (`<picture>` reduced-motion fallback) → asymmetric **8/4 split** (`h1` + tagline vs. unboxed right-aligned download badges).
+  1. **macOS Topbar Demo**: Full-width darker borderless `#0b0e10` bar (`--c-menubar`) at `y = 0` holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
+  2. **Hero Stage**: Topbar (`36×36` macOS-rounded app icon mark on the left, locale switcher on the right) → asymmetric **8/4 split** (`h1` + tagline vs. unboxed right-aligned download badges).
   2. **Comparison & Proof Matrix**: Asymmetric **4/8 header** (title + 3-up quick-start links) → full-span sticky comparison ledger + fused footnote bar.
   3. **Why & Alerts**: Asymmetric **7/5 split** pairing the enlarged Why lead prose beside the orange-topped Alerts specification panel.
   4. **Best Fit**: Symmetric **6/6 decision matrix** contrasting Better Resource Monitor (`--c-brand-tint`) against deeper sensor tools (`--c-surface`).
@@ -134,11 +137,12 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 
 ## 6. Depth & Elevation
 
-Depth comes from **subtle surface lightness steps and quiet horizontal hairlines** — never stacked boxes-over-boxes, drop shadows, glassmorphism, or blur filters.
+Depth comes strictly from **tonal surface lightness steps and whitespace** — never borders between bands, FAQ underlines, nested panel frames, drop shadows, glassmorphism, or blur filters. Only data table rows retain subtle horizontal hairlines.
 
-1. **Level 0 — Canvas (`#121618`)**: Viewport background, comparison tables, FAQ rows, unboxed hero badges, compatibility prose, and credits.
-2. **Level 1 — Quiet Tonal Surfaces (`#1b2124`)**: `.thesis-alerts`, `.decision-panel--secondary`, `<pre>` code blocks, and `.comparison-card`.
-3. **Level 2 — Signal Emphasis (`--c-brand-tint` / `--c-brand` top accent / `4px` focus ring)**: Featured table column, primary Best Fit panel, open FAQ bottom rule, and `.thesis-alerts` top rule.
+1. **Level 0 — Bar & Footer Bookends (`#0b0e10`)**: Full-width `.menubar-demo` strip at `y = 0` and `.site-footer` at page bottom.
+2. **Level 1 — Document Ground (`#121618`)**: Viewport background, comparison tables, FAQ closed rows, compatibility prose, and credits.
+3. **Level 2 — Quiet Tonal Surfaces (`#1b2124`)**: `.thesis-alerts`, `.decision-panel--secondary`, `<pre>` code blocks, `[open]` / hover FAQ rows, and `.comparison-card`.
+4. **Level 3 — Signal Emphasis (`--c-brand-tint` / `--c-brand` links / `4px` focus ring)**: Featured table column, primary Best Fit panel, and brand-filled links.
 
 ---
 

@@ -39,7 +39,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
   preloadImageMedia="(prefers-reduced-motion: no-preference)"
 >
   <style is:global>
-    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: unboxed live macOS menu bar normal and warning GIF over seamless #121618 ground */
+    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS #0b0e10 topbar live GIF at y=0 over borderless tonal spec sheet */
     .home-sheet {
       padding-block-end: var(--space-5);
     }
@@ -52,9 +52,21 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       min-width: 0;
     }
 
+    /* Full-width darker macOS menu bar strip at the very top (no borders) */
+    .menubar-demo {
+      inline-size: 100%;
+      background: var(--c-menubar);
+      color: var(--c-text);
+      border: 0;
+      padding: var(--space-2) var(--sheet-pad-x);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* ── Hero Band ──────────────────────────────────────────────────────── */
     .hero-band {
-      padding-block: var(--space-5) var(--band-pad-y);
+      padding-block: var(--space-6) var(--band-pad-y);
     }
 
     .hero-topbar {
@@ -95,12 +107,13 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       }
     }
 
-    /* Seamless borderless macOS menu bar live preview */
+    /* Real macOS menu bar live preview — zero container border */
     .tray-specimen {
-      margin: 0 0 var(--space-6);
+      margin: 0;
       padding: 0;
       background: transparent;
       border: 0;
+      max-inline-size: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -294,7 +307,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       grid-column: 1 / -1;
       padding: var(--space-5);
       border: 0;
-      border-top: var(--border-width-thick) solid var(--c-brand);
     }
 
     .thesis-alerts h2 {
@@ -390,12 +402,11 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .compat-panel {
-      padding: var(--space-4) 0 0;
-      margin-block-start: var(--space-4);
+      padding: 0;
+      margin-block-start: var(--space-5);
       background: transparent;
       color: var(--c-text);
       border: 0;
-      border-top: var(--border-width) solid color-mix(in srgb, var(--c-border) 38%, transparent);
     }
 
     .compat-panel h3 {
@@ -490,7 +501,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       white-space: nowrap;
       color: var(--c-text);
       background: var(--c-surface);
-      border: var(--border-width) solid color-mix(in srgb, var(--c-border) 65%, transparent);
+      border: 0;
       padding: var(--space-2) var(--space-3);
       min-inline-size: 44px;
       min-block-size: 32px;
@@ -516,7 +527,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .copy-button[data-copied] {
-      border-color: var(--c-brand);
       background: var(--c-brand);
       color: var(--c-on-brand);
     }
@@ -530,7 +540,8 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .copy-button[data-failed] {
-      border-color: var(--c-brand);
+      background: var(--c-surface-alt);
+      color: var(--c-brand);
     }
 
     .copy-tip {
@@ -551,7 +562,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       .copy-button {
         transition:
           transform 120ms var(--ease-out),
-          border-color var(--transition-fast),
           background-color var(--transition-fast);
       }
 
@@ -561,7 +571,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
       @media (hover: hover) and (pointer: fine) {
         .copy-button:hover {
-          border-color: var(--c-brand);
+          background: var(--c-surface-alt);
           transform: translateY(-1px);
         }
       }
@@ -640,19 +650,22 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
   </style>
 
-  <main class="container spec-sheet home-sheet">
-    <!-- Band 00: Masthead, Full-Span Menu Bar Specimen & Asymmetric Hero -->
-    <section class="spec-band spec-band--first hero-band">
-      <div class="hero-topbar">
-        <img class="hero-mark" src="/icon.png" alt="" width="36" height="36" decoding="async" />
-        <Fragment set:html={hero.languageSwitcherHtml} />
-      </div>
-
+  <main class="home-main">
+    <div class="menubar-demo">
       <figure class="tray-specimen">
         <Fragment set:html={hero.previewHtml} />
       </figure>
+    </div>
 
-      <div class="spec-grid hero-stage">
+    <div class="container spec-sheet home-sheet">
+      <!-- Band 00: Rounded App Mark, Language Switcher & Asymmetric 8/4 Hero -->
+      <section class="spec-band spec-band--first hero-band">
+        <div class="hero-topbar">
+          <img class="hero-mark" src="/icon.png" alt="" width="36" height="36" decoding="async" />
+          <Fragment set:html={hero.languageSwitcherHtml} />
+        </div>
+
+        <div class="spec-grid hero-stage">
         <div class="hero-primary">
           <h1><Fragment set:html={hero.titleHtml} /></h1>
           <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>
@@ -811,6 +824,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <script is:inline>
