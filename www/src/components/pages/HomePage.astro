@@ -73,16 +73,15 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: var(--space-3);
       margin-block-end: var(--space-5);
     }
 
-    .hero-mark {
-      display: block;
-      inline-size: 36px;
-      block-size: 36px;
-      flex-shrink: 0;
+    @media (min-width: 640px) {
+      .hero-topbar {
+        justify-content: flex-end;
+      }
     }
 
     .hero-topbar .language-switcher {
@@ -90,21 +89,19 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       flex-wrap: wrap;
       flex-wrap: balance;
       align-items: center;
-      gap: var(--space-2);
-    }
-
-    .hero-topbar .language-switcher a {
-      padding: var(--space-1) var(--space-2);
-      font-size: var(--fs-sm);
-      max-inline-size: 100%;
+      gap: var(--space-3);
     }
 
     @media (pointer: coarse) {
       .hero-topbar .language-switcher a {
-        display: inline-flex;
-        align-items: center;
-        min-block-size: var(--touch-target);
-        min-inline-size: var(--touch-target);
+        position: relative;
+      }
+
+      .hero-topbar .language-switcher a::after {
+        content: "";
+        position: absolute;
+        inset-block: -8px;
+        inset-inline: -4px;
       }
     }
 
@@ -142,9 +139,23 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       min-inline-size: 0;
     }
 
-    .hero-primary h1 {
-      max-inline-size: 16ch;
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(var(--space-3), 2vw, var(--space-5));
       margin-block-end: var(--space-4);
+    }
+
+    .hero-mark {
+      display: block;
+      inline-size: clamp(60px, 7.5vw, 96px);
+      block-size: clamp(60px, 7.5vw, 96px);
+      flex-shrink: 0;
+    }
+
+    .hero-brand h1 {
+      margin: 0;
+      max-inline-size: 16ch;
       text-wrap: balance;
       overflow-wrap: break-word;
       min-width: 0;
@@ -234,25 +245,15 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       list-style: none;
       margin: 0;
       padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-3);
     }
 
     .comparison-quicklinks li {
       margin: 0;
       padding: 0;
-      display: flex;
-      align-items: stretch;
-    }
-
-    .comparison-quicklinks a {
-      font-size: var(--fs-sm);
-      line-height: 1.35;
-      display: inline-flex;
-      align-items: center;
-      inline-size: 100%;
-      padding: var(--space-3) var(--space-4);
     }
 
     @media (min-width: 960px) {
@@ -664,16 +665,18 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     </div>
 
     <div class="container spec-sheet home-sheet">
-      <!-- Band 00: Rounded App Mark, Language Switcher & Asymmetric 8/4 Hero -->
+      <!-- Band 00: Locale Switcher, Brand Lockup & Asymmetric 8/4 Hero -->
       <section class="spec-band spec-band--first hero-band">
         <div class="hero-topbar">
-          <img class="hero-mark" src="/icon.png" alt="" width="36" height="36" decoding="async" />
           <Fragment set:html={hero.languageSwitcherHtml} />
         </div>
 
         <div class="spec-grid hero-stage">
         <div class="hero-primary">
-          <h1><Fragment set:html={hero.titleHtml} /></h1>
+          <div class="hero-brand">
+            <img class="hero-mark" src="/icon.png" alt="" width="96" height="96" decoding="async" />
+            <h1><Fragment set:html={hero.titleHtml} /></h1>
+          </div>
           <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>
         </div>
 

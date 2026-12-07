@@ -432,15 +432,11 @@ const footerPages = [
 
       /* Subpage HomeLink */
       a.home-link:not(:has(img)) {
-        font-weight: 700;
-        font-size: clamp(0.95rem, 2.6vw, 1.25rem);
-        line-height: 1;
         display: inline-flex;
         align-items: center;
         gap: var(--space-2);
         inline-size: fit-content;
         max-inline-size: 100%;
-        padding: var(--space-2) var(--space-3);
         margin: 0 0 var(--space-6);
       }
 
@@ -801,17 +797,7 @@ const footerPages = [
         flex-wrap: wrap;
         flex-wrap: balance;
         align-items: center;
-        gap: var(--space-2) var(--space-3);
-      }
-
-      a.footer-link:not(:has(img)) {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--fs-sm);
-        line-height: 1.35;
-        text-align: center;
+        gap: var(--space-3);
       }
 
       /* Motion & Interactive States (prefers-reduced-motion respected) */
@@ -895,18 +881,6 @@ const footerPages = [
           justify-content: flex-start;
         }
 
-        .footer-links {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr);
-          justify-items: start;
-          gap: var(--space-2);
-        }
-
-        a.footer-link:not(:has(img)) {
-          justify-content: flex-start;
-          text-align: left;
-        }
-
         .faq-disclosure > summary {
           padding: var(--space-4);
         }
@@ -917,21 +891,21 @@ const footerPages = [
       }
 
       @media (pointer: coarse) {
-        a.home-link:not(:has(img)),
-        a.footer-link:not(:has(img)),
         .faq-disclosure > summary {
           min-block-size: var(--touch-target);
         }
 
         a.home-link:not(:has(img)),
         a.footer-link:not(:has(img)) {
-          min-inline-size: var(--touch-target);
+          position: relative;
         }
-      }
 
-      @media (max-width: 360px) {
-        a.home-link:not(:has(img)) {
-          font-size: var(--fs-sm);
+        a.home-link:not(:has(img))::after,
+        a.footer-link:not(:has(img))::after {
+          content: "";
+          position: absolute;
+          inset-block: -8px;
+          inset-inline: -4px;
         }
       }
     </style>
