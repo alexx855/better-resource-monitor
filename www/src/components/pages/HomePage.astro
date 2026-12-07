@@ -489,12 +489,11 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       margin-block-end: 0;
     }
 
-    /* Copy button + sibling live-region status bubble (modern-web-guidance) */
+    /* Single morphing copy button (Emil Kowalski scale + blur state swap, 0px layout shift) */
     .copy {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: var(--space-2);
     }
 
     .copy-button {
@@ -507,10 +506,13 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       padding: var(--space-2) var(--space-3);
       min-inline-size: 44px;
       min-block-size: 32px;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
+      display: inline-grid;
+      place-items: center;
       cursor: pointer;
+      user-select: none;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
     }
 
     .copy-button:focus-visible {
@@ -529,8 +531,23 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       }
     }
 
-    .copy-button .icon-check {
-      display: none;
+    .copy-button__state {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      pointer-events: none;
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0px);
+      transition: opacity 160ms ease;
+    }
+
+    .copy-button__state[aria-hidden="true"] {
+      opacity: 0;
+      transform: scale(0.92);
+      filter: blur(2px);
     }
 
     .copy-button[data-copied] {
@@ -538,53 +555,41 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       color: var(--c-on-brand);
     }
 
-    .copy-button[data-copied] .icon-copy {
-      display: none;
-    }
-
-    .copy-button[data-copied] .icon-check {
-      display: inline-flex;
-    }
-
     .copy-button[data-failed] {
       background: var(--c-surface-alt);
       color: var(--c-brand);
     }
 
-    .copy-tip {
-      font-size: var(--fs-micro);
-      color: var(--c-text);
-      letter-spacing: 0.04em;
-      opacity: 0;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    .copy-button[data-copied] + .copy-tip,
-    .copy-button[data-failed] + .copy-tip {
-      opacity: 1;
+    @media (prefers-reduced-motion: reduce) {
+      .copy-button__state[aria-hidden="true"] {
+        transform: none;
+        filter: none;
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
       .copy-button {
         transition:
-          transform 120ms var(--ease-out),
-          background-color var(--transition-fast);
+          transform 160ms var(--ease-out),
+          background-color 180ms ease,
+          color 180ms ease;
       }
 
-      .copy-tip {
-        transition: opacity var(--transition-fast);
+      .copy-button__state {
+        transition:
+          opacity 180ms var(--ease-out),
+          transform 180ms var(--ease-out),
+          filter 180ms var(--ease-out);
       }
 
       @media (hover: hover) and (pointer: fine) {
-        .copy-button:hover {
+        .copy-button:not([data-copied]):not([data-failed]):hover {
           background: var(--c-surface-alt);
-          transform: translateY(-1px);
         }
       }
 
       .copy-button:active {
-        transform: scale(0.96);
+        transform: scale(0.97);
       }
     }
 
@@ -773,19 +778,25 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
                   <button
                     type="button"
                     class="copy-button"
+                    aria-label={`${copyLabels.copy}: ${cmd.title}`}
                     {...({ command: "--copy", commandfor: cmd.codeId } as Record<string, string>)}
                     data-copied-label={copyLabels.copied}
                     data-failed-label={copyLabels.failed}
                   >
-                    <span class="icon-copy" aria-hidden="true">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4V4h11v1"/></svg>
+                    <span class="copy-button__state" data-copy-state="idle">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4V4h11v1"/></svg>
+                      <span>{copyLabels.copy}</span>
                     </span>
-                    <span class="icon-check" aria-hidden="true">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span class="copy-button__state" data-copy-state="copied" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>{copyLabels.copied}</span>
                     </span>
-                    <span>{copyLabels.copy}<span class="sr-only">: {cmd.title}</span></span>
+                    <span class="copy-button__state" data-copy-state="failed" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>{copyLabels.failedShort}</span>
+                    </span>
                   </button>
-                  <span class="copy-tip" role="status"></span>
+                  <span class="sr-only" role="status" aria-live="polite"></span>
                 </span>
               </div>
               <div class="code-panel__body">
@@ -841,29 +852,43 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       const timers = new WeakMap();
       let lastMessage = "";
 
+      function setState(button, state) {
+        for (const el of button.querySelectorAll("[data-copy-state]")) {
+          if (el.getAttribute("data-copy-state") === state) {
+            el.removeAttribute("aria-hidden");
+          } else {
+            el.setAttribute("aria-hidden", "true");
+          }
+        }
+      }
+
       function report(button, ok) {
-        const tip = button.nextElementSibling;
-        if (!tip) return;
+        const live = button.nextElementSibling;
         clearTimeout(timers.get(button));
-        button.removeAttribute("data-copied");
-        button.removeAttribute("data-failed");
-        let message = ok
-          ? button.getAttribute("data-copied-label") || "Copied"
-          : button.getAttribute("data-failed-label") || "Copy failed";
-        if (message === lastMessage) message += "\u00A0";
-        lastMessage = message;
-        tip.textContent = "";
-        void button.offsetWidth;
-        button.setAttribute(ok ? "data-copied" : "data-failed", "");
-        requestAnimationFrame(() => {
-          tip.textContent = message;
-        });
+        if (ok) {
+          button.removeAttribute("data-failed");
+          button.setAttribute("data-copied", "");
+          setState(button, "copied");
+        } else {
+          button.removeAttribute("data-copied");
+          button.setAttribute("data-failed", "");
+          setState(button, "failed");
+        }
+        if (live) {
+          let message = ok
+            ? button.getAttribute("data-copied-label") || "Copied"
+            : button.getAttribute("data-failed-label") || "Copy failed";
+          if (message === lastMessage) message += "\u00A0";
+          lastMessage = message;
+          live.textContent = message;
+        }
         timers.set(
           button,
           setTimeout(() => {
             button.removeAttribute("data-copied");
             button.removeAttribute("data-failed");
-            tip.textContent = "";
+            setState(button, "idle");
+            if (live) live.textContent = "";
           }, 2000),
         );
       }

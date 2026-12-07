@@ -30,6 +30,7 @@ const homeReadmeLabels = {
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy failed",
+    copyFailedShort: "Failed",
   },
   es: {
     languages: "Elegir idioma",
@@ -38,6 +39,7 @@ const homeReadmeLabels = {
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Error al copiar",
+    copyFailedShort: "Error",
   },
   pl: {
     languages: "Wybierz język",
@@ -46,6 +48,7 @@ const homeReadmeLabels = {
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyFailed: "Błąd kopiowania",
+    copyFailedShort: "Błąd",
   },
   "pt-br": {
     languages: "Escolher idioma",
@@ -54,6 +57,7 @@ const homeReadmeLabels = {
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Falha ao copiar",
+    copyFailedShort: "Falha",
   },
   "zh-cn": {
     languages: "选择语言",
@@ -62,6 +66,7 @@ const homeReadmeLabels = {
     copy: "复制",
     copied: "已复制",
     copyFailed: "复制失败",
+    copyFailedShort: "失败",
   },
 } satisfies Record<
   SiteMarketingLocale,
@@ -72,6 +77,7 @@ const homeReadmeLabels = {
     copy: string;
     copied: string;
     copyFailed: string;
+    copyFailedShort: string;
   }
 >;
 
@@ -252,6 +258,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       copy: labels.copy,
       copied: labels.copied,
       failed: labels.copyFailed,
+      failedShort: labels.copyFailedShort,
     },
   };
 }
@@ -357,6 +364,7 @@ const homeBody = defineCollection({
       copy: z.string(),
       copied: z.string(),
       failed: z.string(),
+      failedShort: z.string(),
     }),
   }),
   loader: {
