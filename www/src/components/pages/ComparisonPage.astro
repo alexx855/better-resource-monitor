@@ -34,13 +34,14 @@ const pageSlug = `comparison/${pageKey}`;
 ---
 
 <Layout title={page.title} description={page.description} locale={locale} slug={pageSlug} ogImage={page.ogImage}>
-  <main class="content-page">
-    <div class="container">
+  <main class="container spec-sheet content-page">
+    <div class="content-page__header">
       <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
-
       <h1>{page.heading}</h1>
-      <p set:html={introHtml} />
+      <p class="comparison-intro"><Fragment set:html={introHtml} /></p>
+    </div>
 
+    <section class="comparison-table-band">
       <ComparisonTable
         caption={page.heading}
         featureLabel={page.table.featureLabel}
@@ -50,17 +51,80 @@ const pageSlug = `comparison/${pageKey}`;
         productValues={page.table.productValues}
         competitorValues={page.table.competitorValues}
       />
+    </section>
 
-      {sections.map((section) => (
-        <>
-          <h2>{section.heading}</h2>
-          <p set:html={section.html} />
-        </>
-      ))}
+    <section class="spec-band comparison-sections">
+      <div class="comparison-sections-grid">
+        {sections.map((section) => (
+          <article class="content-panel comparison-section-card">
+            <h2>{section.heading}</h2>
+            <p><Fragment set:html={section.html} /></p>
+          </article>
+        ))}
+      </div>
 
-      <p set:html={ctaHtml} />
+      <div class="comparison-cta content-panel">
+        <p><Fragment set:html={ctaHtml} /></p>
+      </div>
+    </section>
 
-      <FaqSection locale={locale} heading={comparisonFaqHeadings[locale]} items={faqItems} />
-    </div>
+    <FaqSection locale={locale} heading={comparisonFaqHeadings[locale]} items={faqItems} />
   </main>
 </Layout>
+
+<style>
+  .comparison-intro {
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    max-inline-size: 68ch;
+    margin: 0;
+  }
+
+  .comparison-table-band {
+    margin-block-end: var(--space-6);
+  }
+
+  .comparison-sections-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gutter);
+    margin-block-end: var(--space-5);
+  }
+
+  @media (min-width: 820px) {
+    .comparison-sections-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .comparison-section-card {
+    padding: var(--space-5);
+    background: var(--c-surface);
+    color: var(--c-text);
+  }
+
+  .comparison-section-card h2 {
+    font-size: var(--fs-md);
+    margin-block-end: var(--space-3);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .comparison-section-card p {
+    font-size: var(--fs-sm);
+    margin: 0;
+  }
+
+  .comparison-cta {
+    padding: var(--space-5);
+    border-color: var(--c-border-strong);
+    background: var(--c-brand-tint);
+    color: var(--c-text);
+  }
+
+  .comparison-cta p {
+    color: var(--c-text);
+    margin: 0;
+  }
+</style>

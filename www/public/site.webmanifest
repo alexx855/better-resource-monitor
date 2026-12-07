@@ -19,8 +19,8 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#18120f",
-  "background_color": "#18120f",
+  "theme_color": "#121618",
+  "background_color": "#121618",
   "categories": ["utilities", "productivity"],
   "display": "standalone"
 }

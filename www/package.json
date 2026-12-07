@@ -7,7 +7,8 @@
 		"build": "node --test *.test.mjs && astro build",
 		"preview": "astro build && wrangler pages dev --cwd ..",
 		"check": "astro check",
-		"generate:badges": "node generate-badges.mjs"
+		"generate:badges": "node generate-badges.mjs",
+		"generate:demo": "node generate-demo.mjs"
 	},
 	"dependencies": {
 		"@astrojs/sitemap": "^3.7.4",

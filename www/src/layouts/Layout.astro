@@ -12,6 +12,7 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   preloadImage?: string;
+  preloadImageMedia?: string;
   robots?: string;
   omitCanonical?: boolean;
 }
@@ -24,6 +25,7 @@ const {
   ogImage = `/images/og-index-${locale}.png`,
   ogImageAlt = title,
   preloadImage,
+  preloadImageMedia,
   robots = "index, follow",
   omitCanonical = false,
 } = Astro.props;
@@ -58,7 +60,7 @@ const footerPages = [
     <meta name="author" content="Alex Pedersen" />
     <meta name="application-name" content="Better Resource Monitor" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#18120f" />
+    <meta name="theme-color" content="#121618" />
     <meta name="color-scheme" content="dark" />
 
     <!-- Open Graph -->
@@ -85,7 +87,7 @@ const footerPages = [
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" media={preloadImageMedia} />}
     {!omitCanonical && <link rel="canonical" href={canonicalUrl} />}
     <link rel="alternate" type="text/plain" href={new URL("/llms.txt", Astro.site).href} title="LLMs.txt" />
     <link rel="alternate" type="application/json" href={new URL("/agent-facts.json", Astro.site).href} title="Agent facts" />
@@ -106,43 +108,71 @@ const footerPages = [
       "publisher": { "@type": "Person", "name": "Alex Pedersen", "url": "https://alexpedersen.dev/" },
     })} />
 
-    <style is:global>
+    <style is:inline>
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: framed live macOS menu bar normal and warning specimen */
+      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, dense technical bands share hairline cadence; varied column ratios (7/5, 6/6, 5/7, 2-col accordion) and surface lightness across every adjacent band */
       :root {
-        /* Colors */
-        --c-bg: #18120f;
-        --c-surface: #211914;
-        --c-surface-alt: #2a211c;
-        --c-border: #4a382e;
+        /* Colors — 60 / 30 / 10 Anodized Slate + single orange accent */
+        --c-bg: #121618;
+        --c-surface: #1b2124;
+        --c-surface-alt: #232b2f;
+        --c-border: #38444a;
+        --c-border-subtle: color-mix(in srgb, var(--c-border) 55%, transparent);
+        --c-border-strong: color-mix(in srgb, var(--c-brand) 52%, var(--c-border));
         --c-brand: #d14715;
+        --c-brand-tint: color-mix(in srgb, var(--c-brand) 8%, var(--c-surface));
+        --c-brand-tint-strong: color-mix(in srgb, var(--c-brand) 15%, var(--c-surface-alt));
         --c-on-brand: #ffffff;
-        --c-text: #fff8f2;
-        --c-text-dim: #dcc9bc;
+        --c-text: #f0f4f6;
+        --c-text-dim: #b6c3ca;
+        --c-text-muted: color-mix(in srgb, var(--c-text-dim) 74%, var(--c-bg));
 
-        /* Spacing */
+        /* Shiki css-variables syntax highlighting tokens */
+        --astro-code-foreground: var(--c-text);
+        --astro-code-background: var(--c-bg);
+        --astro-code-token-constant: var(--c-text);
+        --astro-code-token-string: color-mix(in srgb, var(--c-brand) 42%, var(--c-text));
+        --astro-code-token-comment: var(--c-text-muted);
+        --astro-code-token-keyword: var(--c-brand);
+        --astro-code-token-parameter: var(--c-text-dim);
+        --astro-code-token-function: var(--c-text);
+        --astro-code-token-string-expression: color-mix(in srgb, var(--c-brand) 38%, var(--c-text));
+        --astro-code-token-punctuation: var(--c-text-muted);
+        --astro-code-token-link: var(--c-brand);
+
+        /* Spacing — 4px / 8px geometric rhythm */
         --space-1: 4px;
         --space-2: 8px;
         --space-3: 12px;
         --space-4: 16px;
         --space-5: 24px;
         --space-6: 32px;
-        --space-10: 64px;
-        --space-inline-x: 0.4em;
-        --space-inline-y: 0.2em;
+        --space-8: 48px;
+        --space-9: 64px;
+        --space-10: 88px;
+        --space-inline-x: 0.42em;
+        --space-inline-y: 0.14em;
+        --gutter: clamp(var(--space-4), 2.4vw, var(--space-5));
+        --band-pad-y: clamp(var(--space-6), 5.5vw, var(--space-9));
+        --sheet-pad-x: clamp(var(--space-4), 3.6vw, var(--space-6));
 
         /* Layout */
-        --max-width: 900px;
+        --max-width: 1200px;
+        --prose-width: 66ch;
         --touch-target: 44px;
         --border-width: 1px;
         --border-width-thick: 4px;
 
-        /* Typography */
-        --fs-xs: 0.75rem;
+        /* Typography — modular monospace scale */
+        --fs-micro: 0.72rem;
+        --fs-xs: 0.8rem;
         --fs-sm: 0.875rem;
-        --fs-base: 1rem;
-        --fs-md: 1.25rem;
-        --fs-lg: clamp(1.35rem, 3vw, 1.65rem);
-        --fs-xl: clamp(1.85rem, 5vw, 2.4rem);
-        --fs-2xl: clamp(2.6rem, 9vw, 4.9rem);
+        --fs-base: 0.96875rem;
+        --fs-lead: clamp(1.06rem, 1.45vw, 1.24rem);
+        --fs-md: clamp(1.04rem, 1.35vw, 1.18rem);
+        --fs-lg: clamp(1.35rem, 2.3vw, 1.78rem);
+        --fs-xl: clamp(1.7rem, 3.2vw, 2.45rem);
+        --fs-2xl: clamp(2.35rem, 5.4vw, 4.35rem);
 
         /* Font */
         --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", menlo,
@@ -153,65 +183,151 @@ const footerPages = [
         --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
         /* Transitions */
-        --transition-fast: 0.15s var(--ease-out);
-        --transition-normal: 0.2s var(--ease-out);
+        --transition-fast: 140ms var(--ease-out);
+        --transition-normal: 200ms var(--ease-out);
       }
 
+      html {
+        margin: 0;
+        padding: 0;
+        overflow-x: clip;
+        caret-color: var(--c-brand);
+        scrollbar-color: var(--c-border) var(--c-bg);
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: clip;
+      }
+
+      *:focus-visible {
+        outline: var(--border-width-thick) solid var(--c-brand);
+        outline-offset: 2px;
+      }
+
+      a[aria-disabled="true"],
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      a[aria-disabled="true"] {
+        pointer-events: none;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        a:not(:has(img)):not(.comparison-card):active,
+        button:not(:disabled):active {
+          transform: scale(0.97);
+        }
+      }
+    </style>
+
+    <style is:global>
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: framed live macOS menu bar normal and warning specimen */
       /* Base reset */
       *,
       *::before,
       *::after {
         box-sizing: border-box;
       }
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-      }
 
       img,
       video,
       iframe {
-        max-width: 100%;
-        height: auto;
+        max-inline-size: 100%;
+        block-size: auto;
       }
 
       body {
-        font: 400 1rem/1.6 var(--font-mono);
+        font: 400 var(--fs-base) / 1.65 var(--font-mono);
         background: var(--c-bg);
         color: var(--c-text);
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
-        min-height: 100vh;
+        min-block-size: 100dvh;
         display: flex;
         flex-direction: column;
         position: relative;
       }
 
+      /* Subtle drafting-grid backdrop behind the framed architectural sheet */
       body::before {
         content: "";
         position: fixed;
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background-image: linear-gradient(90deg, color-mix(in srgb, var(--c-border) 28%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--c-border) 28%, transparent) 1px, transparent 1px);
-        background-size: 56px 56px;
-        opacity: 0.62;
+        background-image:
+          linear-gradient(90deg, color-mix(in srgb, var(--c-border) 24%, transparent) 1px, transparent 1px),
+          linear-gradient(color-mix(in srgb, var(--c-border) 24%, transparent) 1px, transparent 1px);
+        background-size: 64px 64px;
+        opacity: 0.45;
       }
 
       ::selection {
-        background: var(--c-text);
-        color: var(--c-bg);
+        background: var(--c-brand);
+        color: var(--c-on-brand);
       }
 
-      @media (min-width: 700px) {
+      @media (min-width: 960px) {
         body {
-          font-size: 1.0625rem;
+          font-size: 1rem;
         }
       }
-      @media (min-width: 1100px) {
-        body {
-          font-size: 1.125rem;
+
+      /* Page shell */
+      .page-frame {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Container — 1200px architectural sheet */
+      .container {
+        inline-size: 100%;
+        max-inline-size: var(--max-width);
+        margin-inline: auto;
+        padding-inline: var(--sheet-pad-x);
+      }
+
+      .spec-sheet {
+        background: color-mix(in srgb, var(--c-bg) 90%, var(--c-surface));
+      }
+
+      @media (min-width: 1240px) {
+        .spec-sheet {
+          border-inline: var(--border-width) solid var(--c-border-subtle);
+        }
+      }
+
+      /* Ruled horizontal architectural bands */
+      .spec-band {
+        padding-block: var(--band-pad-y);
+        border-top: var(--border-width) solid var(--c-border);
+      }
+
+      .spec-band--first {
+        border-top: 0;
+      }
+
+      /* 12-column responsive architectural grid */
+      .spec-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--gutter);
+      }
+
+      @media (min-width: 640px) {
+        .spec-grid {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 960px) {
+        .spec-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
         }
       }
 
@@ -223,46 +339,52 @@ const footerPages = [
       h5,
       h6 {
         font: inherit;
-        font-weight: 600;
-        line-height: 1.2;
+        font-weight: 700;
+        line-height: 1.15;
         color: var(--c-text);
-        margin: 0 0 var(--space-5);
-        padding-top: var(--space-5);
+        margin: 0 0 var(--space-4);
         text-wrap: balance;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
+        min-inline-size: 0;
         min-width: 0;
       }
 
       h1 {
         font-size: var(--fs-2xl);
+        letter-spacing: -0.04em;
+        line-height: 1.02;
       }
 
       h2 {
-        font-size: var(--fs-xl);
+        font-size: var(--fs-lg);
+        letter-spacing: -0.025em;
+        scroll-margin-top: var(--space-6);
       }
 
       h3 {
-        font-size: var(--fs-lg);
+        font-size: var(--fs-md);
+        letter-spacing: -0.015em;
+        scroll-margin-top: var(--space-6);
       }
 
       h4 {
-        font-size: var(--fs-md);
+        font-size: var(--fs-base);
       }
 
       p {
-        margin: 0 0 var(--space-5);
+        margin: 0 0 var(--space-4);
         color: var(--c-text-dim);
         font-size: var(--fs-base);
         overflow-wrap: break-word;
       }
 
-      p + p {
-        margin-top: var(--space-4);
+      p:last-child {
+        margin-block-end: 0;
       }
 
       strong {
         color: var(--c-text);
-        font-weight: 600;
+        font-weight: 700;
       }
 
       a * {
@@ -270,9 +392,9 @@ const footerPages = [
       }
 
       /*
-        Links — one compact style for all text links: brand fill + white text,
-        with no decorative bottom edge. Exceptions: badge image links (`a:has(img)`) and
-        `.comparison-card` keep their own undecorated / card treatment.
+        Links — unified brand-filled style for all text links (white text,
+        no underline). Exceptions: image badge links (`a:has(img)`) stay
+        transparent without shadows, and `.comparison-card` keeps its panel style.
       */
       a:not(:has(img)):not(.comparison-card) {
         color: var(--c-on-brand);
@@ -281,12 +403,18 @@ const footerPages = [
         box-shadow: none;
         text-decoration: none;
         border: var(--border-width) solid transparent;
-        padding: 0 var(--space-inline-x);
+        padding: var(--space-inline-y) var(--space-inline-x);
         margin: 0;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         display: inline-block;
-        font-size: 0.95em;
+        font-size: 0.94em;
+        line-height: 1.35;
         vertical-align: baseline;
+      }
+
+      a:not(:has(img)):not(.comparison-card)[aria-current="page"] {
+        outline: 1px solid var(--c-on-brand);
+        outline-offset: -3px;
       }
 
       a:has(img) {
@@ -297,15 +425,9 @@ const footerPages = [
         background-image: none;
         box-shadow: none;
         text-decoration: none;
-        display: inline;
-        transform: none;
-        transition: none;
-      }
-
-      a[aria-disabled="true"] {
-        cursor: not-allowed;
-        opacity: 0.55;
-        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        line-height: 0;
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -313,11 +435,6 @@ const footerPages = [
           background: transparent;
           box-shadow: none;
         }
-      }
-
-      *:focus-visible {
-        outline: var(--border-width-thick) solid var(--c-brand);
-        outline-offset: 2px;
       }
 
       .sr-only {
@@ -332,15 +449,16 @@ const footerPages = [
         border: 0;
       }
 
+      /* Subpage HomeLink */
       a.home-link:not(:has(img)) {
-        font-weight: bold;
-        font-size: clamp(1rem, 4vw, 1.6rem);
+        font-weight: 700;
+        font-size: clamp(0.95rem, 2.6vw, 1.25rem);
         line-height: 1;
         display: inline-flex;
         align-items: center;
         gap: var(--space-2);
-        width: fit-content;
-        max-width: 100%;
+        inline-size: fit-content;
+        max-inline-size: 100%;
         padding: var(--space-2) var(--space-3);
         margin: 0 0 var(--space-6);
       }
@@ -353,9 +471,8 @@ const footerPages = [
       }
 
       .home-link__arrow svg {
-        /* Tight viewBox; oversized vs em so open chevron optically matches bold caps */
-        width: 1.25em;
-        height: 1.25em;
+        width: 1.15em;
+        height: 1.15em;
       }
 
       .home-link__title {
@@ -367,46 +484,52 @@ const footerPages = [
         text-decoration: none;
         font-size: 1em;
         line-height: 1;
-        min-width: 0;
+        min-inline-size: 0;
       }
 
-      /* Container */
-      .container {
-        width: 100%;
-        max-width: var(--max-width);
-        margin: 0 auto;
-        padding: clamp(var(--space-4), 4vw, var(--space-6));
-        flex: 1;
-      }
-
-      /* Lists */
+      /* Lists — cleanly indented inside their container with square orange markers */
       ul,
       ol {
-        margin-bottom: var(--space-5);
-        padding-left: 0;
+        margin: 0 0 var(--space-4);
+        padding-inline-start: 1.35em;
         color: var(--c-text-dim);
       }
 
       li {
-        margin-bottom: var(--space-2);
-        padding-left: 0;
+        margin-block-end: var(--space-2);
+      }
+
+      li:last-child {
+        margin-block-end: 0;
+      }
+
+      li::marker {
+        color: var(--c-brand);
+      }
+
+      /* Shared square panel surface */
+      .content-panel {
+        border: var(--border-width) solid var(--c-border);
+        background: var(--c-surface-alt);
+        color: var(--c-text);
       }
 
       /* Code Blocks */
       code,
       pre {
         font-family: inherit;
-        font-size: 0.95em;
+        font-size: 0.92em;
       }
 
       pre {
-        background: var(--c-surface-alt);
-        padding: var(--space-5);
+        background: var(--c-surface);
+        padding: var(--space-4) var(--space-5);
         overflow-x: auto;
-        margin: 0 0 var(--space-5);
+        margin: 0 0 var(--space-4);
         border: var(--border-width) solid var(--c-border);
-        border-left: 4px solid var(--c-brand);
         color: var(--c-text);
+        line-height: 1.6;
+        overscroll-behavior-x: contain;
       }
 
       pre code {
@@ -415,124 +538,296 @@ const footerPages = [
         color: var(--c-text);
       }
 
-      pre.astro-code span[style*="6A737D" i] {
-        color: color-mix(in srgb, var(--c-brand) 48%, var(--c-text)) !important;
+      pre.astro-code {
+        background-color: var(--c-bg);
       }
 
       /* Inline code */
       p code,
-      li code {
+      li code,
+      dd code,
+      .faq-answer code {
         background: var(--c-surface-alt);
-        padding: var(--space-inline-y) var(--space-inline-x);
+        padding: 0.1em 0.38em;
         color: var(--c-text);
         border: var(--border-width) solid var(--c-border);
+        font-size: 0.9em;
       }
 
-      /* Tables */
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: var(--space-5) 0;
-        border: var(--border-width) solid var(--c-border);
-        background: var(--c-surface);
-      }
-
+      /* Tables — sticky column/row headers, tabular numerals, brand column emphasis */
       .table-scroll {
-        margin: var(--space-5) 0;
+        margin: 0;
         overflow-x: auto;
+        max-inline-size: 100%;
+        container-type: inline-size;
         border: var(--border-width) solid var(--c-border);
         background: var(--c-surface);
+        color: var(--c-text);
+        overscroll-behavior-x: contain;
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: var(--space-5) 0;
+        border: var(--border-width) solid var(--c-border);
+        background: var(--c-surface);
+        font-variant-numeric: tabular-nums;
       }
 
       .table-scroll table {
-        min-width: 44rem;
+        min-inline-size: 46rem;
         margin: 0;
         border: 0;
       }
 
       th,
       td {
-        padding: var(--space-3) var(--space-5);
+        padding: var(--space-3) var(--space-4);
         text-align: left;
-        border-bottom: var(--border-width) solid var(--c-border);
+        border-bottom: var(--border-width) solid var(--c-border-subtle);
+        border-right: var(--border-width) solid var(--c-border-subtle);
+        vertical-align: middle;
+        font-size: var(--fs-sm);
+        line-height: 1.45;
       }
 
-      th {
+      th:last-child,
+      td:last-child {
+        border-right: 0;
+      }
+
+      thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
         background: var(--c-surface-alt);
         color: var(--c-text);
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: var(--fs-xs);
-        letter-spacing: 0.05em;
+        font-weight: 700;
+        font-size: var(--fs-sm);
+        letter-spacing: 0;
+        border-bottom: var(--border-width) solid var(--c-border);
+        padding-block: var(--space-4);
+      }
+
+      thead th:first-child {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 3;
+        border-right: var(--border-width) solid var(--c-border);
       }
 
       tbody th {
-        background: transparent;
-        font-size: var(--fs-base);
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--c-surface);
+        color: var(--c-text);
+        font-weight: 600;
+        font-size: var(--fs-sm);
         letter-spacing: 0;
         text-transform: none;
+        border-right: var(--border-width) solid var(--c-border);
       }
 
-      tr:last-child th,
-      tr:last-child td {
-        border-bottom: none;
+      /* Highlight Better Resource Monitor column (column 2 across all comparison tables) */
+      thead th:nth-child(2) {
+        border-top: 3px solid var(--c-brand);
+        background: var(--c-brand-tint-strong);
+        color: var(--c-text);
+      }
+
+      tbody td:nth-child(2) {
+        background: var(--c-brand-tint);
+        color: var(--c-text);
+        font-weight: 700;
+      }
+
+      tbody tr:last-child th,
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        tbody tr:hover th,
+        tbody tr:hover td {
+          background: var(--c-surface-alt);
+        }
+
+        tbody tr:hover td:nth-child(2) {
+          background: var(--c-brand-tint-strong);
+        }
       }
 
       /* Horizontal Rule */
       hr {
         border: 0;
-        height: var(--border-width);
+        block-size: var(--border-width);
         background: var(--c-border);
-        margin: var(--space-10) 0;
-      }
-
-      /* Content Page Specifics */
-      .content-page .container {
-        padding-top: var(--space-5);
-      }
-
-      /* Shared panel chrome for FAQ items, comparison cards, etc.
-         Same fill as table headers; same border as tables. */
-      .content-panel {
-        border: var(--border-width) solid var(--c-border);
-        background: var(--c-surface-alt);
+        margin: var(--space-8) 0;
       }
 
       /* Blockquotes */
       blockquote {
         padding: var(--space-3) var(--space-4);
         margin: var(--space-4) 0;
-        background: color-mix(in srgb, var(--c-brand) 8%, var(--c-surface));
+        border: var(--border-width) solid var(--c-border);
+        background: var(--c-brand-tint);
+        color: var(--c-text);
       }
 
       blockquote p {
-        margin-bottom: var(--space-2);
+        font-size: var(--fs-xs);
+        color: var(--c-text-dim);
+        margin-block-end: var(--space-2);
       }
 
       blockquote p:last-child {
-        margin-bottom: 0;
+        margin-block-end: 0;
       }
 
-      /* Footer */
+      /* Native <details> / <summary> FAQ Disclosures (shared across home & subpages) */
+      .faq-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        align-items: start;
+      }
+
+      @media (min-width: 820px) {
+        .faq-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .faq-disclosure {
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--border-width) solid var(--c-border);
+        overflow-wrap: break-word;
+      }
+
+      .faq-disclosure[open] {
+        background: var(--c-surface-alt);
+        color: var(--c-text);
+        border-color: var(--c-brand);
+      }
+
+      .faq-disclosure > summary {
+        list-style: none;
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-5);
+        font-weight: 700;
+        font-size: var(--fs-md);
+        line-height: 1.38;
+        color: var(--c-text);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .faq-disclosure > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-disclosure > summary::before {
+        content: "";
+        inline-size: 0.95em;
+        block-size: 0.95em;
+        margin-block-start: 0.22em;
+        flex-shrink: 0;
+        background-color: var(--c-brand);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.5 8 10l4.5-4.5' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E")
+          no-repeat center / contain;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.5 8 10l4.5-4.5' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E")
+          no-repeat center / contain;
+        rotate: -90deg;
+      }
+
+      .faq-disclosure[open] > summary::before {
+        rotate: 0deg;
+      }
+
+      .faq-disclosure::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+      }
+
+      .faq-disclosure:not([open])::details-content {
+        block-size: 0;
+      }
+
+      .faq-answer {
+        padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 0.95em + var(--space-3));
+        color: var(--c-text-dim);
+        font-size: var(--fs-base);
+        line-height: 1.65;
+      }
+
+      .faq-answer p {
+        margin-block-end: var(--space-3);
+      }
+
+      .faq-answer p:last-child {
+        margin-block-end: 0;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .faq-disclosure:hover {
+          border-color: var(--c-border-strong);
+        }
+      }
+
+      /* Content Page Specifics (comparisons & legal docs) */
+      .content-page {
+        padding-block: clamp(var(--space-5), 4.5vw, var(--space-8));
+      }
+
+      .content-page__header {
+        padding-block-end: var(--space-6);
+        margin-block-end: var(--space-6);
+        border-bottom: var(--border-width) solid var(--c-border);
+      }
+
+      .content-page__prose {
+        max-inline-size: var(--prose-width);
+      }
+
+      .content-page__prose h2 {
+        margin-block-start: var(--space-8);
+        padding-block-start: var(--space-5);
+        border-top: var(--border-width) solid var(--c-border-subtle);
+      }
+
+      .content-page__prose h3 {
+        margin-block-start: var(--space-5);
+      }
+
+      /* Footer — top-ruled architectural strip aligned to 1200px sheet */
       .site-footer {
-        margin-top: auto;
+        margin-block-start: auto;
+        border-top: var(--border-width) solid var(--c-border);
+        background: var(--c-surface);
+        color: var(--c-text);
       }
 
-      .site-footer .container {
+      .site-footer__inner {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: var(--space-2) clamp(var(--space-4), 4vw, var(--space-6));
-        padding-top: var(--space-6);
-        padding-bottom: var(--space-6);
+        gap: var(--space-4) var(--space-6);
+        padding-block: var(--space-6);
       }
 
       .footer-links {
         display: flex;
         flex-wrap: wrap;
+        flex-wrap: balance;
         align-items: center;
-        justify-content: center;
         gap: var(--space-2) var(--space-3);
       }
 
@@ -545,6 +840,7 @@ const footerPages = [
         text-align: center;
       }
 
+      /* Motion & Interactive States (prefers-reduced-motion respected) */
       @media (prefers-reduced-motion: no-preference) {
         html {
           scroll-behavior: smooth;
@@ -554,14 +850,52 @@ const footerPages = [
           transition: transform 120ms var(--ease-out);
         }
 
+        a:has(img) {
+          transition: transform 140ms var(--ease-out);
+        }
+
+        .faq-disclosure {
+          transition:
+            border-color var(--transition-fast),
+            background-color var(--transition-fast);
+        }
+
+        .faq-disclosure > summary {
+          transition: transform 120ms var(--ease-out);
+        }
+
+        .faq-disclosure > summary::before {
+          transition: rotate 180ms var(--ease-out);
+        }
+
+        .faq-disclosure::details-content {
+          transition:
+            block-size 220ms var(--ease-out),
+            content-visibility 220ms var(--ease-out),
+            display 220ms var(--ease-out);
+          transition-behavior: allow-discrete;
+        }
+
         @media (hover: hover) and (pointer: fine) {
           a:not(:has(img)):not(.comparison-card):hover {
             transform: translateY(-1px);
+          }
+
+          a:has(img):hover {
+            transform: translateY(-2px);
           }
         }
 
         a:not(:has(img)):not(.comparison-card):active {
           transform: scale(0.97);
+        }
+
+        a:has(img):active {
+          transform: scale(0.98);
+        }
+
+        .faq-disclosure > summary:active {
+          transform: scale(0.992);
         }
       }
 
@@ -573,30 +907,15 @@ const footerPages = [
         text-decoration: none;
       }
 
-      /* Responsive */
+      /* Responsive refinements */
       @media (max-width: 768px) {
-        h1 {
-          font-size: var(--fs-xl);
-        }
-
-        pre {
-          margin-left: calc(-1 * var(--space-5));
-          margin-right: calc(-1 * var(--space-5));
-          border-left: 0;
-          border-right: 0;
-        }
-
         pre:focus-visible {
           outline-offset: calc(-1 * var(--border-width-thick));
         }
       }
 
       @media (max-width: 600px) {
-        .container {
-          padding: 0 var(--space-5);
-        }
-
-        .site-footer .container {
+        .site-footer__inner {
           flex-direction: column;
           align-items: stretch;
           justify-content: flex-start;
@@ -605,21 +924,33 @@ const footerPages = [
         .footer-links {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
-          justify-content: flex-start;
-          text-align: left;
-          gap: var(--space-2) var(--space-3);
+          justify-items: start;
+          gap: var(--space-2);
         }
 
         a.footer-link:not(:has(img)) {
           justify-content: flex-start;
           text-align: left;
+        }
+
+        .faq-disclosure > summary {
+          padding: var(--space-4);
+        }
+
+        .faq-answer {
+          padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 0.95em + var(--space-3));
         }
       }
 
       @media (pointer: coarse) {
         a.home-link:not(:has(img)),
-        a.footer-link:not(:has(img)) {
+        a.footer-link:not(:has(img)),
+        .faq-disclosure > summary {
           min-block-size: var(--touch-target);
+        }
+
+        a.home-link:not(:has(img)),
+        a.footer-link:not(:has(img)) {
           min-inline-size: var(--touch-target);
         }
       }
@@ -629,15 +960,14 @@ const footerPages = [
           font-size: var(--fs-sm);
         }
       }
-
     </style>
   </head>
   <body>
-    <div>
+    <div class="page-frame">
       <slot />
     </div>
     <footer class="site-footer">
-      <div class="container">
+      <div class="container site-footer__inner">
         <nav class="footer-links" aria-label={labels.footer.internalNavigation}>
           {footerPages.map(({ href, label }) => (
             <a class="footer-link footer-link--internal" href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>

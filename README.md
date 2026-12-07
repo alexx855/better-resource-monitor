@@ -1,7 +1,6 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor-storage.png" alt="Better Resource Monitor" width="1039" height="86">
+  <img src="https://better-resource-monitor.alexpedersen.dev/icon.png" alt="Better Resource Monitor" width="84" height="84">
 </p>
-
 
 <h1 align="center">Better Resource Monitor</h1>
 
@@ -27,7 +26,12 @@
 </p>
 
 <p align="center">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1071" height="63">
+</p>
+
+<p align="center">
   <a href="#why">Why</a> <span>•</span>
+  <a href="#alerts">Alerts</a> <span>•</span>
   <a href="#installation">Installation</a> <span>•</span>
   <a href="#comparison">Comparison</a>
 </p>

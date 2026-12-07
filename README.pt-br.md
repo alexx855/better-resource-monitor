@@ -1,7 +1,6 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor-storage.png" alt="Better Resource Monitor" width="1039" height="86">
+  <img src="https://better-resource-monitor.alexpedersen.dev/icon.png" alt="Better Resource Monitor" width="84" height="84">
 </p>
-
 
 <h1 align="center">Better Resource Monitor</h1>
 
@@ -21,10 +20,20 @@
 
 <!-- README-LANG-END -->
 
-
 <p align="center">
   <a href="https://apps.apple.com/app/better-resource-monitor/id6758237306" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/appstore-pt-br.webp" alt="Baixar na Mac App Store" width="270" height="65"></a>
   <a href="https://github.com/alexx855/better-resource-monitor/releases" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/macos-pt-br.webp" alt="Baixar para macOS no GitHub Releases" width="270" height="65"></a>
+</p>
+
+<p align="center">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1071" height="63">
+</p>
+
+<p align="center">
+  <a href="#por-que-usar">Por que usar</a> <span>•</span>
+  <a href="#alertas">Alertas</a> <span>•</span>
+  <a href="#instalação">Instalação</a> <span>•</span>
+  <a href="#comparação">Comparação</a>
 </p>
 
 ## Por que usar

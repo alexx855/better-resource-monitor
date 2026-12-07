@@ -32,54 +32,33 @@ const faqSchemaJson = JSON.stringify({
 }).replace(/</g, "\\u003c");
 ---
 
-<section class="faq-section" aria-labelledby="faq-section-heading">
-  <h2 id="faq-section-heading">{heading}</h2>
-  <dl class="faq-list">
-    {renderedItems.map((item) => (
-      <div class="faq-item content-panel">
-        <dt>{item.question}</dt>
-        <dd><Fragment set:html={item.html} /></dd>
-      </div>
+<section class="faq-section spec-band" aria-labelledby="faq-section-heading">
+  <div class="faq-section__header">
+    <h2 id="faq-section-heading">{heading}</h2>
+  </div>
+  <div class="faq-grid">
+    {renderedItems.map((item, index) => (
+      <details class="faq-disclosure content-panel" open={index === 0}>
+        <summary>{item.question}</summary>
+        <div class="faq-answer">
+          <p><Fragment set:html={item.html} /></p>
+        </div>
+      </details>
     ))}
-  </dl>
+  </div>
 </section>
 
 <script is:inline type="application/ld+json" set:html={faqSchemaJson} />
 
 <style>
-  .faq-section {
-    margin-top: var(--space-10);
+  .faq-section__header {
+    margin-block-end: var(--space-5);
   }
 
-  .faq-section h2 {
-    scroll-margin-top: var(--space-5);
-  }
-
-  .faq-list {
-    margin: 0;
-    padding: 0;
-  }
-
-  .faq-item {
-    padding: var(--space-5);
-    margin-bottom: var(--space-5);
-    overflow-wrap: anywhere;
-  }
-
-  .faq-item dt {
-    font-weight: 600;
-    color: var(--c-text);
-    font-size: var(--fs-md);
-    margin-bottom: var(--space-3);
-  }
-
-  .faq-item dd {
-    margin: 0;
-    color: var(--c-text-dim);
-    line-height: 1.6;
-  }
-
-  .faq-item dd p:last-child {
-    margin-bottom: 0;
+  .faq-section__header h2 {
+    margin-block-end: 0;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 </style>
