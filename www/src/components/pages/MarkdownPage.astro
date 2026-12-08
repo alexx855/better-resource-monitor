@@ -1,9 +1,8 @@
 ---
 import { getEntry } from "astro:content";
 import FaqSection from "../FaqSection.astro";
-import HomeLink from "../HomeLink.astro";
 import Layout from "../../layouts/Layout.astro";
-import { addExternalLinkTargets, getLocalizedPath, type SupportedLocale } from "../../lib/site";
+import { addExternalLinkTargets, type SupportedLocale } from "../../lib/site";
 import { embeddedFaqHeadings, pickFaqItems } from "../../lib/embedded-faqs";
 
 interface Props {
@@ -12,11 +11,9 @@ interface Props {
 }
 
 const { locale, slug } = Astro.props;
-const uiEntry = await getEntry("ui", locale);
 const pageEntry = await getEntry("legal", `${slug}/${locale}`);
 const faqEntry = await getEntry("faq", locale);
-if (!uiEntry || !pageEntry || !faqEntry || !pageEntry.rendered?.html) throw new Error(`Missing content for ${slug}/${locale}`);
-const ui = uiEntry.data;
+if (!pageEntry || !faqEntry || !pageEntry.rendered?.html) throw new Error(`Missing content for ${slug}/${locale}`);
 const page = pageEntry.data;
 const legalHtml = addExternalLinkTargets(pageEntry.rendered.html);
 const legalFaqItems = slug === "privacy-policy" ? pickFaqItems(faqEntry.data.items, "legal") : [];
@@ -25,7 +22,6 @@ const legalFaqItems = slug === "privacy-policy" ? pickFaqItems(faqEntry.data.ite
 <Layout title={page.title} description={page.description} locale={locale} slug={slug} ogImage={page.ogImage}>
   <main class="container spec-sheet content-page">
     <article id="page-top" class="content-page__prose">
-      <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <Fragment set:html={legalHtml} />
     </article>
     {legalFaqItems.length > 0 && (

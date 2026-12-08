@@ -41,6 +41,8 @@ const ogAlternateLocales = alternateLinks
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const siteUrl = new URL("/", Astro.site).href;
+const isHome = slug === "" && !omitCanonical;
+const homeUrl = getLocalizedPath(locale);
 const { comparisonUrl, privacyPolicyUrl, termsUrl } = getLocalizedInternalLinks(locale);
 const footerPages = [
   { href: comparisonUrl, label: labels.footer.comparison },
@@ -182,7 +184,8 @@ const footerPages = [
         --sheet-pad-x: clamp(var(--space-4), 3.6vw, var(--space-6));
 
         /* Layout */
-        --max-width: 1200px;
+        --content-max-width: 1039px;
+        --max-width: calc(var(--content-max-width) + var(--sheet-pad-x) * 2);
         --touch-target: 44px;
         --border-width: 1px;
         --border-width-thick: 4px;
@@ -196,7 +199,7 @@ const footerPages = [
         --fs-md: clamp(1.04rem, 1.35vw, 1.18rem);
         --fs-lg: clamp(1.35rem, 2.3vw, 1.78rem);
         --fs-xl: clamp(1.7rem, 3.2vw, 2.45rem);
-        --fs-2xl: clamp(1.75rem, 5.2vw, 4.25rem);
+        --fs-2xl: clamp(1.6rem, 0.85rem + 3vw, 3.6rem);
 
         /* Font */
         --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", menlo,
@@ -462,40 +465,6 @@ const footerPages = [
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
         border: 0;
-      }
-
-      /* Subpage HomeLink */
-      a.home-link:not(:has(img)) {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        inline-size: fit-content;
-        max-inline-size: 100%;
-        margin: 0 0 var(--space-6);
-      }
-
-      .home-link__arrow {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .home-link__arrow svg {
-        width: 1.15em;
-        height: 1.15em;
-      }
-
-      .home-link__title {
-        color: inherit;
-        background: transparent;
-        background-image: none;
-        padding: 0;
-        margin: 0;
-        text-decoration: none;
-        font-size: 1em;
-        line-height: 1;
-        min-inline-size: 0;
       }
 
       /* Lists — square orange marker distinct from FAQ disclosure chevrons */
@@ -855,11 +824,37 @@ const footerPages = [
         background: var(--c-surface);
         color: var(--c-text);
         border: 0;
+        view-transition-name: site-topbar;
+      }
+
+      .site-topbar__content,
+      a.site-topbar__link {
+        inline-size: 100%;
         padding: var(--space-2) var(--sheet-pad-x);
         display: flex;
         align-items: center;
         justify-content: center;
-        view-transition-name: site-topbar;
+        background: transparent;
+        color: inherit;
+        text-decoration: none;
+        line-height: normal;
+        border: 0;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        a.site-topbar__link:hover {
+          background: var(--c-surface-alt);
+          transform: none;
+        }
+      }
+
+      a.site-topbar__link:active {
+        transform: none;
+      }
+
+      a.site-topbar__link:focus-visible {
+        outline: var(--border-width-thick) solid var(--c-brand);
+        outline-offset: calc(-1 * var(--border-width-thick));
       }
 
       .tray-specimen {
@@ -1074,12 +1069,10 @@ const footerPages = [
           min-block-size: var(--touch-target);
         }
 
-        a.home-link:not(:has(img)),
         a.footer-link:not(:has(img)) {
           position: relative;
         }
 
-        a.home-link:not(:has(img))::after,
         a.footer-link:not(:has(img))::after {
           content: "";
           position: absolute;
@@ -1091,9 +1084,19 @@ const footerPages = [
   </head>
   <body>
     <header class="site-topbar">
-      <figure class="tray-specimen">
-        <Fragment set:html={topbarPreviewHtml} />
-      </figure>
+      {isHome ? (
+        <div class="site-topbar__content">
+          <figure class="tray-specimen">
+            <Fragment set:html={topbarPreviewHtml} />
+          </figure>
+        </div>
+      ) : (
+        <a class="site-topbar__link" href={homeUrl} aria-label={labels.backToHome} title={labels.backToHome}>
+          <figure class="tray-specimen">
+            <Fragment set:html={topbarPreviewHtml} />
+          </figure>
+        </a>
+      )}
     </header>
     <div class="page-frame">
       <slot />

@@ -2,9 +2,8 @@
 import { getEntry } from "astro:content";
 import ComparisonTable from "../ComparisonTable.astro";
 import FaqSection from "../FaqSection.astro";
-import HomeLink from "../HomeLink.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getLocalizedPath, renderInlineLinks, replaceContentTokens, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
+import { renderInlineLinks, replaceContentTokens, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
 import { comparisonFaqHeadings, getComparisonFaqItems, pickFaqItems } from "../../lib/embedded-faqs";
 
 interface Props {
@@ -13,11 +12,9 @@ interface Props {
 }
 
 const { locale, pageKey } = Astro.props;
-const uiEntry = await getEntry("ui", locale);
 const compEntry = await getEntry("comparisons", `${pageKey}/${locale}`);
 const faqEntry = await getEntry("faq", locale);
-if (!uiEntry || !compEntry || !faqEntry) throw new Error(`Missing content for ${pageKey}/${locale}`);
-const ui = uiEntry.data;
+if (!compEntry || !faqEntry) throw new Error(`Missing content for ${pageKey}/${locale}`);
 const page = compEntry.data;
 const introHtml = renderInlineLinks(replaceContentTokens(page.intro, locale));
 const sections = page.sections.map((section) => ({
@@ -36,7 +33,6 @@ const pageSlug = `comparison/${pageKey}`;
 <Layout title={page.title} description={page.description} locale={locale} slug={pageSlug} ogImage={page.ogImage}>
   <main class="container spec-sheet content-page">
     <div id="page-top" class="content-page__header">
-      <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <h1>{page.heading}</h1>
       <p class="lead-copy"><Fragment set:html={introHtml} /></p>
     </div>

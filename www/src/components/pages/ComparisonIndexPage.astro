@@ -1,9 +1,8 @@
 ---
 import { getEntry } from "astro:content";
 import FaqSection from "../FaqSection.astro";
-import HomeLink from "../HomeLink.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getComparisonPath, getLocalizedPath, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
+import { getComparisonPath, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
 import { embeddedFaqHeadings, getComparisonIndexFaqItems, pickFaqItems } from "../../lib/embedded-faqs";
 
 interface Props {
@@ -11,10 +10,8 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const uiEntry = await getEntry("ui", locale);
 const faqEntry = await getEntry("faq", locale);
-if (!uiEntry || !faqEntry) throw new Error(`Missing content for ${locale}`);
-const ui = uiEntry.data;
+if (!faqEntry) throw new Error(`Missing content for ${locale}`);
 
 const pageCopy = {
   en: {
@@ -88,7 +85,6 @@ const faqItems = [
 <Layout title={copy.title} description={copy.description} locale={locale} slug="comparison">
   <main class="container spec-sheet content-page comparison-index">
     <div id="page-top" class="content-page__header">
-      <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <h1>{copy.heading}</h1>
       <p class="lead-copy">{copy.intro}</p>
     </div>

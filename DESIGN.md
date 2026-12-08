@@ -68,7 +68,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 
 | Role | Token / Selector | Size | Weight | Line Height | Tracking | Measure |
 | --- | --- | --- | --- | --- | --- | --- |
-| Display (`h1`) | `--fs-2xl` | `clamp(1.75rem, 5.2vw, 4.25rem)` | `700` | `1.02` | `-0.04em` | `16ch`–`20ch` |
+| Display (`h1`) | `--fs-2xl` | `clamp(1.6rem, 0.85rem + 3vw, 3.6rem)` (`cqi` in `.hero-primary`) | `700` | `1.02` | `-0.04em` | 2-line hero |
 | Section (`h2`) | `--fs-lg` | `clamp(1.35rem, 2.3vw, 1.78rem)` | `700` | `1.15` | `-0.025em` | Balanced |
 | Subheading (`h3`) | `--fs-md` | `clamp(1.04rem, 1.35vw, 1.18rem)` | `700` | `1.2` | `-0.015em` | Balanced |
 | Lead | `--fs-lead` | `clamp(1.06rem, 1.45vw, 1.24rem)` | `400` / `700` | `1.5` | `0` | `52ch`–`68ch` |
@@ -99,7 +99,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Web & Favicon Icons (`www/public/icon.png`, `favicon*`, `apple-touch-icon.png`, `web-app-manifest-*.png`)**:
   - Generated from `src-tauri/icons/icon.png` by `www/generate-demo.mjs` with the red LEDs recolored cleanly to Signal Orange (`#d14715`) and masked with macOS rounded corners (`rx = 22.5%`). `src-tauri/icons/icon.png` remains unmasked for native Tauri/App Store builds.
 - **Persistent macOS Topbar Live Preview (`header.site-topbar` + `.tray-specimen`)**:
-  - Full-width borderless `#1b2124` bar rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) (`view-transition-name: site-topbar`) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #1b2124` so normal frames sit seamlessly inside `#1b2124` and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png` and high-priority preload on `prefers-reduced-motion: no-preference`.
+  - Full-width borderless `#1b2124` bar rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) (`view-transition-name: site-topbar`) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #1b2124` so normal frames sit seamlessly inside `#1b2124` and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png` and high-priority preload on `prefers-reduced-motion: no-preference`. On non-home pages, the entire topbar renders as a flat, zero-shift `<a class="site-topbar__link">` returning home with `view-transition-name: site-topbar` instead of a subpage back button.
 - **Comparison Tables (`.table-scroll`)**:
   - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with subtle horizontal row hairlines only (`0` vertical dividers, `0` bottom border on last row), and outer columns flush (`padding-inline-start: 0` on first column, `padding-inline-end: 0` on last column) so every metric label sits cleanly on the left rail.
   - Column 2 (`Better Resource Monitor`) uses `--c-surface-alt` header fill and `--c-surface` body cell fill (`--c-surface-alt` on row hover), keeping the entire palette strictly 3 colors + white.
@@ -115,7 +115,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 
 ## 5. Layout Principles
 
-- **Layout Sheet**: Centered `1200px` (`--max-width`) `.container.spec-sheet` on clean `#121618` ground with **zero** band divider borders, outer grid lines, custom per-section containers, or artificial `ch` width caps — all content sections (`Built for everyday monitoring`, `Comparison`, `Installation`, `Common questions`, `Credits`, and subpage prose) span the full `1200px` sheet width.
+- **Layout Sheet**: Centered `1039px` content rail (`--content-max-width: 1039px`, `--max-width: calc(var(--content-max-width) + var(--sheet-pad-x) * 2)`) on clean `#121618` ground matching the `1039×43` topbar GIF width on large viewports, with **zero** band divider borders, outer grid lines, custom per-section containers, or artificial `ch` width caps — all content sections span the full `1039px` inner sheet width.
 - **Overflow Prevention**: `overflow-x: clip` on both `html` and `body`; never `overflow-x: hidden` and never `100vw`. Grid tracks use `minmax(0, 1fr)`.
 - **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). `.spec-sheet` enforces a uniform global `--band-gap: clamp(48px, 6vw, 64px)` flex column gap and vertical outer padding across every page (`48px` mobile → `64px` desktop) with `0` horizontal section border lines or per-band padding overrides.
 - **Cross-Document View Transitions**: Global `@view-transition { navigation: auto; }` + `<link rel="expect" href="#page-top" blocking="render">` + directional `pagereveal` types (`forward` / `backward` based on route depth and traverse history) across persistent `view-transition-name: site-topbar`, `page-content`, and `site-footer`, collapsing cleanly to `navigation: none` under `prefers-reduced-motion: reduce`.
@@ -159,8 +159,8 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 | `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
 | `640px–819px` | Full width | Full-width single-column flow for hero, overview, installation, credits, and comparison table |
 | `820px–959px` | Full width + 2/3-col subgrids | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
-| `>= 960px` | Full width + Hero `1fr auto` | Hero stage places badges column on the trailing edge beside full-width title & tagline; all content sections span full `1200px` sheet width |
-| `>= 1240px` (`1280×800` – `1920×1080`) | `1200px` sheet | `.container.spec-sheet` locks at `1200px` centered; Hero fits cleanly within `1280×800` above the fold |
+| `>= 960px` | Full width + Hero `1fr 264px` | Hero stage locks badges column to `264px` while `.hero-primary` uses container-query `cqi` scaling (`<= 2.25x` zoom ratio) to hold a 2-line hero title beside `calc(1lh + 1cap)` icon; all content sections span up to `1039px` |
+| `>= 1103px` (`1280×800` – `1920×1080`) | `1039px` inner sheet | `.container.spec-sheet` inner content locks at `1039px` centered directly beneath the `1039×43` topbar GIF |
 
 ---
 

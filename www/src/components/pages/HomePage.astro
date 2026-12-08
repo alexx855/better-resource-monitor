@@ -68,6 +68,7 @@ const faqItems =
     }
 
     .hero-primary {
+      container-type: inline-size;
       min-inline-size: 0;
     }
 
@@ -78,6 +79,12 @@ const faqItems =
       margin-block-end: var(--space-4);
       font-size: var(--fs-2xl);
       line-height: 1.02;
+    }
+
+    @supports (font-size: 1cqi) {
+      .hero-brand {
+        font-size: clamp(1.6rem, 0.7rem + 5.4cqi, 3.6rem);
+      }
     }
 
     .hero-mark {
@@ -148,14 +155,16 @@ const faqItems =
 
     @media (min-width: 960px) {
       .hero-stage {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) 264px;
       }
 
       .hero-actions {
+        inline-size: 264px;
         align-items: flex-end;
       }
 
       .hero-star-note {
+        inline-size: 100%;
         text-align: end;
         text-wrap: balance;
       }
