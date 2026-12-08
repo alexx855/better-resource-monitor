@@ -143,15 +143,8 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   const whyLeadHtml = whyFirstParagraph ? whyFirstParagraph[0] : "";
   const whyBodyHtml = whyFirstParagraph ? whySection.content.slice(whyFirstParagraph[0].length).trim() : whySection.content;
 
-  // Section 1: Best fit
-  const bestFitSection = sections[1];
-  const bestFitParagraphs = [...bestFitSection.content.matchAll(/<p>[\s\S]*?<\/p>/g)].map((m) => m[0]);
-  if (bestFitParagraphs.length < 2) {
-    throw new Error(`${filename}: expected at least 2 paragraphs in Best fit section`);
-  }
-  const bestFitExtra = bestFitParagraphs.slice(2).join("\n");
-
-  // Section 2: iStat Menus alternative FAQ (questions already consolidated in faq/*.json)
+  // Section 1: Best fit (already consolidated in faq/*.json)
+  // Section 2: iStat Menus alternative FAQ (already consolidated in faq/*.json)
   // Section 3: Alerts (absorbed into unified FAQ accordion)
   const alertsSection = sections[3];
 
@@ -199,13 +192,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       title: whySection.title,
       leadHtml: whyLeadHtml,
       bodyHtml: whyBodyHtml,
-    },
-    bestFit: {
-      id: bestFitSection.id,
-      title: bestFitSection.title,
-      primaryHtml: bestFitParagraphs[0],
-      secondaryHtml: bestFitParagraphs[1],
-      extraHtml: bestFitExtra,
     },
     alerts: {
       id: alertsSection.id,
@@ -280,13 +266,6 @@ const homeBody = defineCollection({
       title: z.string(),
       leadHtml: z.string(),
       bodyHtml: z.string(),
-    }),
-    bestFit: z.object({
-      id: z.string(),
-      title: z.string(),
-      primaryHtml: z.string(),
-      secondaryHtml: z.string(),
-      extraHtml: z.string(),
     }),
     alerts: z.object({
       id: z.string(),

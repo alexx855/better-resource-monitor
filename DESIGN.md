@@ -103,6 +103,10 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
   - **Hover / Active**: `translateY(-2px)` on fine-pointer hover; `scale(0.98)` on `:active`.
 - **Content Panels (`.content-panel`)**:
   - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on subtle tonal surface contrast (`#1b2124` over `#121618`) with **zero borders**. Never nest boxes over boxes.
+- **Unordered Lists (`ul > li::before`)**:
+  - Shares the exact CSS `--icon-chevron` mask token, `--icon-style-size` (`0.95em`), `--icon-style-color` (`--c-brand`), and LTR/RTL rotation (`-90deg` / `90deg`) as `.faq-disclosure > summary::before`, vertically centered via `inset-block-start: calc(0.5lh - var(--icon-style-size) / 2)`.
+- **Web & Favicon Icons (`www/public/icon.png`, `favicon*`, `apple-touch-icon.png`, `web-app-manifest-*.png`)**:
+  - Generated from `src-tauri/icons/icon.png` by `www/generate-demo.mjs` with the red LEDs recolored cleanly to Signal Orange (`#d14715`) and masked with macOS rounded corners (`rx = 22.5%`). `src-tauri/icons/icon.png` remains unmasked for native Tauri/App Store builds.
 - **macOS Topbar Live Preview (`.menubar-demo` + `.tray-specimen`)**:
   - Full-width darker borderless strip at the very top of the page (`#0b0e10`, `--c-menubar`, zero border) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #0b0e10` so normal frames sit seamlessly inside the `#0b0e10` strip and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png`, and conditional preload on `prefers-reduced-motion: no-preference`.
 - **Comparison Tables (`.table-scroll`)**:
@@ -125,13 +129,12 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` — separated purely by whitespace and tonal surface shifts (`0` horizontal section border lines).
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
   1. **macOS Topbar Demo**: Full-width darker borderless `#0b0e10` bar (`--c-menubar`) at `y = 0` holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
-  2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with macOS-rounded `icon.png` sized `calc(1lh + 1cap)` flush against `text-box: trim-both cap alphabetic` `<h1>` + tagline vs. right-aligned download badges + quiet `.hero-star-note` underneath).
+  2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with macOS-rounded Signal Orange `icon.png` sized `calc(1lh + 1cap)` flush against `text-box: trim-both cap alphabetic` `<h1>` + tagline vs. right-aligned download badges + balanced `.hero-star-note` underneath).
   2. **Built for everyday monitoring**: Asymmetric **4/8 split** placing the product thesis and everyday overview ahead of the comparison table.
   3. **Comparison & Proof Matrix**: Clean section heading directly above the full-span sticky comparison ledger + quiet footnote bar (table header links replace redundant quick-link pills).
-  4. **Best Fit**: Symmetric **6/6 decision matrix** contrasting Better Resource Monitor (`--c-brand-tint`) against deeper sensor tools (`--c-surface`).
-  5. **Installation Workbench**: Asymmetric **5/7 split** pairing distribution notes beside copyable Homebrew and Build-from-Source terminal panels.
-  6. **Common Questions FAQ**: Unified **2-column** `<details>` disclosure grid combining iStat Menus alternative FAQ, `When do warning alerts trigger?`, `Which macOS versions are supported?`, and core questions.
-  7. **Credits & Footer**: **4/8** credits ledger flowing into the `#0b0e10` two-group footer (internal vs. external nav).
+  4. **Installation Workbench**: Asymmetric **5/7 split** pairing distribution notes beside copyable Homebrew and Build-from-Source terminal panels.
+  5. **Common Questions FAQ**: Unified **2-column** `<details>` disclosure grid combining `Who is it for` / `Best fit`, iStat Menus alternative FAQ, `When do warning alerts trigger?`, `Which macOS versions are supported?`, and core questions.
+  6. **Credits & Footer**: **4/8** vertical chevron-marked Credits list flowing into the `#0b0e10` two-group footer (internal vs. external nav).
 
 ---
 
@@ -163,9 +166,9 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 | Breakpoint | Grid Columns | Key Reflow Rules |
 | --- | --- | --- |
 | `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
-| `640px–819px` | `6` | Best Fit decision panels split `3/3`; FAQs and comparison index remain 1-column for comfortable line measures |
+| `640px–819px` | `6` | Single-column flow for overview, installation, credits, and comparison table with comfortable line measures |
 | `820px–959px` | `6` | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
-| `960px–1239px` | `12` | Full asymmetric splits (`8/4` Hero, `4/8` Overview, `6/6` Best Fit, `5/7` Install, `4/8` Credits) |
+| `960px–1239px` | `12` | Full asymmetric splits (`8/4` Hero, `4/8` Overview, `5/7` Install, `4/8` Credits) |
 | `>= 1240px` (`1280×800` – `1920×1080`) | `12` | `.spec-sheet` locks at `1200px` centered; Hero (`specimen`, `.hero-brand`, tagline, both badges) fits cleanly within `1280×800` above the fold; outer drafting-grid gutters grow past `1200px` |
 
 ---

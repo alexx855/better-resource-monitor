@@ -18,7 +18,6 @@ const home = metaEntry.data;
 const {
   hero,
   why,
-  bestFit,
   alerts,
   installation,
   comparison,
@@ -171,8 +170,9 @@ const faqItems =
       font-size: var(--fs-xs);
       line-height: 1.5;
       color: var(--c-text-muted);
-      max-inline-size: 264px;
+      max-inline-size: 56ch;
       text-align: start;
+      text-wrap: pretty;
     }
 
     .hero-badges {
@@ -206,7 +206,9 @@ const faqItems =
       }
 
       .hero-star-note {
+        max-inline-size: 100%;
         text-align: end;
+        text-wrap: balance;
       }
 
       .hero-badges {
@@ -288,65 +290,7 @@ const faqItems =
       border-top: 0;
     }
 
-    /* ── Band 03: Best Fit 6 / 6 Decision Matrix ────────────────────────── */
-    .decision-header {
-      margin-block-end: var(--space-5);
-    }
-
-    .decision-header h2 {
-      margin-block-end: 0;
-    }
-
-    .decision-grid {
-      align-items: stretch;
-    }
-
-    .decision-panel {
-      grid-column: 1 / -1;
-      padding: var(--space-5);
-    }
-
-    .decision-panel--primary {
-      background: var(--c-brand-tint);
-      color: var(--c-text);
-      border: 0;
-    }
-
-    .decision-panel--primary p {
-      color: var(--c-text);
-    }
-
-    .decision-panel--secondary {
-      background: var(--c-surface);
-      color: var(--c-text);
-      border: 0;
-    }
-
-    @media (min-width: 640px) {
-      .decision-panel--primary {
-        grid-column: 1 / span 3;
-      }
-
-      .decision-panel--secondary {
-        grid-column: 4 / span 3;
-      }
-    }
-
-    @media (min-width: 960px) {
-      .decision-panel--primary {
-        grid-column: 1 / span 6;
-      }
-
-      .decision-panel--secondary {
-        grid-column: 7 / span 6;
-      }
-    }
-
-    .decision-extra {
-      margin-block-start: var(--space-4);
-    }
-
-    /* ── Band 04: Installation Workbench (5 / 7 Split) ──────────────────── */
+    /* ── Band 03: Installation Workbench (5 / 7 Split) ──────────────────── */
     .install-grid {
       align-items: start;
     }
@@ -530,9 +474,9 @@ const faqItems =
       }
     }
 
-    /* ── Band 06: Credits Ledger ────────────────────────────────────────── */
+    /* ── Band 05: Credits Ledger ────────────────────────────────────────── */
     .credits-grid {
-      align-items: center;
+      align-items: start;
     }
 
     .credits-heading {
@@ -548,21 +492,17 @@ const faqItems =
     }
 
     .credits-list ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3) var(--space-6);
+      margin-block-end: 0;
     }
 
     .credits-list li {
-      margin: 0;
-      padding: var(--space-1) 0;
-      background: transparent;
-      color: var(--c-text-dim);
-      border: 0;
+      margin-block-end: var(--space-3);
       font-size: var(--fs-sm);
+      line-height: 1.5;
+    }
+
+    .credits-list li:last-child {
+      margin-block-end: 0;
     }
 
     @media (min-width: 960px) {
@@ -635,27 +575,7 @@ const faqItems =
       </div>
     </section>
 
-    <!-- Band 03: Best Fit — 6 / 6 Side-by-Side Decision Matrix -->
-    <section class="spec-band band-decision" aria-labelledby={bestFit.id}>
-      <div class="decision-header">
-        <h2 id={bestFit.id}>{bestFit.title}</h2>
-      </div>
-      <div class="spec-grid decision-grid">
-        <div class="decision-panel decision-panel--primary content-panel">
-          <Fragment set:html={bestFit.primaryHtml} />
-        </div>
-        <div class="decision-panel decision-panel--secondary content-panel">
-          <Fragment set:html={bestFit.secondaryHtml} />
-        </div>
-      </div>
-      {bestFit.extraHtml && (
-        <div class="decision-extra">
-          <Fragment set:html={bestFit.extraHtml} />
-        </div>
-      )}
-    </section>
-
-    <!-- Band 04: Installation & Build Workbench (5 / 7 Split) -->
+    <!-- Band 03: Installation & Build Workbench (5 / 7 Split) -->
     <section class="spec-band band-install" aria-labelledby={installation.id}>
       <div class="spec-grid install-grid">
         <div class="install-overview">
