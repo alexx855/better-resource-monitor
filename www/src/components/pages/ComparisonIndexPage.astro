@@ -87,10 +87,10 @@ const faqItems = [
 
 <Layout title={copy.title} description={copy.description} locale={locale} slug="comparison">
   <main class="container spec-sheet content-page comparison-index">
-    <div class="content-page__header">
+    <div id="page-top" class="content-page__header">
       <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <h1>{copy.heading}</h1>
-      <p class="intro">{copy.intro}</p>
+      <p class="lead-copy">{copy.intro}</p>
     </div>
 
     <section class="comparison-grid" aria-label={copy.heading}>
@@ -113,18 +113,9 @@ const faqItems = [
 <style>
   .comparison-index h1 {
     margin-block-end: var(--space-4);
-    max-inline-size: 20ch;
     text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
-  }
-
-  .intro {
-    color: var(--c-text-dim);
-    font-size: var(--fs-lead);
-    line-height: 1.55;
-    margin: 0;
-    max-inline-size: 68ch;
   }
 
   .comparison-grid {

@@ -33,9 +33,7 @@ const faqSchemaJson = JSON.stringify({
 ---
 
 <section class="faq-section spec-band" aria-labelledby="faq-section-heading">
-  <div class="faq-section__header">
-    <h2 id="faq-section-heading">{heading}</h2>
-  </div>
+  <h2 id="faq-section-heading">{heading}</h2>
   <div class="faq-grid">
     {renderedItems.map((item, index) => (
       <details class="faq-disclosure" open={index === 0}>
@@ -49,16 +47,3 @@ const faqSchemaJson = JSON.stringify({
 </section>
 
 <script is:inline type="application/ld+json" set:html={faqSchemaJson} />
-
-<style>
-  .faq-section__header {
-    margin-block-end: var(--space-5);
-  }
-
-  .faq-section__header h2 {
-    margin-block-end: 0;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    min-width: 0;
-  }
-</style>

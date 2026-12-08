@@ -24,8 +24,8 @@ const legalFaqItems = slug === "privacy-policy" ? pickFaqItems(faqEntry.data.ite
 
 <Layout title={page.title} description={page.description} locale={locale} slug={slug} ogImage={page.ogImage}>
   <main class="container spec-sheet content-page">
-    <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
-    <article class="content-page__prose">
+    <article id="page-top" class="content-page__prose">
+      <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <Content />
     </article>
     {legalFaqItems.length > 0 && (

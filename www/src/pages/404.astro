@@ -11,27 +11,19 @@ import Layout from "../layouts/Layout.astro";
   omitCanonical
 >
   <main class="container spec-sheet content-page not-found-page">
-    <h1>404</h1>
-    <p class="not-found-copy">That page doesn’t exist (or maybe the link got mangled).</p>
-    <a class="not-found-home" href="/">Take me home</a>
+    <section id="page-top" class="spec-band spec-band--first">
+      <h1>404</h1>
+      <p class="lead-copy">That page doesn’t exist (or maybe the link got mangled).</p>
+      <a class="not-found-home" href="/">Take me home</a>
+    </section>
   </main>
 </Layout>
 
 <style>
-  .not-found-page {
-    padding-block: clamp(var(--space-8), 14vw, 128px);
-  }
-
   .not-found-page h1 {
     text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
-  }
-
-  .not-found-copy {
-    font-size: var(--fs-lead);
-    max-inline-size: 46ch;
-    margin-block-end: var(--space-5);
   }
 
   .not-found-home:focus-visible {

@@ -72,19 +72,19 @@ function hslToRgb(h, s, l) {
 
 function recolorRedToBrandOrange(rawBuffer) {
   const out = Buffer.from(rawBuffer);
-  const targetH = 16; // #d14715 brand Signal Orange
-  const targetS = 0.82;
+  const targetH = 17; // #d14715 brand Signal Orange
   for (let i = 0; i < out.length; i += 4) {
     const r = out[i];
     const g = out[i + 1];
     const b = out[i + 2];
     const [h, s, l] = rgbToHsl(r, g, b);
-    if ((h >= 330 || h <= 22) && r > g && r > b && s > 0.14) {
-      const w = Math.min(1, Math.max(0, (s - 0.14) / 0.25));
+    if ((h >= 330 || h <= 25) && r > g && r > b && s > 0.12) {
+      const w = Math.min(1, Math.max(0, (s - 0.12) / 0.18));
       const deltaH = ((targetH - h + 540) % 360) - 180;
       const newH = (h + deltaH * w + 360) % 360;
-      const newS = s + (targetS - s) * w * 0.65;
-      const [nr, ng, nb] = hslToRgb(newH, newS, l);
+      const newS = s + (0.90 - s) * w * 0.90;
+      const newL = l + (Math.min(0.54, Math.max(0.32, l * 1.12)) - l) * w * 0.65;
+      const [nr, ng, nb] = hslToRgb(newH, newS, newL);
       out[i] = nr;
       out[i + 1] = ng;
       out[i + 2] = nb;
@@ -166,7 +166,7 @@ async function generateWebIcons() {
   }
 
   const svgPng = await makeRoundedPng(orangeRaw, srcSize, 256);
-  const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><image width="256" height="256" href="data:image/png;base64,${svgPng.toString("base64")}"/></svg>\n`;
+  const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><clipPath id="r"><rect width="256" height="256" rx="58" ry="58"/></clipPath></defs><image width="256" height="256" clip-path="url(#r)" href="data:image/png;base64,${svgPng.toString("base64")}"/></svg>\n`;
   writeFileSync(join(ROOT, "public", "favicon.svg"), faviconSvg, "utf8");
 
   const icoEntries = [];
@@ -204,7 +204,7 @@ async function main() {
         [
           "--preset", "macos",
           "--scale", "0.6666667",
-          "--bg", "#0b0e10",
+          "--bg", "#000000",
           "--show-storage", "true",
           "--include-alert-row", "false",
           "--mem", String(frame.mem),

@@ -83,11 +83,12 @@ const footerPages = [
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="expect" href="#page-top" blocking="render" />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" media={preloadImageMedia} />}
     {!omitCanonical && <link rel="canonical" href={canonicalUrl} />}
     <link rel="alternate" type="text/plain" href={new URL("/llms.txt", Astro.site).href} title="LLMs.txt" />
@@ -98,6 +99,33 @@ const footerPages = [
     {showSearchAlternates && <link rel="alternate" hreflang="x-default" href={new URL(getLocalizedPath("en", slug), Astro.site).href} />}
     <meta name="robots" content={isIndexable ? robots : "noindex, follow"} />
     <title>{title}</title>
+
+    <script is:inline {...({ blocking: "render" } as Record<string, string>)}>
+      window.addEventListener("pagereveal", (event) => {
+        if (!event.viewTransition || !window.navigation?.activation) return;
+        const depth = (url) =>
+          new URL(url).pathname
+            .replace(/^\/(es|pl|pt-br|zh-cn)(?=\/|$)/, "")
+            .split("/")
+            .filter(Boolean).length;
+        const { from, entry, navigationType } = window.navigation.activation;
+        if (!from?.url || !entry?.url) return;
+        let direction = null;
+        if (
+          navigationType === "traverse" &&
+          typeof entry.index === "number" &&
+          typeof from.index === "number"
+        ) {
+          direction = entry.index < from.index ? "backward" : entry.index > from.index ? "forward" : null;
+        } else {
+          const nextDepth = depth(entry.url);
+          const prevDepth = depth(from.url);
+          if (nextDepth > prevDepth) direction = "forward";
+          else if (nextDepth < prevDepth) direction = "backward";
+        }
+        if (direction) event.viewTransition.types.add(direction);
+      });
+    </script>
 
     <!-- Structured Data -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify({
@@ -110,20 +138,18 @@ const footerPages = [
     })} />
 
     <style is:inline>
-      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS dark #0b0e10 full-width topbar live GIF over borderless #121618/#1b2124 tonal spec sheet */
-      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · real macOS #0b0e10 topbar live GIF at y=0, zero section/FAQ/panel borders, clean 12-column retícula alignment across all bands */
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS #000000 full-width topbar live GIF over borderless 60/30/10 tonal spec sheet */
+      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · real macOS #000000 topbar live GIF at y=0, full-width borderless sections, zero section/FAQ/panel borders, clean 60/30/10 palette */
       :root {
-        /* Colors — 60 / 30 / 10 Anodized Slate + single orange accent */
-        --c-menubar: #0b0e10;
+        /* Colors — strict 60 / 30 / 10 Anodized Slate + pure black chrome + single orange accent */
+        --c-menubar: #000000;
         --c-bg: #121618;
         --c-surface: #1b2124;
-        --c-surface-alt: #232b2f;
+        --c-surface-alt: color-mix(in srgb, var(--c-surface) 88%, var(--c-text) 12%);
         --c-border: #38444a;
-        --c-border-subtle: color-mix(in srgb, var(--c-border) 55%, transparent);
-        --c-border-strong: color-mix(in srgb, var(--c-brand) 52%, var(--c-border));
         --c-brand: #d14715;
         --c-brand-tint: color-mix(in srgb, var(--c-brand) 8%, var(--c-surface));
-        --c-brand-tint-strong: color-mix(in srgb, var(--c-brand) 15%, var(--c-surface-alt));
+        --c-brand-tint-strong: color-mix(in srgb, var(--c-brand) 16%, var(--c-surface));
         --c-on-brand: #ffffff;
         --c-text: #f0f4f6;
         --c-text-dim: #b6c3ca;
@@ -161,7 +187,6 @@ const footerPages = [
 
         /* Layout */
         --max-width: 1200px;
-        --prose-width: 66ch;
         --touch-target: 44px;
         --border-width: 1px;
         --border-width-thick: 4px;
@@ -306,25 +331,6 @@ const footerPages = [
         border-top: 0;
       }
 
-      /* 12-column responsive architectural grid */
-      .spec-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--gutter);
-      }
-
-      @media (min-width: 640px) {
-        .spec-grid {
-          grid-template-columns: repeat(6, minmax(0, 1fr));
-        }
-      }
-
-      @media (min-width: 960px) {
-        .spec-grid {
-          grid-template-columns: repeat(12, minmax(0, 1fr));
-        }
-      }
-
       /* Typography */
       h1,
       h2,
@@ -352,7 +358,25 @@ const footerPages = [
       h2 {
         font-size: var(--fs-lg);
         letter-spacing: -0.025em;
+        margin: 0 0 var(--space-5);
         scroll-margin-top: var(--space-6);
+      }
+
+      .lead-copy {
+        font-size: var(--fs-lead);
+        line-height: 1.5;
+        color: var(--c-text);
+        margin: 0 0 var(--space-5);
+      }
+
+      .lead-copy:last-child {
+        margin-block-end: 0;
+      }
+
+      .lead-copy p {
+        font-size: inherit;
+        line-height: inherit;
+        color: inherit;
       }
 
       h3 {
@@ -822,7 +846,7 @@ const footerPages = [
       }
 
       .content-page__prose {
-        max-inline-size: var(--prose-width);
+        inline-size: 100%;
       }
 
       .content-page__prose h2 {
@@ -835,12 +859,83 @@ const footerPages = [
         margin-block-start: var(--space-5);
       }
 
-      /* Footer — darker #0b0e10 tonal bookend matching topbar */
+      /* Footer — pure black #000000 bookend matching topbar */
+      main {
+        view-transition-name: page-content;
+      }
+
       .site-footer {
         margin-block-start: auto;
         border: 0;
         background: var(--c-menubar);
         color: var(--c-text);
+        view-transition-name: site-footer;
+      }
+
+      @view-transition {
+        navigation: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+
+        ::view-transition-group(*) {
+          animation: none !important;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        ::view-transition-group(page-content),
+        ::view-transition-group(site-footer) {
+          animation-duration: 240ms;
+          animation-timing-function: var(--ease-out);
+        }
+
+        html:active-view-transition-type(forward)::view-transition-old(page-content) {
+          animation: 180ms var(--ease-out) both vt-slide-out-left;
+        }
+
+        html:active-view-transition-type(forward)::view-transition-new(page-content) {
+          animation: 240ms var(--ease-out) both vt-slide-in-right;
+        }
+
+        html:active-view-transition-type(backward)::view-transition-old(page-content) {
+          animation: 180ms var(--ease-out) both vt-slide-out-right;
+        }
+
+        html:active-view-transition-type(backward)::view-transition-new(page-content) {
+          animation: 240ms var(--ease-out) both vt-slide-in-left;
+        }
+
+        @keyframes vt-slide-out-left {
+          to {
+            opacity: 0;
+            transform: translateX(-24px);
+          }
+        }
+
+        @keyframes vt-slide-in-right {
+          from {
+            opacity: 0;
+            transform: translateX(24px);
+          }
+        }
+
+        @keyframes vt-slide-out-right {
+          to {
+            opacity: 0;
+            transform: translateX(24px);
+          }
+        }
+
+        @keyframes vt-slide-in-left {
+          from {
+            opacity: 0;
+            transform: translateX(-24px);
+          }
+        }
       }
 
       .site-footer__inner {

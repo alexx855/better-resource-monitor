@@ -61,7 +61,7 @@ const faqItems =
       min-width: 0;
     }
 
-    /* Full-width darker macOS menu bar strip at the very top (no borders) */
+    /* Full-width pure black macOS menu bar strip at the very top (no borders) */
     .menubar-demo {
       inline-size: 100%;
       background: var(--c-menubar);
@@ -98,13 +98,14 @@ const faqItems =
       block-size: auto;
     }
 
-    /* Asymmetric 8/4 hero split */
     .hero-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gutter);
       align-items: center;
     }
 
     .hero-primary {
-      grid-column: 1 / -1;
       min-inline-size: 0;
     }
 
@@ -131,7 +132,6 @@ const faqItems =
       font-size: 1em;
       line-height: inherit;
       margin: 0;
-      max-inline-size: 16ch;
       text-wrap: balance;
       overflow-wrap: break-word;
       min-inline-size: 0;
@@ -139,7 +139,6 @@ const faqItems =
     }
 
     .hero-tagline {
-      max-inline-size: 48ch;
       margin: 0;
       font-size: var(--fs-lead);
       line-height: 1.5;
@@ -147,7 +146,6 @@ const faqItems =
     }
 
     .hero-actions {
-      grid-column: 1 / -1;
       padding: 0;
       background: transparent;
       border: 0;
@@ -162,7 +160,6 @@ const faqItems =
       font-size: var(--fs-xs);
       line-height: 1.5;
       color: var(--c-text-muted);
-      max-inline-size: 56ch;
       text-align: start;
       text-wrap: pretty;
     }
@@ -188,17 +185,15 @@ const faqItems =
     }
 
     @media (min-width: 960px) {
-      .hero-primary {
-        grid-column: 1 / span 8;
+      .hero-stage {
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
       .hero-actions {
-        grid-column: 9 / span 4;
         align-items: flex-end;
       }
 
       .hero-star-note {
-        max-inline-size: 100%;
         text-align: end;
         text-wrap: balance;
       }
@@ -215,56 +210,7 @@ const faqItems =
       }
     }
 
-    /* ── Band 01: Built for everyday monitoring (4 / 8 Split) ───────────── */
-    .thesis-grid {
-      align-items: start;
-    }
-
-    .thesis-heading {
-      grid-column: 1 / -1;
-      min-inline-size: 0;
-    }
-
-    .thesis-heading h2 {
-      margin-block-end: 0;
-    }
-
-    .thesis-why {
-      grid-column: 1 / -1;
-      min-inline-size: 0;
-    }
-
-    .thesis-why .prose-lead p {
-      font-size: var(--fs-lead);
-      line-height: 1.5;
-      color: var(--c-text);
-      max-inline-size: 54ch;
-      margin-block-end: var(--space-5);
-    }
-
-    .thesis-why .prose-body {
-      max-inline-size: 62ch;
-    }
-
-    @media (min-width: 960px) {
-      .thesis-heading {
-        grid-column: 1 / span 4;
-      }
-
-      .thesis-why {
-        grid-column: 5 / span 8;
-      }
-    }
-
-    /* ── Band 02: Comparison & Proof Matrix ─────────────────────────────── */
-    .comparison-header {
-      margin-block-end: var(--space-5);
-    }
-
-    .comparison-header h2 {
-      margin-block-end: 0;
-    }
-
+    /* ── Comparison Table Alignment ─────────────────────────────────────── */
     .band-comparison thead th {
       inline-size: 20%;
     }
@@ -282,36 +228,13 @@ const faqItems =
       border-top: 0;
     }
 
-    /* ── Band 03: Installation Workbench (5 / 7 Split) ──────────────────── */
-    .install-grid {
-      align-items: start;
-    }
-
-    .install-overview {
-      grid-column: 1 / -1;
-      min-inline-size: 0;
-    }
-
-    .install-intro {
-      margin-block-end: 0;
-    }
-
+    /* ── Installation Workbench ─────────────────────────────────────────── */
     .install-commands {
-      grid-column: 1 / -1;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-6);
+      margin-block-start: var(--space-5);
       min-inline-size: 0;
-    }
-
-    @media (min-width: 960px) {
-      .install-overview {
-        grid-column: 1 / span 5;
-      }
-
-      .install-commands {
-        grid-column: 6 / span 7;
-      }
     }
 
     .code-panel {
@@ -466,46 +389,6 @@ const faqItems =
       }
     }
 
-    /* ── Band 05: Credits Ledger ────────────────────────────────────────── */
-    .credits-grid {
-      align-items: start;
-    }
-
-    .credits-heading {
-      grid-column: 1 / -1;
-    }
-
-    .credits-heading h2 {
-      margin-block-end: 0;
-    }
-
-    .credits-list {
-      grid-column: 1 / -1;
-    }
-
-    .credits-list ul {
-      margin-block-end: 0;
-    }
-
-    .credits-list li {
-      margin-block-end: var(--space-3);
-      font-size: var(--fs-sm);
-      line-height: 1.5;
-    }
-
-    .credits-list li:last-child {
-      margin-block-end: 0;
-    }
-
-    @media (min-width: 960px) {
-      .credits-heading {
-        grid-column: 1 / span 4;
-      }
-
-      .credits-list {
-        grid-column: 5 / span 8;
-      }
-    }
   </style>
 
   <main class="home-main">
@@ -516,66 +399,48 @@ const faqItems =
     </div>
 
     <div class="container spec-sheet home-sheet">
-      <!-- Band 00: Brand Lockup & Asymmetric 8/4 Hero -->
-      <section class="spec-band spec-band--first hero-band">
-        <div class="spec-grid hero-stage">
-        <div class="hero-primary">
-          <div class="hero-brand">
-            <img class="hero-mark" src="/icon.png" alt="" width="96" height="96" decoding="async" />
-            <h1><Fragment set:html={hero.titleHtml} /></h1>
+      <!-- Band 00: Brand Lockup & Hero Stage -->
+      <section id="page-top" class="spec-band spec-band--first hero-band">
+        <div class="hero-stage">
+          <div class="hero-primary">
+            <div class="hero-brand">
+              <img class="hero-mark" src="/icon.png?v=2" alt="" width="96" height="96" decoding="async" />
+              <h1><Fragment set:html={hero.titleHtml} /></h1>
+            </div>
+            <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>
           </div>
-          <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>
-        </div>
 
-        <div class="hero-actions">
-          <div class="hero-badges">
-            <Fragment set:html={hero.badgesHtml} />
+          <div class="hero-actions">
+            <div class="hero-badges">
+              <Fragment set:html={hero.badgesHtml} />
+            </div>
+            <p class="hero-star-note">{hero.starNote}</p>
           </div>
-          <p class="hero-star-note">{hero.starNote}</p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Band 01: Built for everyday monitoring (4 / 8 Split) -->
-    <section class="spec-band band-thesis" aria-labelledby={why.id}>
-      <div class="spec-grid thesis-grid">
-        <div class="thesis-heading">
-          <h2 id={why.id}>{why.title}</h2>
+      <!-- Band 01: Built for everyday monitoring -->
+      <section class="spec-band band-thesis" aria-labelledby={why.id}>
+        <h2 id={why.id}>{why.title}</h2>
+        <div class="lead-copy">
+          <Fragment set:html={why.leadHtml} />
         </div>
-        <div class="thesis-why">
-          <div class="prose-lead">
-            <Fragment set:html={why.leadHtml} />
-          </div>
-          <div class="prose-body">
-            <Fragment set:html={why.bodyHtml} />
-          </div>
-        </div>
-      </div>
-    </section>
+        <Fragment set:html={why.bodyHtml} />
+      </section>
 
-    <!-- Band 02: Comparison & Proof Matrix -->
-    <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
-      <div class="comparison-header">
+      <!-- Band 02: Comparison & Proof Matrix -->
+      <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
         <h2 id={comparison.id}>{comparison.title}</h2>
-      </div>
-
-      <div class="comparison-ledger">
         <Fragment set:html={comparison.tableHtml} />
         <div class="comparison-footnote">
           <Fragment set:html={comparison.footnoteHtml} />
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Band 03: Installation & Build Workbench (5 / 7 Split) -->
-    <section class="spec-band band-install" aria-labelledby={installation.id}>
-      <div class="spec-grid install-grid">
-        <div class="install-overview">
-          <h2 id={installation.id}>{installation.title}</h2>
-          <div class="install-intro">
-            <Fragment set:html={installation.introHtml} />
-          </div>
-        </div>
+      <!-- Band 03: Installation & Build Workbench -->
+      <section class="spec-band band-install" aria-labelledby={installation.id}>
+        <h2 id={installation.id}>{installation.title}</h2>
+        <Fragment set:html={installation.introHtml} />
 
         <div class="install-commands">
           {installation.commands.map((cmd) => (
@@ -613,23 +478,16 @@ const faqItems =
             </div>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Band 05: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
-    <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
+      <!-- Band 04: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
+      <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
 
-    <!-- Band 06: Credits Ledger -->
-    <section class="spec-band band-credits" aria-labelledby={credits.id}>
-      <div class="spec-grid credits-grid">
-        <div class="credits-heading">
-          <h2 id={credits.id}>{credits.title}</h2>
-        </div>
-        <div class="credits-list">
-          <Fragment set:html={credits.bodyHtml} />
-        </div>
-      </div>
-    </section>
+      <!-- Band 05: Credits Ledger -->
+      <section class="spec-band band-credits" aria-labelledby={credits.id}>
+        <h2 id={credits.id}>{credits.title}</h2>
+        <Fragment set:html={credits.bodyHtml} />
+      </section>
     </div>
   </main>
 

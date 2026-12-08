@@ -35,10 +35,10 @@ const pageSlug = `comparison/${pageKey}`;
 
 <Layout title={page.title} description={page.description} locale={locale} slug={pageSlug} ogImage={page.ogImage}>
   <main class="container spec-sheet content-page">
-    <div class="content-page__header">
+    <div id="page-top" class="content-page__header">
       <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
       <h1>{page.heading}</h1>
-      <p class="comparison-intro"><Fragment set:html={introHtml} /></p>
+      <p class="lead-copy"><Fragment set:html={introHtml} /></p>
     </div>
 
     <section class="comparison-table-band">
@@ -73,13 +73,6 @@ const pageSlug = `comparison/${pageKey}`;
 </Layout>
 
 <style>
-  .comparison-intro {
-    font-size: var(--fs-lead);
-    line-height: 1.55;
-    max-inline-size: 68ch;
-    margin: 0;
-  }
-
   .comparison-sections-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
