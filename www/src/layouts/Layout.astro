@@ -131,7 +131,7 @@ const footerPages = [
 
         /* Shiki css-variables syntax highlighting tokens */
         --astro-code-foreground: var(--c-text);
-        --astro-code-background: var(--c-bg);
+        --astro-code-background: var(--c-surface);
         --astro-code-token-constant: var(--c-text);
         --astro-code-token-string: color-mix(in srgb, var(--c-brand) 42%, var(--c-text));
         --astro-code-token-comment: var(--c-text-muted);
@@ -155,7 +155,8 @@ const footerPages = [
         --space-inline-x: 0.42em;
         --space-inline-y: 0.06em;
         --gutter: clamp(var(--space-4), 2.4vw, var(--space-5));
-        --band-pad-y: clamp(var(--space-6), 5.5vw, var(--space-9));
+        --band-gap: clamp(var(--space-8), 6vw, var(--space-9));
+        --band-pad-y: var(--band-gap);
         --sheet-pad-x: clamp(var(--space-4), 3.6vw, var(--space-6));
 
         /* Layout */
@@ -180,9 +181,11 @@ const footerPages = [
         --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", menlo,
           monospace;
 
-        /* Icons — shared chevron token across FAQ toggles & list markers */
-        --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.5 8 10l4.5-4.5' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+        /* Icons — distinct square bullet for lists, chevron exclusively for FAQ disclosures */
+        --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 3.5 6 8.5 10 3.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+        --icon-bullet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
         --icon-style-size: 0.95em;
+        --icon-bullet-size: 0.42em;
         --icon-style-color: var(--c-brand);
 
         /* Easing */
@@ -287,11 +290,15 @@ const footerPages = [
 
       .spec-sheet {
         background: transparent;
+        display: flex;
+        flex-direction: column;
+        gap: var(--band-gap);
+        padding-block: var(--band-gap);
       }
 
       /* Quiet band spacing without horizontal divider lines */
       .spec-band {
-        padding-block: var(--band-pad-y);
+        padding-block: 0;
         border-top: 0;
       }
 
@@ -471,7 +478,7 @@ const footerPages = [
         min-inline-size: 0;
       }
 
-      /* Lists — unified chevron icon token matching FAQ disclosures */
+      /* Lists — square orange marker distinct from FAQ disclosure chevrons */
       ul {
         list-style: none;
         margin: 0 0 var(--space-4);
@@ -485,6 +492,11 @@ const footerPages = [
         color: var(--c-text-dim);
       }
 
+      ul:last-child,
+      ol:last-child {
+        margin-block-end: 0;
+      }
+
       li {
         margin-block-end: var(--space-2);
       }
@@ -495,7 +507,7 @@ const footerPages = [
 
       ul > li {
         position: relative;
-        padding-inline-start: calc(var(--icon-style-size) + var(--space-3));
+        padding-inline-start: calc(var(--icon-bullet-size) + var(--space-3));
       }
 
       ul > li::before {
@@ -503,19 +515,14 @@ const footerPages = [
         content: "" / "";
         position: absolute;
         inset-inline-start: 0;
-        inset-block-start: calc(0.5lh - var(--icon-style-size) / 2);
-        inline-size: var(--icon-style-size);
-        block-size: var(--icon-style-size);
+        inset-block-start: calc(0.5lh - var(--icon-bullet-size) / 2);
+        inline-size: var(--icon-bullet-size);
+        block-size: var(--icon-bullet-size);
         background-color: var(--icon-style-color);
-        mask: var(--icon-chevron) no-repeat center / contain;
-        -webkit-mask: var(--icon-chevron) no-repeat center / contain;
-        rotate: -90deg;
+        mask: var(--icon-bullet) no-repeat center / contain;
+        -webkit-mask: var(--icon-bullet) no-repeat center / contain;
         pointer-events: none;
         forced-color-adjust: none;
-      }
-
-      ul > li:dir(rtl)::before {
-        rotate: 90deg;
       }
 
       ol > li::marker {
@@ -639,6 +646,16 @@ const footerPages = [
         border-right: 0;
       }
 
+      thead th:first-child,
+      tbody th:first-child {
+        padding-inline-start: 0;
+      }
+
+      thead th:last-child,
+      tbody td:last-child {
+        padding-inline-end: 0;
+      }
+
       /* Highlight Better Resource Monitor column (column 2 across all comparison tables) */
       thead th:nth-child(2) {
         background: var(--c-brand-tint-strong);
@@ -694,7 +711,7 @@ const footerPages = [
         margin-block-end: 0;
       }
 
-      /* Native <details> / <summary> FAQ Disclosures — borderless tonal rows */
+      /* Native <details> / <summary> FAQ Disclosures — borderless flush rows */
       .faq-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -716,7 +733,7 @@ const footerPages = [
       }
 
       .faq-disclosure[open] {
-        background: var(--c-surface);
+        background: transparent;
         color: var(--c-text);
         border: 0;
       }
@@ -726,7 +743,7 @@ const footerPages = [
         display: flex;
         align-items: flex-start;
         gap: var(--space-3);
-        padding: var(--space-4);
+        padding: var(--space-3) 0;
         font-weight: 700;
         font-size: var(--fs-md);
         line-height: 1.38;
@@ -773,7 +790,7 @@ const footerPages = [
       }
 
       .faq-answer {
-        padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 0.95em + var(--space-3));
+        padding: 0 0 var(--space-3) calc(var(--icon-style-size) + var(--space-3));
         color: var(--c-text-dim);
         font-size: var(--fs-base);
         line-height: 1.65;
@@ -788,19 +805,19 @@ const footerPages = [
       }
 
       @media (hover: hover) and (pointer: fine) {
-        .faq-disclosure:hover {
-          background: var(--c-surface);
+        .faq-disclosure > summary:hover {
+          color: var(--c-brand);
         }
       }
 
       /* Content Page Specifics (comparisons & legal docs) */
       .content-page {
-        padding-block: clamp(var(--space-5), 4.5vw, var(--space-8));
+        padding-block: 0;
       }
 
       .content-page__header {
-        padding-block-end: var(--space-5);
-        margin-block-end: var(--space-6);
+        padding-block-end: 0;
+        margin-block-end: 0;
         border: 0;
       }
 
@@ -922,14 +939,6 @@ const footerPages = [
           flex-direction: column;
           align-items: stretch;
           justify-content: flex-start;
-        }
-
-        .faq-disclosure > summary {
-          padding: var(--space-4);
-        }
-
-        .faq-answer {
-          padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 0.95em + var(--space-3));
         }
       }
 

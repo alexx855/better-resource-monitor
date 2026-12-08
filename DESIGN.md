@@ -65,7 +65,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 
 ### Syntax Highlighting (`--astro-code-*`)
 
-`www/astro.config.mjs` uses Shiki's `'css-variables'` theme so rendered HTML contains zero inline hex literals. Declare `--astro-code-foreground: var(--c-text)`, `--astro-code-background: var(--c-bg)`, `--astro-code-token-keyword: var(--c-brand)`, `--astro-code-token-string: color-mix(in srgb, var(--c-brand) 42%, var(--c-text))`, `--astro-code-token-comment: var(--c-text-muted)`, and `--astro-code-token-punctuation: var(--c-text-muted)` inside `:root`.
+`www/astro.config.mjs` uses Shiki's `'css-variables'` theme so rendered HTML contains zero inline hex literals. Declare `--astro-code-foreground: var(--c-text)`, `--astro-code-background: var(--c-surface)`, `--astro-code-token-keyword: var(--c-brand)`, `--astro-code-token-string: color-mix(in srgb, var(--c-brand) 42%, var(--c-text))`, `--astro-code-token-comment: var(--c-text-muted)`, and `--astro-code-token-punctuation: var(--c-text-muted)` inside `:root` so `<pre class="astro-code">` code blocks sit visibly on `#1b2124` over the `#121618` ground.
 
 ---
 
@@ -104,19 +104,19 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Content Panels (`.content-panel`)**:
   - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on subtle tonal surface contrast (`#1b2124` over `#121618`) with **zero borders**. Never nest boxes over boxes.
 - **Unordered Lists (`ul > li::before`)**:
-  - Shares the exact CSS `--icon-chevron` mask token, `--icon-style-size` (`0.95em`), `--icon-style-color` (`--c-brand`), and LTR/RTL rotation (`-90deg` / `90deg`) as `.faq-disclosure > summary::before`, vertically centered via `inset-block-start: calc(0.5lh - var(--icon-style-size) / 2)`.
+  - Uses a crisp square marker token (`--icon-bullet`, `--icon-bullet-size: 0.42em`, `--icon-style-color: var(--c-brand)`), vertically centered via `inset-block-start: calc(0.5lh - var(--icon-bullet-size) / 2)` — intentionally distinct from FAQ chevron toggles (`--icon-chevron`).
 - **Web & Favicon Icons (`www/public/icon.png`, `favicon*`, `apple-touch-icon.png`, `web-app-manifest-*.png`)**:
   - Generated from `src-tauri/icons/icon.png` by `www/generate-demo.mjs` with the red LEDs recolored cleanly to Signal Orange (`#d14715`) and masked with macOS rounded corners (`rx = 22.5%`). `src-tauri/icons/icon.png` remains unmasked for native Tauri/App Store builds.
 - **macOS Topbar Live Preview (`.menubar-demo` + `.tray-specimen`)**:
   - Full-width darker borderless strip at the very top of the page (`#0b0e10`, `--c-menubar`, zero border) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #0b0e10` so normal frames sit seamlessly inside the `#0b0e10` strip and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png`, and conditional preload on `prefers-reduced-motion: no-preference`.
 - **Comparison Tables (`.table-scroll`)**:
-  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with subtle horizontal row hairlines only (`0` vertical dividers, `0` bottom border on last row).
+  - Horizontally scrollable `role="region"` (`tabindex="0"`), `border-collapse: separate; border-spacing: 0`, borderless container with subtle horizontal row hairlines only (`0` vertical dividers, `0` bottom border on last row), and outer columns flush (`padding-inline-start: 0` on first column, `padding-inline-end: 0` on last column) so every metric label sits cleanly on the left rail.
   - Column 2 (`Better Resource Monitor`) uses `--c-brand-tint-strong` header fill and `--c-brand-tint` body cell fill (`--c-brand-tint-strong` on row hover).
 - **Code Workbench & Copy Button (`.code-panel` + `.copy-button`)**:
   - Unboxed `.code-panel` with a flush `--c-surface` `<pre>` directly beneath a borderless title/copy bar.
   - `.copy-button` is a single CSS-Grid-stacked morphing button (`display: inline-grid; white-space: nowrap; min-block-size: 32px; min-inline-size: 44px; border: 0; background: var(--c-surface); color: var(--c-text);`) that reserves the widest of its idle, copied, and short failure states upfront so state changes cause `0px` layout shift. Uses Emil Kowalski's interruptible `scale(0.92) + filter: blur(2px)` `180ms` `--ease-out` crossfade (`transform: scale(0.97)` on `:active`, opacity-only fallback under `prefers-reduced-motion: reduce`), hover gated to `@media (hover: hover) and (pointer: fine)` on idle state, Invoker Command (`command="--copy"`), and a `.sr-only[role="status"]` live region.
 - **Native FAQ Disclosures (`.faq-disclosure`)**:
-  - Non-exclusive `<details>` / `<summary>` aligned flush to the 12-column `--gutter` with **zero borders** (`border: 0;` everywhere; `background: transparent` closed → `background: var(--c-surface)` on hover and when `[open]`, first item `open` by default, zero headings inside `<summary>`).
+  - Non-exclusive `<details>` / `<summary>` aligned flush to the 12-column rail (`padding: var(--space-3) 0` on `<summary>`, `background: transparent` closed and `[open]`, `0` borders everywhere, fine-pointer `summary:hover` color shift to `--c-brand`, first item `open` by default, zero headings inside `<summary>`).
 - **Comparison Index Cards (`.comparison-card`)**:
   - Borderless `--c-surface` cards (`--c-surface-alt` and `-2px` lift on fine-pointer hover) using internal `grid-template-rows: subgrid` alignment across asymmetric 3-column desktop tracks (`1.18fr 1fr 1fr`).
 
@@ -126,7 +126,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 
 - **Layout Sheet**: Centered `1200px` (`--max-width`) `.spec-sheet` aligned on a strict 12-column retícula (`--gutter`) over clean `#121618` ground with **zero** band divider borders or outer grid lines.
 - **Overflow Prevention**: `overflow-x: clip` on both `html` and `body`; never `overflow-x: hidden` and never `100vw`. Image-bearing and text grid tracks always use `minmax(0, 1fr)`.
-- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` — separated purely by whitespace and tonal surface shifts (`0` horizontal section border lines).
+- **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). `.spec-sheet` enforces a uniform global `--band-gap: clamp(48px, 6vw, 64px)` flex column gap and vertical outer padding across every page (`48px` mobile → `64px` desktop) with `0` horizontal section border lines or per-band padding overrides.
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
   1. **macOS Topbar Demo**: Full-width darker borderless `#0b0e10` bar (`--c-menubar`) at `y = 0` holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
   2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with macOS-rounded Signal Orange `icon.png` sized `calc(1lh + 1cap)` flush against `text-box: trim-both cap alphabetic` `<h1>` + tagline vs. right-aligned download badges + balanced `.hero-star-note` underneath).
@@ -143,8 +143,8 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 Depth comes strictly from **tonal surface lightness steps and whitespace** — never borders between bands, FAQ underlines, nested panel frames, drop shadows, glassmorphism, or blur filters. Only data table rows retain subtle horizontal hairlines.
 
 1. **Level 0 — Bar & Footer Bookends (`#0b0e10`)**: Full-width `.menubar-demo` strip at `y = 0` and `.site-footer` at page bottom.
-2. **Level 1 — Document Ground (`#121618`)**: Viewport background, comparison tables, FAQ closed rows, compatibility prose, and credits.
-3. **Level 2 — Quiet Tonal Surfaces (`#1b2124`)**: `.thesis-alerts`, `.decision-panel--secondary`, `<pre>` code blocks, `[open]` / hover FAQ rows, and `.comparison-card`.
+2. **Level 1 — Document Ground (`#121618`)**: Viewport background, comparison tables, FAQ disclosure rows (closed and `[open]`), compatibility prose, and credits.
+3. **Level 2 — Quiet Tonal Surfaces (`#1b2124`)**: `<pre class="astro-code">` code blocks (`--astro-code-background: var(--c-surface)`), `.copy-button`, and `.comparison-card`.
 4. **Level 3 — Signal Emphasis (`--c-brand-tint` / `--c-brand` links / `4px` focus ring)**: Featured table column, primary Best Fit panel, and brand-filled links.
 
 ---
