@@ -11,8 +11,6 @@ interface Props {
   slug: string;
   ogImage?: string;
   ogImageAlt?: string;
-  preloadImage?: string;
-  preloadImageMedia?: string;
   robots?: string;
   omitCanonical?: boolean;
 }
@@ -24,8 +22,6 @@ const {
   slug,
   ogImage = `/images/og-index-${locale}.png`,
   ogImageAlt = title,
-  preloadImage,
-  preloadImageMedia,
   robots = "index, follow",
   omitCanonical = false,
 } = Astro.props;
@@ -33,6 +29,9 @@ const localeMeta = getLocaleMeta(locale);
 const uiEntry = await getEntry("ui", locale);
 if (!uiEntry) throw new Error(`Missing UI content for ${locale}`);
 const labels = uiEntry.data;
+const homeBodyEntry = await getEntry("homeBody", locale);
+if (!homeBodyEntry) throw new Error(`Missing homeBody content for ${locale}`);
+const topbarPreviewHtml = homeBodyEntry.data.hero.previewHtml;
 const alternateLinks = getAlternateLinks(slug);
 const isIndexable = isIndexablePath(Astro.url.pathname);
 const showSearchAlternates = isIndexable && !omitCanonical;
@@ -89,7 +88,7 @@ const footerPages = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="expect" href="#page-top" blocking="render" />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" media={preloadImageMedia} />}
+    <link rel="preload" as="image" href="/better-resource-monitor.gif" fetchpriority="high" media="(prefers-reduced-motion: no-preference)" />
     {!omitCanonical && <link rel="canonical" href={canonicalUrl} />}
     <link rel="alternate" type="text/plain" href={new URL("/llms.txt", Astro.site).href} title="LLMs.txt" />
     <link rel="alternate" type="application/json" href={new URL("/agent-facts.json", Astro.site).href} title="Agent facts" />
@@ -138,33 +137,30 @@ const footerPages = [
     })} />
 
     <style is:inline>
-      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS #000000 full-width topbar live GIF over borderless 60/30/10 tonal spec sheet */
-      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · real macOS #000000 topbar live GIF at y=0, full-width borderless sections, zero section/FAQ/panel borders, clean 60/30/10 palette */
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: persistent #1b2124 topbar live GIF over strict 3-color 60/30/10 tonal spec sheet */
+      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · persistent #1b2124 topbar live GIF across all pages, full-width borderless sections, zero section/FAQ/panel borders, strict 3-color + white palette */
       :root {
-        /* Colors — strict 60 / 30 / 10 Anodized Slate + pure black chrome + single orange accent */
-        --c-menubar: #000000;
+        /* Colors — strict 3 colors (#121618, #1b2124, #d14715) + white (#ffffff) */
         --c-bg: #121618;
         --c-surface: #1b2124;
-        --c-surface-alt: color-mix(in srgb, var(--c-surface) 88%, var(--c-text) 12%);
-        --c-border: #38444a;
+        --c-surface-alt: color-mix(in srgb, var(--c-surface) 90%, var(--c-text) 10%);
+        --c-border: color-mix(in srgb, var(--c-text) 16%, var(--c-bg));
         --c-brand: #d14715;
-        --c-brand-tint: color-mix(in srgb, var(--c-brand) 8%, var(--c-surface));
-        --c-brand-tint-strong: color-mix(in srgb, var(--c-brand) 16%, var(--c-surface));
         --c-on-brand: #ffffff;
-        --c-text: #f0f4f6;
-        --c-text-dim: #b6c3ca;
-        --c-text-muted: color-mix(in srgb, var(--c-text-dim) 74%, var(--c-bg));
+        --c-text: #ffffff;
+        --c-text-dim: color-mix(in srgb, var(--c-text) 74%, var(--c-bg));
+        --c-text-muted: color-mix(in srgb, var(--c-text) 52%, var(--c-bg));
 
         /* Shiki css-variables syntax highlighting tokens */
         --astro-code-foreground: var(--c-text);
         --astro-code-background: var(--c-surface);
         --astro-code-token-constant: var(--c-text);
-        --astro-code-token-string: color-mix(in srgb, var(--c-brand) 42%, var(--c-text));
+        --astro-code-token-string: var(--c-text);
         --astro-code-token-comment: var(--c-text-muted);
         --astro-code-token-keyword: var(--c-brand);
         --astro-code-token-parameter: var(--c-text-dim);
         --astro-code-token-function: var(--c-text);
-        --astro-code-token-string-expression: color-mix(in srgb, var(--c-brand) 38%, var(--c-text));
+        --astro-code-token-string-expression: var(--c-text);
         --astro-code-token-punctuation: var(--c-text-muted);
         --astro-code-token-link: var(--c-brand);
 
@@ -682,12 +678,12 @@ const footerPages = [
 
       /* Highlight Better Resource Monitor column (column 2 across all comparison tables) */
       thead th:nth-child(2) {
-        background: var(--c-brand-tint-strong);
+        background: var(--c-surface-alt);
         color: var(--c-text);
       }
 
       tbody td:nth-child(2) {
-        background: var(--c-brand-tint);
+        background: var(--c-surface);
         color: var(--c-text);
         font-weight: 700;
       }
@@ -704,7 +700,7 @@ const footerPages = [
         }
 
         tbody tr:hover td:nth-child(2) {
-          background: var(--c-brand-tint-strong);
+          background: var(--c-surface-alt);
         }
       }
 
@@ -828,12 +824,6 @@ const footerPages = [
         margin-block-end: 0;
       }
 
-      @media (hover: hover) and (pointer: fine) {
-        .faq-disclosure > summary:hover {
-          color: var(--c-brand);
-        }
-      }
-
       /* Content Page Specifics (comparisons & legal docs) */
       .content-page {
         padding-block: 0;
@@ -859,7 +849,42 @@ const footerPages = [
         margin-block-start: var(--space-5);
       }
 
-      /* Footer — pure black #000000 bookend matching topbar */
+      /* Persistent #1b2124 Topbar & Footer bookends */
+      .site-topbar {
+        inline-size: 100%;
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: 0;
+        padding: var(--space-2) var(--sheet-pad-x);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        view-transition-name: site-topbar;
+      }
+
+      .tray-specimen {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        max-inline-size: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .tray-specimen picture {
+        display: block;
+        max-inline-size: 100%;
+      }
+
+      .tray-specimen img {
+        display: block;
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: auto;
+      }
+
       main {
         view-transition-name: page-content;
       }
@@ -867,7 +892,7 @@ const footerPages = [
       .site-footer {
         margin-block-start: auto;
         border: 0;
-        background: var(--c-menubar);
+        background: var(--c-surface);
         color: var(--c-text);
         view-transition-name: site-footer;
       }
@@ -887,6 +912,7 @@ const footerPages = [
       }
 
       @media (prefers-reduced-motion: no-preference) {
+        ::view-transition-group(site-topbar),
         ::view-transition-group(page-content),
         ::view-transition-group(site-footer) {
           animation-duration: 240ms;
@@ -980,7 +1006,9 @@ const footerPages = [
         }
 
         .faq-disclosure > summary::before {
-          transition: rotate 180ms var(--ease-out);
+          transition:
+            rotate 180ms var(--ease-out),
+            transform 140ms var(--ease-out);
         }
 
         .faq-disclosure::details-content {
@@ -998,6 +1026,10 @@ const footerPages = [
 
           a:has(img):hover {
             transform: translateY(-2px);
+          }
+
+          .faq-disclosure:not([open]) > summary:hover::before {
+            transform: translateX(2px);
           }
         }
 
@@ -1058,6 +1090,11 @@ const footerPages = [
     </style>
   </head>
   <body>
+    <header class="site-topbar">
+      <figure class="tray-specimen">
+        <Fragment set:html={topbarPreviewHtml} />
+      </figure>
+    </header>
     <div class="page-frame">
       <slot />
     </div>

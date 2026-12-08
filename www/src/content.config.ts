@@ -4,6 +4,7 @@ import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
+import { addExternalLinkTargets } from "./lib/site";
 
 const productionOrigin = "https://better-resource-monitor.alexpedersen.dev";
 const executableHtmlPatterns = [
@@ -321,17 +322,18 @@ const homeBody = defineCollection({
 
         const rendered = await renderMarkdown(body);
         let headingId: string | undefined;
-        const html = rendered.html
-          .replace(/(<(?:h1|p|td)) align="center"/g, "$1")
-          .replace(
-            "<table>",
-            `<div class="table-scroll" tabindex="0" role="region" aria-labelledby="home-comparison-caption"><table>\n<caption id="home-comparison-caption" class="sr-only">${labels.comparison}</caption>`,
-          )
-          .replace("</table>", "</table></div>")
-          .replace(/<th width="20%">/g, '<th scope="col">')
-          .replaceAll(`src="${productionOrigin}/`, 'src="/')
-          .replaceAll(`href="${productionOrigin}/`, 'href="/')
-          .replace(/target="_blank"(?![^>]*\srel=)/g, 'target="_blank" rel="noopener noreferrer"')
+        const html = addExternalLinkTargets(
+          rendered.html
+            .replace(/(<(?:h1|p|td)) align="center"/g, "$1")
+            .replace(
+              "<table>",
+              `<div class="table-scroll" tabindex="0" role="region" aria-labelledby="home-comparison-caption"><table>\n<caption id="home-comparison-caption" class="sr-only">${labels.comparison}</caption>`,
+            )
+            .replace("</table>", "</table></div>")
+            .replace(/<th width="20%">/g, '<th scope="col">')
+            .replaceAll(`src="${productionOrigin}/`, 'src="/')
+            .replaceAll(`href="${productionOrigin}/`, 'href="/'),
+        )
           .replace(
             /<img src="\/better-resource-monitor\.gif" alt="Better Resource Monitor" width="(\d+)" height="(\d+)">/,
             `<picture><source srcset="/better-resource-monitor-storage.png" media="(prefers-reduced-motion: reduce)" width="1039" height="86"><img src="/better-resource-monitor.gif" alt="${labels.preview}" width="$1" height="$2" fetchpriority="high" decoding="async"></picture>`,

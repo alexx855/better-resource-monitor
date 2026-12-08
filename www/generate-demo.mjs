@@ -204,7 +204,7 @@ async function main() {
         [
           "--preset", "macos",
           "--scale", "0.6666667",
-          "--bg", "#000000",
+          "--bg", "#1b2124",
           "--show-storage", "true",
           "--include-alert-row", "false",
           "--mem", String(frame.mem),

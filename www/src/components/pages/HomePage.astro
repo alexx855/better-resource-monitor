@@ -48,11 +48,9 @@ const faqItems =
   locale={locale}
   slug=""
   ogImage={home.ogImage}
-  preloadImage="/better-resource-monitor.gif"
-  preloadImageMedia="(prefers-reduced-motion: no-preference)"
 >
   <style is:global>
-    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: real macOS #0b0e10 topbar live GIF at y=0 over borderless tonal spec sheet */
+    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: persistent #1b2124 topbar live GIF over borderless 3-color tonal spec sheet */
     .home-sheet h1,
     .home-sheet h2,
     .home-sheet h3 {
@@ -61,43 +59,7 @@ const faqItems =
       min-width: 0;
     }
 
-    /* Full-width pure black macOS menu bar strip at the very top (no borders) */
-    .menubar-demo {
-      inline-size: 100%;
-      background: var(--c-menubar);
-      color: var(--c-text);
-      border: 0;
-      padding: var(--space-2) var(--sheet-pad-x);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
     /* ── Hero Band ──────────────────────────────────────────────────────── */
-    /* Real macOS menu bar live preview — zero container border */
-    .tray-specimen {
-      margin: 0;
-      padding: 0;
-      background: transparent;
-      border: 0;
-      max-inline-size: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tray-specimen picture {
-      display: block;
-      max-inline-size: 100%;
-    }
-
-    .tray-specimen img {
-      display: block;
-      inline-size: auto;
-      max-inline-size: 100%;
-      block-size: auto;
-    }
-
     .hero-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -391,15 +353,8 @@ const faqItems =
 
   </style>
 
-  <main class="home-main">
-    <div class="menubar-demo">
-      <figure class="tray-specimen">
-        <Fragment set:html={hero.previewHtml} />
-      </figure>
-    </div>
-
-    <div class="container spec-sheet home-sheet">
-      <!-- Band 00: Brand Lockup & Hero Stage -->
+  <main class="container spec-sheet home-sheet">
+    <!-- Band 00: Brand Lockup & Hero Stage -->
       <section id="page-top" class="spec-band spec-band--first hero-band">
         <div class="hero-stage">
           <div class="hero-primary">
@@ -488,7 +443,6 @@ const faqItems =
         <h2 id={credits.id}>{credits.title}</h2>
         <Fragment set:html={credits.bodyHtml} />
       </section>
-    </div>
   </main>
 
   <script is:inline>
