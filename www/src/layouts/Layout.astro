@@ -173,7 +173,7 @@ const footerPages = [
         --fs-md: clamp(1.04rem, 1.35vw, 1.18rem);
         --fs-lg: clamp(1.35rem, 2.3vw, 1.78rem);
         --fs-xl: clamp(1.7rem, 3.2vw, 2.45rem);
-        --fs-2xl: clamp(2.35rem, 5.4vw, 4.35rem);
+        --fs-2xl: clamp(1.75rem, 5.2vw, 4.25rem);
 
         /* Font */
         --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", menlo,
@@ -713,6 +713,10 @@ const footerPages = [
         -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.5 8 10l4.5-4.5' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E")
           no-repeat center / contain;
         rotate: -90deg;
+      }
+
+      .faq-disclosure:dir(rtl) > summary::before {
+        rotate: 90deg;
       }
 
       .faq-disclosure[open] > summary::before {

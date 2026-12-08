@@ -30,13 +30,13 @@
 </p>
 
 <p align="center">
-  <a href="#por-qué">Por qué</a> <span>•</span>
+  <a href="#pensado-para-el-monitoreo-diario">Resumen</a> <span>•</span>
   <a href="#alertas">Alertas</a> <span>•</span>
   <a href="#instalación">Instalación</a> <span>•</span>
   <a href="#comparación">Comparación</a>
 </p>
 
-## Por qué
+## Pensado para el monitoreo diario
 
 Better Resource Monitor es para quienes solo quieren una forma rápida y discreta de vigilar su Mac.
 

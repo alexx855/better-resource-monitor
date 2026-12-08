@@ -12,7 +12,7 @@ const { locale, heading, items } = Astro.props;
 const langTag = getLocaleMeta(locale).langTag;
 const renderedItems = items.map((item) => ({
   ...item,
-  html: renderInlineLinks(replaceContentTokens(item.answer, locale)),
+  html: item.answerHtml ?? `<p>${renderInlineLinks(replaceContentTokens(item.answer, locale))}</p>`,
 }));
 const faqSchema = items.map((item) => ({
   "@type": "Question",
@@ -41,7 +41,7 @@ const faqSchemaJson = JSON.stringify({
       <details class="faq-disclosure" open={index === 0}>
         <summary>{item.question}</summary>
         <div class="faq-answer">
-          <p><Fragment set:html={item.html} /></p>
+          <Fragment set:html={item.html} />
         </div>
       </details>
     ))}

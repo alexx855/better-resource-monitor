@@ -77,7 +77,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 
 | Role | Token / Selector | Size | Weight | Line Height | Tracking | Measure |
 | --- | --- | --- | --- | --- | --- | --- |
-| Display (`h1`) | `--fs-2xl` | `clamp(2.35rem, 5.4vw, 4.35rem)` | `700` | `1.02` | `-0.04em` | `16ch`–`20ch` |
+| Display (`h1`) | `--fs-2xl` | `clamp(1.75rem, 5.2vw, 4.25rem)` | `700` | `1.02` | `-0.04em` | `16ch`–`20ch` |
 | Section (`h2`) | `--fs-lg` | `clamp(1.35rem, 2.3vw, 1.78rem)` | `700` | `1.15` | `-0.025em` | Balanced |
 | Subheading (`h3`) | `--fs-md` | `clamp(1.04rem, 1.35vw, 1.18rem)` | `700` | `1.2` | `-0.015em` | Balanced |
 | Lead | `--fs-lead` | `clamp(1.06rem, 1.45vw, 1.24rem)` | `400` / `700` | `1.5` | `0` | `52ch`–`68ch` |
@@ -125,13 +125,13 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). Band padding is `clamp(32px, 5.5vw, 64px)` — separated purely by whitespace and tonal surface shifts (`0` horizontal section border lines).
 - **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
   1. **macOS Topbar Demo**: Full-width darker borderless `#0b0e10` bar (`--c-menubar`) at `y = 0` holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
-  2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with larger `clamp(60px, 7.5vw, 96px)` macOS-rounded `icon.png` directly left of `h1` + tagline vs. unboxed right-aligned download badges).
-  2. **Comparison & Proof Matrix**: Asymmetric **4/8 header** (title paired directly with 3 comparison links) → full-span sticky comparison ledger + fused footnote bar.
-  3. **Why & Alerts**: Asymmetric **7/5 split** pairing the enlarged Why lead prose beside the orange-topped Alerts specification panel.
+  2. **Hero Stage**: Asymmetric **8/4 split** directly below the topbar (`.hero-brand` lockup with macOS-rounded `icon.png` sized `calc(1lh + 1cap)` flush against `text-box: trim-both cap alphabetic` `<h1>` + tagline vs. right-aligned download badges + quiet `.hero-star-note` underneath).
+  2. **Built for everyday monitoring**: Asymmetric **4/8 split** placing the product thesis and everyday overview ahead of the comparison table.
+  3. **Comparison & Proof Matrix**: Clean section heading directly above the full-span sticky comparison ledger + quiet footnote bar (table header links replace redundant quick-link pills).
   4. **Best Fit**: Symmetric **6/6 decision matrix** contrasting Better Resource Monitor (`--c-brand-tint`) against deeper sensor tools (`--c-surface`).
-  5. **Installation Workbench**: Asymmetric **5/7 split** pairing distribution & Compatibility card beside copyable Homebrew and Build-from-Source terminal panels.
-  6. **Interactive FAQ Ledgers**: iStat Menus Alternative FAQ + Common Questions in **2-column** `<details>` disclosure grids.
-  7. **Credits & Ruled Footer**: **4/8** credits ledger flowing into a top-ruled two-group footer (internal vs. external nav).
+  5. **Installation Workbench**: Asymmetric **5/7 split** pairing distribution notes beside copyable Homebrew and Build-from-Source terminal panels.
+  6. **Common Questions FAQ**: Unified **2-column** `<details>` disclosure grid combining iStat Menus alternative FAQ, `When do warning alerts trigger?`, `Which macOS versions are supported?`, and core questions.
+  7. **Credits & Footer**: **4/8** credits ledger flowing into the `#0b0e10` two-group footer (internal vs. external nav).
 
 ---
 
@@ -165,7 +165,7 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 | `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
 | `640px–819px` | `6` | Best Fit decision panels split `3/3`; FAQs and comparison index remain 1-column for comfortable line measures |
 | `820px–959px` | `6` | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
-| `960px–1239px` | `12` | Full asymmetric splits (`8/4` Hero, `4/8` Comparison header, `7/5` Why+Alerts, `6/6` Best Fit, `5/7` Install, `4/8` Credits) |
+| `960px–1239px` | `12` | Full asymmetric splits (`8/4` Hero, `4/8` Overview, `6/6` Best Fit, `5/7` Install, `4/8` Credits) |
 | `>= 1240px` (`1280×800` – `1920×1080`) | `12` | `.spec-sheet` locks at `1200px` centered; Hero (`specimen`, `.hero-brand`, tagline, both badges) fits cleanly within `1280×800` above the fold; outer drafting-grid gutters grow past `1200px` |
 
 ---

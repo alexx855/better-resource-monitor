@@ -19,14 +19,28 @@ const {
   hero,
   why,
   bestFit,
-  istatFaq,
   alerts,
   installation,
   comparison,
   credits,
   copyLabels,
 } = bodyEntry.data;
-const faqItems = pickFaqItems(faqEntry.data.items, "home");
+const baseFaqItems = pickFaqItems(faqEntry.data.items, "home");
+const notBestFitIndex = baseFaqItems.findIndex((item) => item.id === "not-best-fit");
+const alertFaqItem = {
+  id: alerts.id,
+  question: alerts.question,
+  answer: alerts.answer,
+  answerHtml: alerts.bodyHtml,
+};
+const faqItems =
+  notBestFitIndex >= 0
+    ? [
+        ...baseFaqItems.slice(0, notBestFitIndex + 1),
+        alertFaqItem,
+        ...baseFaqItems.slice(notBestFitIndex + 1),
+      ]
+    : [...baseFaqItems, alertFaqItem];
 ---
 
 <Layout
@@ -108,21 +122,29 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       align-items: center;
       gap: clamp(var(--space-3), 2vw, var(--space-5));
       margin-block-end: var(--space-4);
+      font-size: var(--fs-2xl);
+      line-height: 1.02;
     }
 
     .hero-mark {
       display: block;
-      inline-size: clamp(60px, 7.5vw, 96px);
-      block-size: clamp(60px, 7.5vw, 96px);
+      inline-size: 1.74em;
+      block-size: 1.74em;
+      inline-size: calc(1lh + 1cap);
+      block-size: calc(1lh + 1cap);
+      aspect-ratio: 1 / 1;
       flex-shrink: 0;
     }
 
     .hero-brand h1 {
+      font-size: 1em;
+      line-height: inherit;
       margin: 0;
       max-inline-size: 16ch;
       text-wrap: balance;
       overflow-wrap: break-word;
-      min-width: 0;
+      min-inline-size: 0;
+      text-box: trim-both cap alphabetic;
     }
 
     .hero-tagline {
@@ -138,6 +160,19 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       padding: 0;
       background: transparent;
       border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .hero-star-note {
+      margin: 0;
+      font-size: var(--fs-xs);
+      line-height: 1.5;
+      color: var(--c-text-muted);
+      max-inline-size: 264px;
+      text-align: start;
     }
 
     .hero-badges {
@@ -167,6 +202,11 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
 
       .hero-actions {
         grid-column: 9 / span 4;
+        align-items: flex-end;
+      }
+
+      .hero-star-note {
+        text-align: end;
       }
 
       .hero-badges {
@@ -181,69 +221,18 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       }
     }
 
-    /* ── Band 01: Comparison & Proof Matrix ─────────────────────────────── */
-    .comparison-header {
-      align-items: center;
-      margin-block-end: var(--space-5);
-    }
-
-    .comparison-heading-col {
-      grid-column: 1 / -1;
-    }
-
-    .comparison-heading-col h2 {
-      margin-block-end: 0;
-    }
-
-    .comparison-quicklinks {
-      grid-column: 1 / -1;
-    }
-
-    .comparison-quicklinks ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-3);
-    }
-
-    .comparison-quicklinks li {
-      margin: 0;
-      padding: 0;
-    }
-
-    @media (min-width: 960px) {
-      .comparison-heading-col {
-        grid-column: 1 / span 4;
-      }
-
-      .comparison-quicklinks {
-        grid-column: 5 / span 8;
-      }
-    }
-
-    .band-comparison thead th {
-      inline-size: 20%;
-    }
-
-    .band-comparison tbody td {
-      text-align: center;
-    }
-
-    .band-comparison thead th:not(:first-child) {
-      text-align: center;
-    }
-
-    .comparison-footnote blockquote {
-      margin: 0;
-      border-top: 0;
-    }
-
-    /* ── Band 02: Why (7) + Alerts (5) ──────────────────────────────────── */
+    /* ── Band 01: Built for everyday monitoring (4 / 8 Split) ───────────── */
     .thesis-grid {
       align-items: start;
+    }
+
+    .thesis-heading {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+
+    .thesis-heading h2 {
+      margin-block-end: 0;
     }
 
     .thesis-why {
@@ -263,30 +252,40 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       max-inline-size: 62ch;
     }
 
-    .thesis-alerts {
-      grid-column: 1 / -1;
-      padding: var(--space-5);
-      border: 0;
-    }
-
-    .thesis-alerts h2 {
-      font-size: var(--fs-md);
-      margin-block-end: var(--space-3);
-    }
-
-    .thesis-alerts p {
-      font-size: var(--fs-sm);
-      line-height: 1.65;
-    }
-
     @media (min-width: 960px) {
-      .thesis-why {
-        grid-column: 1 / span 7;
+      .thesis-heading {
+        grid-column: 1 / span 4;
       }
 
-      .thesis-alerts {
-        grid-column: 8 / span 5;
+      .thesis-why {
+        grid-column: 5 / span 8;
       }
+    }
+
+    /* ── Band 02: Comparison & Proof Matrix ─────────────────────────────── */
+    .comparison-header {
+      margin-block-end: var(--space-5);
+    }
+
+    .comparison-header h2 {
+      margin-block-end: 0;
+    }
+
+    .band-comparison thead th {
+      inline-size: 20%;
+    }
+
+    .band-comparison tbody td {
+      text-align: center;
+    }
+
+    .band-comparison thead th:not(:first-child) {
+      text-align: center;
+    }
+
+    .comparison-footnote blockquote {
+      margin: 0;
+      border-top: 0;
     }
 
     /* ── Band 03: Best Fit 6 / 6 Decision Matrix ────────────────────────── */
@@ -358,27 +357,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
     }
 
     .install-intro {
-      margin-block-end: var(--space-5);
-    }
-
-    .compat-panel {
-      padding: 0;
-      margin-block-start: var(--space-5);
-      background: transparent;
-      color: var(--c-text);
-      border: 0;
-    }
-
-    .compat-panel h3 {
-      font-size: var(--fs-sm);
-      font-weight: 700;
-      letter-spacing: 0;
-      color: var(--c-text);
-      margin-block-end: var(--space-2);
-    }
-
-    .compat-panel p {
-      font-size: var(--fs-sm);
+      margin-block-end: 0;
     }
 
     .install-commands {
@@ -551,30 +530,7 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       }
     }
 
-    /* ── Band 05: iStat Menus Alternative FAQ ───────────────────────────── */
-    .istat-faq-header {
-      margin-block-end: var(--space-5);
-    }
-
-    .istat-faq-header h2 {
-      margin-block-end: 0;
-    }
-
-    .faq-outro {
-      margin-block-start: var(--space-5);
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--c-text-dim);
-    }
-
-    .faq-outro p {
-      font-size: var(--fs-sm);
-      color: var(--c-text-dim);
-      margin: 0;
-    }
-
-    /* ── Band 07: Credits Ledger ────────────────────────────────────────── */
+    /* ── Band 06: Credits Ledger ────────────────────────────────────────── */
     .credits-grid {
       align-items: center;
     }
@@ -643,34 +599,18 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
           <div class="hero-badges">
             <Fragment set:html={hero.badgesHtml} />
           </div>
+          <p class="hero-star-note">{hero.starNote}</p>
         </div>
       </div>
     </section>
 
-    <!-- Band 01: Comparison & Proof Matrix (Promoted to #1 after Hero) -->
-    <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
-      <div class="spec-grid comparison-header">
-        <div class="comparison-heading-col">
-          <h2 id={comparison.id}>{comparison.title}</h2>
-        </div>
-        <div class="comparison-quicklinks">
-          <Fragment set:html={comparison.quickLinksHtml} />
-        </div>
-      </div>
-
-      <div class="comparison-ledger">
-        <Fragment set:html={comparison.tableHtml} />
-        <div class="comparison-footnote">
-          <Fragment set:html={comparison.footnoteHtml} />
-        </div>
-      </div>
-    </section>
-
-    <!-- Band 02: Why (7 cols) + Alerts Spec Panel (5 cols) -->
+    <!-- Band 01: Built for everyday monitoring (4 / 8 Split) -->
     <section class="spec-band band-thesis" aria-labelledby={why.id}>
       <div class="spec-grid thesis-grid">
-        <div class="thesis-why">
+        <div class="thesis-heading">
           <h2 id={why.id}>{why.title}</h2>
+        </div>
+        <div class="thesis-why">
           <div class="prose-lead">
             <Fragment set:html={why.leadHtml} />
           </div>
@@ -678,11 +618,20 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
             <Fragment set:html={why.bodyHtml} />
           </div>
         </div>
+      </div>
+    </section>
 
-        <aside class="thesis-alerts content-panel" aria-labelledby={alerts.id}>
-          <h2 id={alerts.id}>{alerts.title}</h2>
-          <Fragment set:html={alerts.bodyHtml} />
-        </aside>
+    <!-- Band 02: Comparison & Proof Matrix -->
+    <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
+      <div class="comparison-header">
+        <h2 id={comparison.id}>{comparison.title}</h2>
+      </div>
+
+      <div class="comparison-ledger">
+        <Fragment set:html={comparison.tableHtml} />
+        <div class="comparison-footnote">
+          <Fragment set:html={comparison.footnoteHtml} />
+        </div>
       </div>
     </section>
 
@@ -713,10 +662,6 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
           <h2 id={installation.id}>{installation.title}</h2>
           <div class="install-intro">
             <Fragment set:html={installation.introHtml} />
-          </div>
-          <div class="compat-panel">
-            <h3 id={installation.compatibility.id}>{installation.compatibility.title}</h3>
-            <Fragment set:html={installation.compatibility.bodyHtml} />
           </div>
         </div>
 
@@ -759,32 +704,10 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
       </div>
     </section>
 
-    <!-- Band 05: iStat Menus Alternative FAQ (2-Column Interactive Disclosures) -->
-    <section class="spec-band band-istat-faq" aria-labelledby={istatFaq.id}>
-      <div class="istat-faq-header">
-        <h2 id={istatFaq.id}>{istatFaq.title}</h2>
-      </div>
-      <div class="faq-grid">
-        {istatFaq.items.map((item, index) => (
-          <details class="faq-disclosure" open={index === 0}>
-            <summary id={item.id}>{item.question}</summary>
-            <div class="faq-answer">
-              <Fragment set:html={item.answerHtml} />
-            </div>
-          </details>
-        ))}
-      </div>
-      {istatFaq.outroHtml && (
-        <div class="faq-outro">
-          <Fragment set:html={istatFaq.outroHtml} />
-        </div>
-      )}
-    </section>
-
-    <!-- Band 06: Common Questions -->
+    <!-- Band 05: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
     <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
 
-    <!-- Band 07: Credits Ledger -->
+    <!-- Band 06: Credits Ledger -->
     <section class="spec-band band-credits" aria-labelledby={credits.id}>
       <div class="spec-grid credits-grid">
         <div class="credits-heading">

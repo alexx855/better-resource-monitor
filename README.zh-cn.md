@@ -30,13 +30,13 @@
 </p>
 
 <p align="center">
-  <a href="#为什么选择它">为什么选择它</a> <span>•</span>
+  <a href="#为日常监控而打造">简介</a> <span>•</span>
   <a href="#警告">警告</a> <span>•</span>
   <a href="#安装">安装</a> <span>•</span>
   <a href="#对比">对比</a>
 </p>
 
-## 为什么选择它
+## 为日常监控而打造
 
 Better Resource Monitor 适合那些只想用一种简单方式看看自己的 Mac 状态的人。
 

@@ -25,6 +25,8 @@ const homeReadmeLabels = {
   en: {
     comparison: "Menu bar monitor comparison",
     preview: "Example menu bar readings for CPU, memory, storage, GPU, and network in normal and warning states",
+    alertsQuestion: "When do warning alerts trigger?",
+    starNote: "If this is useful, star and share the project so other Mac users can find it.",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy failed",
@@ -33,6 +35,8 @@ const homeReadmeLabels = {
   es: {
     comparison: "Comparación de monitores para la barra de menús",
     preview: "Ejemplos en la barra de menús de CPU, memoria, almacenamiento, GPU y red en estado normal y de alerta",
+    alertsQuestion: "¿Cuándo se activan las alertas de advertencia?",
+    starNote: "Si te resulta útil, dale una estrella y comparte el proyecto para que otros usuarios de Mac lo encuentren.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Error al copiar",
@@ -41,6 +45,8 @@ const homeReadmeLabels = {
   pl: {
     comparison: "Porównanie monitorów na pasek menu",
     preview: "Przykładowe odczyty CPU, pamięci, dysku, GPU i sieci na pasku menu w stanie normalnym i ostrzegawczym",
+    alertsQuestion: "Kiedy pojawiają się ostrzeżenia?",
+    starNote: "Jeśli aplikacja jest przydatna, zostaw gwiazdkę i udostępnij projekt, aby inni użytkownicy Maca mogli go znaleźć.",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyFailed: "Błąd kopiowania",
@@ -49,6 +55,8 @@ const homeReadmeLabels = {
   "pt-br": {
     comparison: "Comparação de monitores de barra de menus",
     preview: "Exemplos na barra de menus de CPU, memória, armazenamento, GPU e rede em estado normal e de alerta",
+    alertsQuestion: "Quando os alertas de aviso são ativados?",
+    starNote: "Se for útil, dê uma estrela e compartilhe o projeto para que outros usuários de Mac possam encontrá-lo.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Falha ao copiar",
@@ -57,6 +65,8 @@ const homeReadmeLabels = {
   "zh-cn": {
     comparison: "菜单栏监视器对比",
     preview: "菜单栏示例，展示正常和警告状态下的 CPU、内存、存储、GPU 和网络读数",
+    alertsQuestion: "警告提示什么时候会触发？",
+    starNote: "如果觉得好用，欢迎给项目点个星并分享给更多 Mac 用户。",
     copy: "复制",
     copied: "已复制",
     copyFailed: "复制失败",
@@ -67,12 +77,21 @@ const homeReadmeLabels = {
   {
     comparison: string;
     preview: string;
+    alertsQuestion: string;
+    starNote: string;
     copy: string;
     copied: string;
     copyFailed: string;
     copyFailedShort: string;
   }
 >;
+
+function stripHtmlToText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 interface HtmlSection {
   id: string;
@@ -132,36 +151,16 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   }
   const bestFitExtra = bestFitParagraphs.slice(2).join("\n");
 
-  // Section 2: iStat Menus alternative FAQ
-  const istatFaqSection = sections[2];
-  const istatSplit = splitByHeading(istatFaqSection.content, "h3");
-  let istatOutroHtml = "";
-  const istatItems = istatSplit.sections.map((sub, index) => {
-    let answerHtml = sub.content;
-    if (index === istatSplit.sections.length - 1) {
-      const paragraphs = [...sub.content.matchAll(/<p>[\s\S]*?<\/p>/g)].map((m) => m[0]);
-      if (paragraphs.length > 1) {
-        istatOutroHtml = paragraphs[paragraphs.length - 1];
-        answerHtml = paragraphs.slice(0, -1).join("\n");
-      }
-    }
-    return {
-      id: sub.id,
-      question: sub.title,
-      answerHtml,
-    };
-  });
-
-  // Section 3: Alerts
+  // Section 2: iStat Menus alternative FAQ (questions already consolidated in faq/*.json)
+  // Section 3: Alerts (absorbed into unified FAQ accordion)
   const alertsSection = sections[3];
 
   // Section 4: Installation
   const installSection = sections[4];
   const installSplit = splitByHeading(installSection.content, "h3");
-  const compatibilitySub = installSplit.sections.find((sub) => !sub.content.includes("<pre"));
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
-  if (!compatibilitySub || commandSubs.length === 0) {
-    throw new Error(`${filename}: expected Compatibility and command subsections in Installation`);
+  if (commandSubs.length === 0) {
+    throw new Error(`${filename}: expected command subsections in Installation`);
   }
   const commands = commandSubs.map((sub, idx) => {
     const codeId = `install-code-${locale}-${idx}`;
@@ -176,10 +175,9 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
 
   // Section 5: Comparison
   const comparisonSection = sections[5];
-  const quickLinksMatch = comparisonSection.content.match(/<ul>[\s\S]*?<\/ul>/);
   const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
   const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
-  if (!quickLinksMatch || !tableMatch || !footnoteMatch) {
+  if (!tableMatch || !footnoteMatch) {
     throw new Error(`${filename}: failed to parse Comparison section structure`);
   }
 
@@ -194,6 +192,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       titleHtml: titleMatch[1].trim(),
       taglineHtml: taglineMatch[1].trim(),
       badgesHtml: badgesParagraph[1].trim(),
+      starNote: labels.starNote,
     },
     why: {
       id: whySection.id,
@@ -208,32 +207,21 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       secondaryHtml: bestFitParagraphs[1],
       extraHtml: bestFitExtra,
     },
-    istatFaq: {
-      id: istatFaqSection.id,
-      title: istatFaqSection.title,
-      items: istatItems,
-      outroHtml: istatOutroHtml,
-    },
     alerts: {
       id: alertsSection.id,
-      title: alertsSection.title,
+      question: labels.alertsQuestion,
+      answer: stripHtmlToText(alertsSection.content),
       bodyHtml: alertsSection.content,
     },
     installation: {
       id: installSection.id,
       title: installSection.title,
       introHtml: installSplit.intro,
-      compatibility: {
-        id: compatibilitySub.id,
-        title: compatibilitySub.title,
-        bodyHtml: compatibilitySub.content,
-      },
       commands,
     },
     comparison: {
       id: comparisonSection.id,
       title: comparisonSection.title,
-      quickLinksHtml: quickLinksMatch[0],
       tableHtml: tableMatch[0],
       footnoteHtml: footnoteMatch[0],
     },
@@ -285,6 +273,7 @@ const homeBody = defineCollection({
       titleHtml: z.string(),
       taglineHtml: z.string(),
       badgesHtml: z.string(),
+      starNote: z.string(),
     }),
     why: z.object({
       id: z.string(),
@@ -299,32 +288,16 @@ const homeBody = defineCollection({
       secondaryHtml: z.string(),
       extraHtml: z.string(),
     }),
-    istatFaq: z.object({
-      id: z.string(),
-      title: z.string(),
-      items: z.array(
-        z.object({
-          id: z.string(),
-          question: z.string(),
-          answerHtml: z.string(),
-        }),
-      ),
-      outroHtml: z.string(),
-    }),
     alerts: z.object({
       id: z.string(),
-      title: z.string(),
+      question: z.string(),
+      answer: z.string(),
       bodyHtml: z.string(),
     }),
     installation: z.object({
       id: z.string(),
       title: z.string(),
       introHtml: z.string(),
-      compatibility: z.object({
-        id: z.string(),
-        title: z.string(),
-        bodyHtml: z.string(),
-      }),
       commands: z.array(
         z.object({
           id: z.string(),
@@ -337,7 +310,6 @@ const homeBody = defineCollection({
     comparison: z.object({
       id: z.string(),
       title: z.string(),
-      quickLinksHtml: z.string(),
       tableHtml: z.string(),
       footnoteHtml: z.string(),
     }),

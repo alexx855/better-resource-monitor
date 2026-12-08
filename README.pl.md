@@ -30,13 +30,13 @@
 </p>
 
 <p align="center">
-  <a href="#dlaczego">Dlaczego</a> <span>•</span>
+  <a href="#stworzony-do-codziennego-monitorowania">Przegląd</a> <span>•</span>
   <a href="#alerty">Alerty</a> <span>•</span>
   <a href="#instalacja">Instalacja</a> <span>•</span>
   <a href="#porównanie">Porównanie</a>
 </p>
 
-## Dlaczego
+## Stworzony do codziennego monitorowania
 
 Better Resource Monitor jest dla osób, które chcą po prostu szybko i bez zbędnego szumu mieć oko na swojego Maca.
 
