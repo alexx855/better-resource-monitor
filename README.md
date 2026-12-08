@@ -1,7 +1,10 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor-storage.png" alt="Better Resource Monitor" width="1039" height="86">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
 </p>
 
+<p align="center">
+  <img src="https://better-resource-monitor.alexpedersen.dev/icon.png" alt="Better Resource Monitor" width="84" height="84">
+</p>
 
 <h1 align="center">Better Resource Monitor</h1>
 
@@ -27,12 +30,13 @@
 </p>
 
 <p align="center">
-  <a href="#why">Why</a> <span>•</span>
+  <a href="#built-for-everyday-monitoring">Overview</a> <span>•</span>
+  <a href="#alerts">Alerts</a> <span>•</span>
   <a href="#installation">Installation</a> <span>•</span>
   <a href="#comparison">Comparison</a>
 </p>
 
-## Why
+## Built for everyday monitoring
 
 Better Resource Monitor is for people who just want a quick, low-noise way to keep an eye on their Mac.
 
@@ -64,7 +68,7 @@ No. Better Resource Monitor has zero network requests. No analytics and no telem
 
 Yes. It is built to sit in the background with very low impact so it stays usable during daily work.
 
-If this is useful, star the repo so other Mac users can find it.
+If this is useful, star and share the project so other Mac users can find it.
 
 ## Alerts
 

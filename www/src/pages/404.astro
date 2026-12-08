@@ -10,9 +10,30 @@ import Layout from "../layouts/Layout.astro";
   robots="noindex, nofollow"
   omitCanonical
 >
-  <main class="container content-page" style="text-align: center; padding-top: 120px; padding-bottom: 120px;">
-    <h1 style="font-size: var(--fs-2xl);">404</h1>
-    <p style="font-size: var(--fs-md);">That page doesn’t exist (or maybe the link got mangled).</p>
-    <a href="/">Take me home</a>
+  <main class="container spec-sheet content-page not-found-page">
+    <section id="page-top" class="spec-band spec-band--first">
+      <h1>404</h1>
+      <p class="lead-copy">That page doesn’t exist (or maybe the link got mangled).</p>
+      <a class="not-found-home" href="/">Take me home</a>
+    </section>
   </main>
 </Layout>
+
+<style>
+  .not-found-page h1 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .not-found-home:focus-visible {
+    outline: var(--border-width-thick) solid var(--c-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .not-found-home:active {
+      transform: scale(0.97);
+    }
+  }
+</style>

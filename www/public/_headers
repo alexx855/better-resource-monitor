@@ -5,6 +5,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; base-uri 'self'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; manifest-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests
 
+/better-resource-monitor.gif
+  Cache-Control: public, max-age=86400
+
 /better-resource-monitor-storage.png
   Cache-Control: public, max-age=86400
 
@@ -30,10 +33,10 @@
   Cache-Control: public, max-age=86400
 
 /*.svg
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 
 /*.ico
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

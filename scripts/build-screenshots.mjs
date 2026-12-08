@@ -16,6 +16,7 @@ for (const [variant, args] of [
 ]) {
   run("cargo", [...renderArgs, "--out", `www/public/better-resource-monitor-${variant}.png`, ...args]);
 }
+run("pnpm", ["--filter", "www", "generate:demo"]);
 run("pnpm", ["build:www"]);
 
 const marketingCopy = JSON.parse(readFileSync(join(root, "www/src/lib/marketing-copy.json"), "utf8"));

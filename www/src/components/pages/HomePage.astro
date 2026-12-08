@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from "astro:content";
+import { getEntry } from "astro:content";
 import FaqSection from "../FaqSection.astro";
 import Layout from "../../layouts/Layout.astro";
 import type { SupportedLocale } from "../../lib/site";
@@ -15,8 +15,31 @@ const bodyEntry = await getEntry("homeBody", locale);
 const faqEntry = await getEntry("faq", locale);
 if (!metaEntry || !bodyEntry || !faqEntry) throw new Error(`Missing home content for ${locale}`);
 const home = metaEntry.data;
-const { Content } = await render(bodyEntry);
-const faqItems = pickFaqItems(faqEntry.data.items, "home");
+const {
+  hero,
+  why,
+  alerts,
+  installation,
+  comparison,
+  credits,
+  copyLabels,
+} = bodyEntry.data;
+const baseFaqItems = pickFaqItems(faqEntry.data.items, "home");
+const notBestFitIndex = baseFaqItems.findIndex((item) => item.id === "not-best-fit");
+const alertFaqItem = {
+  id: alerts.id,
+  question: alerts.question,
+  answer: alerts.answer,
+  answerHtml: alerts.bodyHtml,
+};
+const faqItems =
+  notBestFitIndex >= 0
+    ? [
+        ...baseFaqItems.slice(0, notBestFitIndex + 1),
+        alertFaqItem,
+        ...baseFaqItems.slice(notBestFitIndex + 1),
+      ]
+    : [...baseFaqItems, alertFaqItem];
 ---
 
 <Layout
@@ -25,107 +48,489 @@ const faqItems = pickFaqItems(faqEntry.data.items, "home");
   locale={locale}
   slug=""
   ogImage={home.ogImage}
-  preloadImage="/better-resource-monitor-storage.png"
 >
   <style is:global>
-    .container.home-document {
-      padding-top: clamp(var(--space-5), 7vw, var(--space-10));
+    /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: persistent #1b2124 topbar live GIF over borderless 3-color tonal spec sheet */
+    .home-sheet h1,
+    .home-sheet h2,
+    .home-sheet h3 {
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
     }
 
-    .home-document article > h1 {
-      max-width: 16ch;
-      margin: 0 0 var(--space-4);
-      padding: var(--space-4) 0 0;
-      text-align: left;
-      overflow-wrap: anywhere;
+    /* ── Hero Band ──────────────────────────────────────────────────────── */
+    .hero-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gutter);
+      align-items: center;
     }
 
-    .home-document article > h1 + p {
-      max-width: 64ch;
-      margin-bottom: var(--space-6);
-      text-align: left;
+    .hero-primary {
+      container-type: inline-size;
+      min-inline-size: 0;
     }
 
-    .home-document article > p:has(> img[src="/better-resource-monitor-storage.png"]) {
-      text-align: center;
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(var(--space-3), 2vw, var(--space-5));
+      margin-block-end: var(--space-4);
+      font-size: var(--fs-2xl);
+      line-height: 1.02;
     }
 
-    .home-document img[src^="/badges/"] {
-      width: 270px;
-      max-width: 100%;
-      height: auto;
+    @supports (font-size: 1cqi) {
+      .hero-brand {
+        font-size: clamp(1.6rem, 0.7rem + 5.4cqi, 3.6rem);
+      }
+    }
+
+    .hero-mark {
+      display: block;
+      inline-size: 1.74em;
+      block-size: 1.74em;
+      inline-size: calc(1lh + 1cap);
+      block-size: calc(1lh + 1cap);
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+    }
+
+    .hero-brand h1 {
+      font-size: 1em;
+      line-height: inherit;
+      margin: 0;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-inline-size: 0;
+      text-box: trim-both cap alphabetic;
+    }
+
+    .hero-tagline {
+      margin: 0;
+      font-size: var(--fs-lead);
+      line-height: 1.5;
+      color: var(--c-text);
+    }
+
+    .hero-actions {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .hero-star-note {
+      margin: 0;
+      font-size: var(--fs-xs);
+      line-height: 1.5;
+      color: var(--c-text-muted);
+      text-align: start;
+      text-wrap: pretty;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-4);
+    }
+
+    .hero-badges a {
+      max-inline-size: 100%;
+    }
+
+    .hero-badges img[src^="/badges/"] {
+      display: block;
+      inline-size: 248px;
+      max-inline-size: 100%;
+      block-size: auto;
       aspect-ratio: 270 / 65;
     }
 
-    .home-document article > p:has(img[src^="/badges/"]) {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      align-items: center;
-      gap: var(--space-5);
-      padding-top: var(--space-5);
-    }
+    @media (min-width: 960px) {
+      .hero-stage {
+        grid-template-columns: minmax(0, 1fr) 264px;
+      }
 
-    .home-document article > p:has(img[src^="/badges/"]) a {
-      line-height: 1;
-      max-inline-size: 100%;
-    }
+      .hero-actions {
+        inline-size: 264px;
+        align-items: flex-end;
+      }
 
-    .home-document .language-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2);
-      margin-bottom: var(--space-5);
-    }
+      .hero-star-note {
+        inline-size: 100%;
+        text-align: end;
+        text-wrap: balance;
+      }
 
-    .home-document .language-switcher a {
-      font-size: var(--fs-sm);
-      max-inline-size: 100%;
-    }
+      .hero-badges {
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: var(--space-3);
+      }
 
-    @media (pointer: coarse) {
-      .home-document .language-switcher a {
-        display: inline-flex;
-        align-items: center;
-        min-block-size: var(--touch-target);
-        min-inline-size: var(--touch-target);
+      .hero-badges img[src^="/badges/"] {
+        inline-size: 264px;
       }
     }
 
-    .home-document thead th {
-      width: 20%;
+    /* ── Comparison Table Alignment ─────────────────────────────────────── */
+    .band-comparison thead th {
+      inline-size: 20%;
     }
 
-    .home-document td {
+    .band-comparison tbody td {
       text-align: center;
     }
 
-    .home-document article > h2 {
-      margin-top: var(--space-10);
-      padding-top: var(--space-5);
-      scroll-margin-top: var(--space-5);
+    .band-comparison thead th:not(:first-child) {
+      text-align: center;
     }
 
-    .home-document article > h2 + p {
-      max-width: 68ch;
+    .comparison-footnote blockquote {
+      margin: 0;
+      border-top: 0;
     }
 
-    .home-document .faq-section {
-      padding-top: var(--space-6);
+    /* ── Installation Workbench ─────────────────────────────────────────── */
+    .install-commands {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      margin-block-start: var(--space-5);
+      min-inline-size: 0;
     }
 
-    @media (max-width: 600px) {
-      .home-document article > p:has(img[src^="/badges/"]) {
-        gap: var(--space-3);
+    .code-panel {
+      min-inline-size: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .code-panel__bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 0 0 var(--space-3);
+      background: transparent;
+      color: var(--c-text);
+      border: 0;
+    }
+
+    .code-panel__bar h3 {
+      margin: 0;
+      font-size: var(--fs-sm);
+      letter-spacing: 0;
+    }
+
+    .code-panel__body {
+      padding: 0;
+    }
+
+    .code-panel__body pre {
+      margin-block: var(--space-3);
+      border: 0;
+      background: var(--c-surface);
+      color: var(--c-text);
+    }
+
+    .code-panel__body pre:first-child {
+      margin-block-start: 0;
+    }
+
+    .code-panel__body p {
+      font-size: var(--fs-sm);
+      margin-block-end: var(--space-3);
+    }
+
+    .code-panel__body p:last-child {
+      margin-block-end: 0;
+    }
+
+    /* Single morphing copy button (Emil Kowalski scale + blur state swap, 0px layout shift) */
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .copy-button {
+      font: 600 var(--fs-sm) / 1 var(--font-mono);
+      letter-spacing: 0;
+      white-space: nowrap;
+      color: var(--c-text);
+      background: var(--c-surface);
+      border: 0;
+      padding: var(--space-2) var(--space-3);
+      min-inline-size: 44px;
+      min-block-size: 32px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .copy-button:focus-visible {
+      outline: var(--border-width-thick) solid var(--c-brand);
+      outline-offset: 2px;
+    }
+
+    .copy-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    @media (pointer: coarse) {
+      .copy-button {
+        min-block-size: var(--touch-target);
       }
     }
+
+    .copy-button__state {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      pointer-events: none;
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0px);
+      transition: opacity 160ms ease;
+    }
+
+    .copy-button__state[aria-hidden="true"] {
+      opacity: 0;
+      transform: scale(0.92);
+      filter: blur(2px);
+    }
+
+    .copy-button[data-copied] {
+      background: var(--c-brand);
+      color: var(--c-on-brand);
+    }
+
+    .copy-button[data-failed] {
+      background: var(--c-surface-alt);
+      color: var(--c-brand);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .copy-button__state[aria-hidden="true"] {
+        transform: none;
+        filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .copy-button {
+        transition:
+          transform 160ms var(--ease-out),
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .copy-button__state {
+        transition:
+          opacity 180ms var(--ease-out),
+          transform 180ms var(--ease-out),
+          filter 180ms var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .copy-button:not([data-copied]):not([data-failed]):hover {
+          background: var(--c-surface-alt);
+        }
+      }
+
+      .copy-button:active {
+        transform: scale(0.97);
+      }
+    }
+
   </style>
 
-  <main class="container home-document">
-    <article>
-      <Content />
-    </article>
-    <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
+  <main class="container spec-sheet home-sheet">
+    <!-- Band 00: Brand Lockup & Hero Stage -->
+      <section id="page-top" class="spec-band spec-band--first hero-band">
+        <div class="hero-stage">
+          <div class="hero-primary">
+            <div class="hero-brand">
+              <img class="hero-mark" src="/icon.png?v=2" alt="" width="96" height="96" decoding="async" />
+              <h1><Fragment set:html={hero.titleHtml} /></h1>
+            </div>
+            <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>
+          </div>
+
+          <div class="hero-actions">
+            <div class="hero-badges">
+              <Fragment set:html={hero.badgesHtml} />
+            </div>
+            <p class="hero-star-note">{hero.starNote}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 01: Built for everyday monitoring -->
+      <section class="spec-band band-thesis" aria-labelledby={why.id}>
+        <h2 id={why.id}>{why.title}</h2>
+        <div class="lead-copy">
+          <Fragment set:html={why.leadHtml} />
+        </div>
+        <Fragment set:html={why.bodyHtml} />
+      </section>
+
+      <!-- Band 02: Comparison & Proof Matrix -->
+      <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
+        <h2 id={comparison.id}>{comparison.title}</h2>
+        <Fragment set:html={comparison.tableHtml} />
+        <div class="comparison-footnote">
+          <Fragment set:html={comparison.footnoteHtml} />
+        </div>
+      </section>
+
+      <!-- Band 03: Installation & Build Workbench -->
+      <section class="spec-band band-install" aria-labelledby={installation.id}>
+        <h2 id={installation.id}>{installation.title}</h2>
+        <Fragment set:html={installation.introHtml} />
+
+        <div class="install-commands">
+          {installation.commands.map((cmd) => (
+            <div class="code-panel">
+              <div class="code-panel__bar">
+                <h3 id={cmd.id}>{cmd.title}</h3>
+                <span class="copy">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    aria-label={`${copyLabels.copy}: ${cmd.title}`}
+                    {...({ command: "--copy", commandfor: cmd.codeId } as Record<string, string>)}
+                    data-copied-label={copyLabels.copied}
+                    data-failed-label={copyLabels.failed}
+                  >
+                    <span class="copy-button__state" data-copy-state="idle">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4V4h11v1"/></svg>
+                      <span>{copyLabels.copy}</span>
+                    </span>
+                    <span class="copy-button__state" data-copy-state="copied" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>{copyLabels.copied}</span>
+                    </span>
+                    <span class="copy-button__state" data-copy-state="failed" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>{copyLabels.failedShort}</span>
+                    </span>
+                  </button>
+                  <span class="sr-only" role="status" aria-live="polite"></span>
+                </span>
+              </div>
+              <div class="code-panel__body">
+                <Fragment set:html={cmd.bodyHtml} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Band 04: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
+      <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
+
+      <!-- Band 05: Credits Ledger -->
+      <section class="spec-band band-credits" aria-labelledby={credits.id}>
+        <h2 id={credits.id}>{credits.title}</h2>
+        <Fragment set:html={credits.bodyHtml} />
+      </section>
   </main>
+
+  <script is:inline>
+    (() => {
+      const timers = new WeakMap();
+      let lastMessage = "";
+
+      function setState(button, state) {
+        for (const el of button.querySelectorAll("[data-copy-state]")) {
+          if (el.getAttribute("data-copy-state") === state) {
+            el.removeAttribute("aria-hidden");
+          } else {
+            el.setAttribute("aria-hidden", "true");
+          }
+        }
+      }
+
+      function report(button, ok) {
+        const live = button.nextElementSibling;
+        clearTimeout(timers.get(button));
+        if (ok) {
+          button.removeAttribute("data-failed");
+          button.setAttribute("data-copied", "");
+          setState(button, "copied");
+        } else {
+          button.removeAttribute("data-copied");
+          button.setAttribute("data-failed", "");
+          setState(button, "failed");
+        }
+        if (live) {
+          let message = ok
+            ? button.getAttribute("data-copied-label") || "Copied"
+            : button.getAttribute("data-failed-label") || "Copy failed";
+          if (message === lastMessage) message += "\u00A0";
+          lastMessage = message;
+          live.textContent = message;
+        }
+        timers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute("data-copied");
+            button.removeAttribute("data-failed");
+            setState(button, "idle");
+            if (live) live.textContent = "";
+          }, 2000),
+        );
+      }
+
+      async function copyTarget(button, target) {
+        const text = target.innerText.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          report(button, true);
+        } catch {
+          report(button, false);
+        }
+      }
+
+      if ("CommandEvent" in window) {
+        document.addEventListener(
+          "command",
+          (event) => {
+            if (event.command === "--copy" && event.source && event.target) {
+              copyTarget(event.source, event.target);
+            }
+          },
+          true,
+        );
+      } else {
+        document.addEventListener("click", (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const targetId = button.getAttribute("commandfor");
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (target) copyTarget(button, target);
+        });
+      }
+    })();
+  </script>
 </Layout>

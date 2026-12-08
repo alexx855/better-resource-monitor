@@ -1,9 +1,8 @@
 ---
 import { getEntry } from "astro:content";
 import FaqSection from "../FaqSection.astro";
-import HomeLink from "../HomeLink.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getComparisonPath, getLocalizedPath, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
+import { getComparisonPath, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
 import { embeddedFaqHeadings, getComparisonIndexFaqItems, pickFaqItems } from "../../lib/embedded-faqs";
 
 interface Props {
@@ -11,10 +10,8 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const uiEntry = await getEntry("ui", locale);
 const faqEntry = await getEntry("faq", locale);
-if (!uiEntry || !faqEntry) throw new Error(`Missing content for ${locale}`);
-const ui = uiEntry.data;
+if (!faqEntry) throw new Error(`Missing content for ${locale}`);
 
 const pageCopy = {
   en: {
@@ -86,78 +83,114 @@ const faqItems = [
 ---
 
 <Layout title={copy.title} description={copy.description} locale={locale} slug="comparison">
-  <main class="content-page comparison-index">
-    <div class="container">
-      <HomeLink href={getLocalizedPath(locale)} label={ui.backToHome} />
-
+  <main class="container spec-sheet content-page comparison-index">
+    <div id="page-top" class="content-page__header">
       <h1>{copy.heading}</h1>
-      <p class="intro">{copy.intro}</p>
-
-      <div class="comparison-grid">
-        {comparisons.map((comparison) => (
-          <a class="comparison-card content-panel" href={comparison.href}>
-            <h2 class="card-title">{comparison.title}</h2>
-            <p class="card-description">{comparison.description}</p>
-            <span class="card-link">
-              {copy.cardLabel}
-              <svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </span>
-          </a>
-        ))}
-      </div>
-
-      <FaqSection locale={locale} heading={embeddedFaqHeadings.comparisonIndex[locale]} items={faqItems} />
+      <p class="lead-copy">{copy.intro}</p>
     </div>
+
+    <section class="comparison-grid" aria-label={copy.heading}>
+      {comparisons.map((comparison) => (
+        <a class="comparison-card content-panel" href={comparison.href}>
+          <h2 class="card-title">{comparison.title}</h2>
+          <p class="card-description">{comparison.description}</p>
+          <span class="card-link">
+            {copy.cardLabel}
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+        </a>
+      ))}
+    </section>
+
+    <FaqSection locale={locale} heading={embeddedFaqHeadings.comparisonIndex[locale]} items={faqItems} />
   </main>
 </Layout>
 
 <style>
   .comparison-index h1 {
-    margin-bottom: var(--space-4);
-    max-width: 760px;
-  }
-
-  .intro {
-    color: var(--c-text-dim);
-    font-size: 1.125rem;
-    line-height: 1.7;
-    margin: 0 0 var(--space-6);
-    max-width: 760px;
+    margin-block-end: var(--space-4);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
   .comparison-grid {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--gutter);
     grid-template-columns: minmax(0, 1fr);
   }
 
   .comparison-card {
     color: var(--c-text);
+    background: var(--c-surface);
+    border: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    min-height: 0;
+    min-block-size: 0;
     padding: var(--space-5);
     text-decoration: none;
   }
 
+  @media (min-width: 820px) {
+    .comparison-grid {
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-auto-rows: auto 1fr auto;
+    }
+
+    .comparison-card {
+      grid-row: span 3;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-rows: subgrid;
+      row-gap: var(--space-3);
+    }
+
+    .card-link {
+      align-self: end;
+      justify-self: start;
+    }
+  }
+
   .comparison-card:focus-visible {
-    outline: 3px solid var(--c-brand);
-    outline-offset: 4px;
+    outline: var(--border-width-thick) solid var(--c-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .comparison-card {
+      transition:
+        transform 140ms var(--ease-out),
+        background-color var(--transition-fast);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .comparison-card:hover {
+        background: var(--c-surface-alt);
+        transform: translateY(-2px);
+      }
+    }
+
+    .comparison-card:active {
+      transform: scale(0.985);
+    }
   }
 
   .card-title {
     margin: 0;
     padding: 0;
-    font-size: 1.35rem;
-    font-weight: 800;
+    font-size: var(--fs-lg);
+    font-weight: 700;
     line-height: 1.2;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
   .card-description {
     color: var(--c-text-dim);
     margin: 0;
-    font-size: inherit;
+    font-size: var(--fs-sm);
     line-height: 1.6;
   }
 
@@ -167,15 +200,16 @@ const faqItems = [
     background-image: none;
     box-shadow: none;
     font-weight: 700;
-    margin-top: auto;
-    padding: 0 var(--space-2);
-    width: fit-content;
+    font-size: var(--fs-sm);
+    margin-block-start: auto;
+    align-self: flex-start;
+    padding: var(--space-1) var(--space-3);
+    inline-size: fit-content;
     max-inline-size: 100%;
     overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    line-height: 1;
+    line-height: 1.3;
   }
-
 </style>
