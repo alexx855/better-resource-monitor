@@ -33,8 +33,6 @@ Better Resource Monitor jest dla osób, które chcą po prostu szybko i bez zbę
 
 Pokazuje użycie CPU, pamięci, dysku, GPU i sieci bezpośrednio na pasku menu, dzięki czemu zauważysz nietypowe obciążenie bez przerywania pracy i bez otwierania Monitora aktywności.
 
-Został zaprojektowany tak, by działać przez cały dzień i nie stać się częścią problemu: poniżej 0,1% CPU na Apple Silicon, około 15 MB pamięci i zero żądań sieciowych.
-
 Jeśli szukasz alternatywy dla iStat Menus, to dobre miejsce: lekki monitor codziennych wskaźników, z niskim narzutem i bez telemetrii.
 
 ## Dla kogo
@@ -125,7 +123,6 @@ Na szybki start:
     <tr><th scope="row">Hasło administratora / uprawnienia</th><td align="center">Brak (sandbox)</td><td align="center">Wymaga pomocnika z uprawnieniami roota</td><td align="center">Brak</td><td align="center">Wymaga pomocnika z uprawnieniami roota</td></tr>
     <tr><th scope="row">Stabilność API GPU</th><td align="center">Publiczne API</td><td align="center">Prywatne API</td><td align="center">Prywatne API</td><td align="center">Własnościowe</td></tr>
     <tr><th scope="row">Zużycie pamięci</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">Wpływ na CPU / energię</th><td align="center">&lt; 0,1%</td><td align="center">~1%</td><td align="center">Wysoki (seria M)</td><td align="center">~1%</td></tr>
     <tr><th scope="row">Rozmiar aplikacji</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
     <tr><th scope="row">Prywatność/telemetria</th><td align="center">100% offline</td><td align="center">Offline</td><td align="center">Offline</td><td align="center">Analityka</td></tr>
     <tr><th scope="row">Status</th><td align="center">Aktywny</td><td align="center">Aktywny</td><td align="center">Nierozwijany</td><td align="center">Aktywny</td></tr>

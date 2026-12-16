@@ -13,7 +13,6 @@
       "管理员密码 / 权限",
       "GPU API 稳定性",
       "内存占用",
-      "CPU / 能源影响",
       "应用大小",
       "隐私 / 遥测",
       "状态",
@@ -26,7 +25,6 @@
       "无需 (沙盒)",
       "公开 API",
       "~15 MB",
-      "< 0.1%",
       "< 7 MB",
       "100% 离线",
       "活跃",
@@ -39,7 +37,6 @@
       "需要 root 辅助工具",
       "专有",
       "~100+ MB",
-      "~1%",
       "~65 MB",
       "包含分析",
       "活跃",
@@ -62,8 +59,8 @@
       "body": "你可以在不影响现有流程的前提下先安装 Better Resource Monitor。通过 [Mac App Store]({{appStoreUrl}}) 或 [GitHub 发布页]({{githubUrl}}/releases) 下载，打开你需要的菜单栏指标，再对比 [Stats]({{vsStatsUrl}}) 和 [Eul]({{vsEulUrl}}) 选择最合适替代。"
     },
     {
-      "heading": "为什么 Better Resource Monitor 更轻量",
-      "body": "在 Apple Silicon 上，Better Resource Monitor 的 CPU 占用低于 0.1%，内存大约 15 MB。它就是为了让你能整天开着，也不会觉得 Mac 又多背了一个包袱。"
+      "heading": "应用何时更新图标",
+      "body": "当 CPU 使用率只有小幅波动时，菜单栏图标可能保持不变。启用警示色后，CPU 使用率一旦越过警戒线，图标就会更新。"
     },
     {
       "heading": "更少折腾也很重要",
