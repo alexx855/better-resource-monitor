@@ -34,7 +34,7 @@ breakpoints:
 
 ## 1. Visual Theme & Atmosphere
 
-Better Resource Monitor is a dark, square, pure-monospace **Telemetry Spec Sheet**. Every screen feels like a precision macOS hardware utility sheet: cool anodized-slate steel surfaces framed by hairline `1px` rules, crisp `tabular-nums` benchmarks, zero decorative gloss, and a single signal-orange accent (`#d14715`) derived directly from the app's tray alert state (`ALERT_COLOR` in [`tray_render.rs`](src-tauri/src/tray_render.rs)) and harmonized with [`icon.png`](www/public/icon.png) and [`renderer.ts`](www/src/lib/renderer.ts) (`#101214` / `#D14715` / `#F8FAFC`).
+Better Resource Monitor is a dark, square, pure-monospace **Telemetry Spec Sheet**. Every screen feels like a precision macOS hardware utility sheet: cool anodized-slate steel surfaces framed by hairline `1px` rules, crisp `tabular-nums` benchmarks, zero decorative gloss, and a single signal-orange accent (`#d14715`) derived directly from the app's tray alert state (`ALERT_COLOR` in [`tray_render.rs`](src-tauri/src/tray_render.rs)) and harmonized with [`icon.png`](www/public/icon.png) and [`renderer.ts`](www/src/lib/renderer.ts) (`#121618` / `#1b2124` / `#d14715` / `#ffffff`).
 
 ---
 
@@ -89,9 +89,12 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
   - **Focus-visible**: Instant `4px solid var(--c-brand)` outline with `2px` offset.
   - **Disabled (`[aria-disabled="true"]`)**: `opacity: 0.55; cursor: not-allowed; pointer-events: none;`
   - **Current (`[aria-current="page"]`)**: Inner `1px solid var(--c-on-brand)` inset ring (`outline-offset: -3px`).
-- **Download Badges (`a:has(img)`)**:
-  - **Default**: Transparent background, `0` padding, no shadow (`box-shadow: none`).
+- **Download Badges (`a:has(img)` + [`generate-badges.mjs`](www/generate-badges.mjs))**:
+  - **Generated WebP badges (`270×65` ratio / `1080×260`)**: Square `0px` corners with zero borders — App Store primary badge in `#d14715` Signal Orange (`#ffffff` ink) and GitHub Releases secondary badges in `#1b2124` Anodized Slate (`#ffffff` ink / `#c1c5c7` subtext).
+  - **Default**: Transparent `<a>` wrapper, `0` padding, no shadow (`box-shadow: none`).
   - **Hover / Active**: `translateY(-2px)` on fine-pointer hover; `scale(0.98)` on `:active`.
+- **OG & App Store Marketing Images ([`[id].png.ts`](www/src/pages/images/%5Bid%5D.png.ts) + [`social-preview.png`](www/public/social-preview.png))**:
+  - Uses the exact borderless `#121618` ground and `#1b2124` persistent topbar tray specimen strip (`better-resource-monitor-alert.png` on OG `1200×630`; stacked `better-resource-monitor-storage.png` on App Store `2880×1800`) paired with the rounded `icon.png` brand lockup, left-aligned monospace headline, and Signal Orange square footer markers (no gridlines, no rounded frames, no uppercase banners).
 - **Content Panels (`.content-panel`)**:
   - Clean tonal blocks (`background: var(--c-surface); color: var(--c-text); border: 0;`, square `0px` corners) relying on subtle tonal surface contrast (`#1b2124` over `#121618`) with **zero borders**. Never nest boxes over boxes.
 - **Unordered Lists (`ul > li::before`)**:
@@ -172,5 +175,5 @@ When editing or extending any page or component in `www/`:
 - Anchor every color and spacing value to `:root` variables in [`Layout.astro`](www/src/layouts/Layout.astro) (`--c-bg: #121618`, `--c-surface: #1b2124`, `--c-brand: #d14715`, `--c-text: #ffffff`, plus derived `color-mix()` intermediates).
 - Maintain `0px` square geometry, `1px` hairline borders, pure monospace typography, and sentence-case untracked labels.
 - Keep [`astro.config.mjs`](www/astro.config.mjs) on `shikiConfig: { theme: 'css-variables' }` so syntax highlighting uses tokens rather than inline hex colors.
-- Keep [`site.webmanifest`](www/public/site.webmanifest) (`#121618`) and [`renderer.ts`](www/src/lib/renderer.ts) (`#101214` / `#D14715` / `#F8FAFC`) aligned with the cool Anodized Slate + Signal Orange system.
+- Keep [`site.webmanifest`](www/public/site.webmanifest) (`#121618`) and [`renderer.ts`](www/src/lib/renderer.ts) (`#121618` / `#1b2124` / `#d14715` / `#ffffff`) aligned with the cool Anodized Slate + Signal Orange system.
 - Verify changes against `pnpm --filter www check`, `node scripts/check-locale-parity.mjs`, `pnpm build:www`, `pnpm dlx knip`, and Hallmark `sloplint.mjs`.

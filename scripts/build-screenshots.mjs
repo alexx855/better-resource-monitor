@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const run = (command, args) => execFileSync(command, args, { cwd: root, stdio: "inherit" });
 const renderArgs = [
   "run", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon", "--",
-  "--preset", "macos", "--scale", "0.6666667", "--storage", "19.5 GB",
+  "--preset", "macos", "--scale", "0.6666667", "--bg", "#1b2124", "--storage", "19.5 GB",
 ];
 
 for (const [variant, args] of [
@@ -30,3 +30,5 @@ for (const { screenshotLang, screenshots } of Object.values(marketingCopy)) {
   }
 }
 console.log(`Saved ${count} App Store screenshots to images/appstore/`);
+copyFileSync(join(root, "www/dist/images/og-index-en.png"), join(root, "www/public/social-preview.png"));
+console.log("Updated www/public/social-preview.png from og-index-en.png");
