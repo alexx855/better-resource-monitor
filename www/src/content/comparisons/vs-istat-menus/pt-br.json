@@ -13,7 +13,6 @@
       "Senha de Admin / Privilégios",
       "Estabilidade da API de GPU",
       "Consumo de Memória",
-      "Impacto na CPU / Energia",
       "Tamanho do App",
       "Privacidade / Telemetria",
       "Status",
@@ -26,7 +25,6 @@
       "Nenhum (Sandboxed)",
       "API Pública",
       "~15 MB",
-      "< 0.1%",
       "< 7 MB",
       "100% Offline",
       "Ativo",
@@ -39,7 +37,6 @@
       "Requer Helper Root",
       "Proprietário",
       "~100+ MB",
-      "~1%",
       "~65 MB",
       "Analytics",
       "Ativo",
@@ -62,8 +59,8 @@
       "body": "Você pode começar com Better Resource Monitor sem interromper o fluxo atual. Baixe da [Mac App Store]({{appStoreUrl}}) ou do [GitHub releases]({{githubUrl}}/releases), ative as métricas de menu que precisa e confira [Stats]({{vsStatsUrl}}) e [Eul]({{vsEulUrl}}) para escolher entre alternativas próximas."
     },
     {
-      "heading": "Por que o Better Resource Monitor fica mais leve",
-      "body": "O Better Resource Monitor usa menos de 0,1% de CPU no Apple Silicon e cerca de 15 MB de memória. Ele foi feito para ficar aberto o dia todo sem parecer mais um peso para o seu Mac."
+      "heading": "Quando o app atualiza o ícone",
+      "body": "Pequenas variações no uso da CPU podem deixar o ícone da barra de menus inalterado. Com as cores de aviso ativadas, o ícone é atualizado quando o uso da CPU cruza o limite de alerta."
     },
     {
       "heading": "Menos atrito também importa",

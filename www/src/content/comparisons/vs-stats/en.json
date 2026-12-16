@@ -13,7 +13,6 @@
       "Admin Password / Privileges",
       "GPU API Stability",
       "Memory Footprint",
-      "CPU / Energy Impact",
       "App Size",
       "Privacy / Telemetry",
       "Status",
@@ -26,7 +25,6 @@
       "None (Sandboxed)",
       "Public API",
       "~15 MB",
-      "< 0.1%",
       "< 7 MB",
       "100% Offline",
       "Active",
@@ -39,7 +37,6 @@
       "Requires Root Helper",
       "Private API",
       "~50 MB",
-      "~1%",
       "~25 MB",
       "Offline",
       "Active",
@@ -54,8 +51,8 @@
       "body": "Stats covers more ground if you care about fan speeds, thermals, and deeper sensor data. Better Resource Monitor is narrower on purpose. It focuses on the five things most people actually check first when their Mac feels off: CPU, memory, storage, GPU, and network usage."
     },
     {
-      "heading": "Why Better Resource Monitor stays lighter",
-      "body": "Better Resource Monitor sits under 0.1% CPU on Apple Silicon and uses about 15 MB of memory. Part of that comes from not chasing every possible sensor. If you mostly want quick visibility instead of a full hardware dashboard, the tradeoff makes the app easier to leave running all day."
+      "heading": "How to reduce background work",
+      "body": "You can hide individual metrics in the menu. For example, if you hide GPU usage, Better Resource Monitor stops sampling it until you turn it back on."
     },
     {
       "heading": "Why it feels simpler to live with",

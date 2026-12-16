@@ -13,7 +13,6 @@
       "Contraseña de administrador / privilegios",
       "Estabilidad de API de GPU",
       "Uso de memoria",
-      "Impacto en CPU / energía",
       "Tamaño de la app",
       "Privacidad / telemetría",
       "Estado",
@@ -26,7 +25,6 @@
       "Ninguno (sandbox)",
       "API pública",
       "~15 MB",
-      "< 0,1%",
       "< 7 MB",
       "100% sin conexión",
       "Activo",
@@ -39,7 +37,6 @@
       "Requiere helper con permisos root",
       "API privada",
       "~50 MB",
-      "~1%",
       "~25 MB",
       "Sin conexión",
       "Activo",
@@ -54,8 +51,8 @@
       "body": "Stats cubre más terreno si te importan las velocidades de los ventiladores, los datos térmicos y sensores más profundos. Better Resource Monitor es más limitado a propósito. Se enfoca en las cinco cosas que la mayoría mira primero cuando nota que su Mac va raro: CPU, memoria, almacenamiento, GPU y red."
     },
     {
-      "heading": "Por qué Better Resource Monitor se mantiene más ligero",
-      "body": "Better Resource Monitor se mantiene por debajo del 0,1% de CPU en Apple Silicon y usa alrededor de 15 MB de memoria. Parte de eso viene de no intentar leer todos los sensores posibles. Si lo que quieres es visibilidad rápida y no un panel completo de hardware, esa decisión hace que la app sea más fácil de dejar abierta todo el día."
+      "heading": "Cómo reducir el trabajo en segundo plano",
+      "body": "Puedes ocultar métricas por separado desde el menú. Por ejemplo, si ocultas el uso de la GPU, Better Resource Monitor deja de medirlo hasta que vuelvas a mostrarlo."
     },
     {
       "heading": "Por qué los detalles técnicos siguen importando",

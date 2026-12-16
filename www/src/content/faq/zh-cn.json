@@ -3,7 +3,7 @@
     {
       "id": "overview",
       "question": "什么是 Better Resource Monitor？",
-      "answer": "一款免费、开源的 macOS 菜单栏应用，用于显示 CPU、内存、存储、GPU 和网络使用情况。使用 Rust 编写。CPU 占用低于 0.1%，内存占用约 15 MB。"
+      "answer": "一款免费、开源的 macOS 菜单栏应用，用于显示 CPU、内存、存储、GPU 和网络使用情况。使用 Rust 编写。"
     },
     {
       "id": "best-fit",
@@ -28,7 +28,7 @@
     {
       "id": "resource-use",
       "question": "它的 CPU 和内存占用如何？",
-      "answer": "在 Apple M1 上 CPU 占用低于 0.1%，内存占用约 15 MB。作为对比，Stats 占用约 50 MB，iStat Menus 占用 100+ MB。应用二进制文件小于 7 MB。"
+      "answer": "CPU 占用取决于你选择显示的指标和 Mac 当前的负载。应用约占用 15 MB 内存。你可以在“活动监视器”中搜索 Better Resource Monitor，查看这两项数据。"
     },
     {
       "id": "gpu-monitoring",
