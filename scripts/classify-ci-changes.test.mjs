@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -28,7 +28,7 @@ test("app code, dependencies and build tooling retain macOS validation", () => {
     ".github/actions/build-direct-download/action.yml", "scripts/build-appstore-bundle.sh",
     "scripts/setup-appstore-signing.sh", "scripts/setup-developer-id-signing.sh",
     "scripts/upload-appstore-package.sh", "scripts/classify-ci-changes.mjs",
-    "scripts/classify-testflight-changes.mjs",
+    "scripts/classify-testflight-changes.mjs", "scripts/check-offline-entitlements.py",
   ]) {
     assert.equal(requiresMacOSChecks(["www/src/pages/index.astro", file]), true, file);
   }
@@ -90,4 +90,33 @@ test("the existing required check rejects failures, cancellation and unexpected 
       }
     }
   }
+});
+
+test("macOS audits the Rust lockfile before restoring caches and installing build dependencies", () => {
+  const rust = workflow.slice(workflow.indexOf("\n  rust:"), workflow.indexOf("\n  result:"));
+  const audit = rust.indexOf("cargo audit --file src-tauri/Cargo.lock");
+  assert.ok(audit > 0);
+  for (const step of ["Rust cache", "Setup pnpm", "Setup Node.js", "Install app build dependencies"]) {
+    assert.ok(rust.indexOf(`- name: ${step}`) > audit, step);
+  }
+});
+
+test("Pages requires static output without a Worker or Functions", (t) => {
+  const check = workflow.match(/- name: Verify static Pages output\n        run: \|\n([\s\S]*?)(?=\n      - name:)/)?.[1];
+  assert.ok(check);
+  const cwd = mkdtempSync(join(tmpdir(), "brm-pages-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = () => execFileSync("bash", ["-ec", check], { cwd, stdio: "pipe" });
+  mkdirSync(join(cwd, "www/dist"), { recursive: true });
+  assert.throws(run);
+  writeFileSync(join(cwd, "www/dist/index.html"), "");
+  assert.doesNotThrow(run);
+  for (const path of ["www/dist/_worker.js", "functions"]) {
+    const dir = join(cwd, path);
+    mkdirSync(dir);
+    assert.throws(run, /Unexpected Pages runtime code/);
+    rmSync(dir, { recursive: true });
+  }
+  writeFileSync(join(cwd, "www/dist/_worker.js"), "");
+  assert.throws(run, /Unexpected Pages runtime code/);
 });

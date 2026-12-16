@@ -236,6 +236,8 @@ runs:
           "$APP_PATH"
 
         codesign --verify --deep --strict "$APP_PATH"
+        codesign -d --entitlements - --xml "$APP_PATH" | \
+          python3 -I "$GITHUB_ACTION_PATH/../../../scripts/check-offline-entitlements.py"
         echo "Signature verified."
 
         echo "Submitting app bundle for notarization..."
