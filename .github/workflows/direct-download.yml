@@ -83,17 +83,13 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          case "$RELEASE_TAG" in
-            v[0-9]*)
-              ;;
-            *)
-              echo "Error: tag must look like v1.2.3, got '$RELEASE_TAG'"
-              exit 1
-              ;;
-          esac
+          version="$(jq -er '.version' src-tauri/tauri.conf.json)"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || "$RELEASE_TAG" != "v$version" ]]; then
+            echo "Error: release tag must match the app version v$version" >&2
+            exit 1
+          fi
 
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "version=$(jq -r '.version' src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
 
       # Security invariant: the composite action and the signing script it
       # resolves must come from the trusted main checkout at the workspace
@@ -132,6 +128,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      zip_sha256: ${{ steps.upload.outputs.zip_sha256 }}
 
     steps:
       - name: Download direct-download workflow artifacts
@@ -141,6 +139,7 @@ jobs:
           path: artifacts
 
       - name: Upload artifacts to GitHub Release
+        id: upload
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -157,3 +156,28 @@ jobs:
             "$DMG_PATH#Better Resource Monitor ${RELEASE_TAG} macOS universal.dmg" \
             "$ZIP_PATH#Better Resource Monitor ${RELEASE_TAG} macOS universal.zip" \
             --clobber
+          echo "zip_sha256=$(sha256sum "$ZIP_PATH" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  update-homebrew:
+    name: Propose verified Homebrew cask update
+    needs: upload-direct-download-release
+    if: github.ref == 'refs/heads/main' && inputs.upload_to_release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout trusted workflow tooling and prior cask branches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify published ZIP and open a draft PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          ZIP_SHA256: ${{ needs.upload-direct-download-release.outputs.zip_sha256 }}
+        run: bash scripts/update-homebrew-cask.sh
