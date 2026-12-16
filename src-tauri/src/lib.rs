@@ -1713,6 +1713,7 @@ fn start_monitoring(
                 };
                 storage_sampler.poll(&storage_path, full_tick)
             } else {
+                storage_sampler.pause();
                 None
             };
             if !ss

@@ -670,6 +670,49 @@ fn test_volume_watcher_lists_mounted_volumes() {
 }
 
 #[test]
+fn test_storage_sampler_reuses_worker_and_retires_it_when_hidden() {
+    use std::cell::RefCell;
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    // Keeping a sender in thread-local storage lets us observe the worker exit.
+    thread_local! {
+        static LIFETIME: RefCell<Option<mpsc::Sender<()>>> = const { RefCell::new(None) };
+    }
+    let mut sampler = storage::StorageSampler::default();
+    let path = Path::new("/Volumes/A");
+    let (alive, exited) = mpsc::channel();
+    let (worker, ids) = mpsc::channel();
+    let timeout = Duration::from_secs(2);
+
+    // A failed read must clear the display without preventing a later retry.
+    for bytes in [Some(250), None, Some(500)] {
+        let sample = bytes.and_then(|n| storage::sample_from_bytes(1_000, n));
+        let worker = worker.clone();
+        let alive = alive.clone();
+        sampler.poll_with(path, true, move |_| {
+            LIFETIME.set(Some(alive));
+            worker.send(std::thread::current().id()).unwrap();
+            sample
+        });
+        let deadline = Instant::now() + timeout;
+        while sampler.poll_with(path, false, |_| panic!("unexpected read")) != sample {
+            assert!(Instant::now() < deadline, "disk read did not complete");
+            std::thread::yield_now();
+        }
+    }
+    let first = ids.recv_timeout(timeout).unwrap();
+    assert_eq!(ids.recv_timeout(timeout).unwrap(), first);
+    assert_eq!(ids.recv_timeout(timeout).unwrap(), first);
+    drop(alive);
+    sampler.pause();
+    assert_eq!(
+        exited.recv_timeout(timeout),
+        Err(mpsc::RecvTimeoutError::Disconnected)
+    );
+}
+
+#[test]
 fn test_storage_sampler_rejects_previous_disk_and_failed_reads() {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
@@ -686,6 +729,9 @@ fn test_storage_sampler_rejects_previous_disk_and_failed_reads() {
         }),
         None
     );
+    // Hiding storage and switching disks must not forget a blocked read.
+    sampler.pause();
+    assert_eq!(sampler.poll_with(disk_b, true, |_| None), None);
     // A blocked read must neither block polling nor start duplicate workers.
     let (duplicate, duplicates) = mpsc::channel();
     for _ in 0..10 {
