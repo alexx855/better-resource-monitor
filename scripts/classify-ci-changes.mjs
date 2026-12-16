@@ -8,6 +8,7 @@ export function requiresMacOSChecks(files) {
     file.startsWith("rust-toolchain") ||
     file.startsWith(".github/actions/") ||
     /^\.github\/workflows\/(ci|testflight|release|direct-download)\.yml$/.test(file) ||
+    file === "scripts/check-offline-entitlements.py" ||
     /^scripts\/(build-appstore-bundle|setup-appstore-signing|setup-developer-id-signing|upload-appstore-package)\.sh$/.test(file) ||
     ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc", "scripts/classify-ci-changes.mjs", "scripts/classify-testflight-changes.mjs"].includes(file)
   );

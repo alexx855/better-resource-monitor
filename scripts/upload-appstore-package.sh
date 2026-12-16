@@ -9,7 +9,8 @@ BUILD_NUMBER_INPUT="${2:?build number is required}"
 BRM_BUILD_COMMIT_INPUT="${3:?build commit is required}"
 PROVISION_PROFILE_PATH="${4:?provisioning profile path is required}"
 
-source "$(dirname "${BASH_SOURCE[0]}")/validate-appstore-metadata.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/validate-appstore-metadata.sh"
 validate_appstore_metadata "$BRM_BUILD_COMMIT_INPUT" "$BUILD_NUMBER_INPUT"
 BRM_BUILD_COMMIT="${BRM_BUILD_COMMIT_INPUT:0:12}"
 
@@ -116,17 +117,13 @@ echo ""
 echo "Embedded entitlements:"
 ENTITLEMENTS_OUT="$(mktemp "${TMPDIR:-/tmp}/brm-entitlements.XXXXXX")"
 trap 'rm -f "$ENTITLEMENTS_OUT"' EXIT
-codesign -d --entitlements :- "$APP_PATH" > "$ENTITLEMENTS_OUT" 2>/dev/null
+codesign -d --entitlements - --xml "$APP_PATH" > "$ENTITLEMENTS_OUT" 2>/dev/null
 head -20 "$ENTITLEMENTS_OUT" || true
 
-SANDBOX_ENTITLEMENT=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$ENTITLEMENTS_OUT" 2>/dev/null || true)
+python3 -I "$SCRIPT_DIR/check-offline-entitlements.py" < "$ENTITLEMENTS_OUT"
 APP_IDENTIFIER_ENTITLEMENT=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.application-identifier' "$ENTITLEMENTS_OUT" 2>/dev/null || true)
 TEAM_IDENTIFIER_ENTITLEMENT=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.team-identifier' "$ENTITLEMENTS_OUT" 2>/dev/null || true)
 
-if [ "$SANDBOX_ENTITLEMENT" != "true" ]; then
-  echo "Error: Signed app is missing com.apple.security.app-sandbox=true"
-  exit 1
-fi
 if [ "$APP_IDENTIFIER_ENTITLEMENT" != "$APPLE_TEAM_ID.dev.alexpedersen.better-resource-monitor" ]; then
   echo "Error: Signed app has unexpected application identifier entitlement: $APP_IDENTIFIER_ENTITLEMENT"
   exit 1
