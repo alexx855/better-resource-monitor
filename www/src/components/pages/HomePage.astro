@@ -95,23 +95,30 @@ const faqItems =
       block-size: calc(1lh + 1cap);
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
+      view-transition-name: brand-mark;
     }
 
     .hero-brand h1 {
       font-size: 1em;
       line-height: inherit;
       margin: 0;
+      width: fit-content;
+      max-inline-size: 100%;
       text-wrap: balance;
       overflow-wrap: break-word;
       min-inline-size: 0;
       text-box: trim-both cap alphabetic;
+      view-transition-name: brand-title;
     }
 
     .hero-tagline {
       margin: 0;
+      width: fit-content;
+      max-inline-size: 100%;
       font-size: var(--fs-lead);
       line-height: 1.5;
       color: var(--c-text);
+      view-transition-name: brand-tagline;
     }
 
     .hero-actions {
@@ -156,24 +163,37 @@ const faqItems =
     @media (min-width: 960px) {
       .hero-stage {
         grid-template-columns: minmax(0, 1fr) 264px;
+        grid-template-areas:
+          "primary badges"
+          "note badges";
+        row-gap: var(--space-3);
+        column-gap: var(--gutter);
+        align-items: center;
+      }
+
+      .hero-primary {
+        grid-area: primary;
       }
 
       .hero-actions {
-        inline-size: 264px;
-        align-items: flex-end;
-      }
-
-      .hero-star-note {
-        inline-size: 100%;
-        text-align: end;
-        text-wrap: balance;
+        display: contents;
       }
 
       .hero-badges {
+        grid-area: badges;
+        inline-size: 264px;
         flex-direction: column;
         align-items: flex-end;
         justify-content: center;
         gap: var(--space-3);
+        align-self: center;
+      }
+
+      .hero-star-note {
+        grid-area: note;
+        inline-size: 100%;
+        text-align: start;
+        text-wrap: pretty;
       }
 
       .hero-badges img[src^="/badges/"] {

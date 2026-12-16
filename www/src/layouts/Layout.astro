@@ -32,6 +32,8 @@ const labels = uiEntry.data;
 const homeBodyEntry = await getEntry("homeBody", locale);
 if (!homeBodyEntry) throw new Error(`Missing homeBody content for ${locale}`);
 const topbarPreviewHtml = homeBodyEntry.data.hero.previewHtml;
+const heroTitleHtml = homeBodyEntry.data.hero.titleHtml;
+const heroTaglineHtml = homeBodyEntry.data.hero.taglineHtml;
 const alternateLinks = getAlternateLinks(slug);
 const isIndexable = isIndexablePath(Astro.url.pathname);
 const showSearchAlternates = isIndexable && !omitCanonical;
@@ -111,6 +113,8 @@ const footerPages = [
             .filter(Boolean).length;
         const { from, entry, navigationType } = window.navigation.activation;
         if (!from?.url || !entry?.url) return;
+        const nextDepth = depth(entry.url);
+        const prevDepth = depth(from.url);
         let direction = null;
         if (
           navigationType === "traverse" &&
@@ -119,12 +123,13 @@ const footerPages = [
         ) {
           direction = entry.index < from.index ? "backward" : entry.index > from.index ? "forward" : null;
         } else {
-          const nextDepth = depth(entry.url);
-          const prevDepth = depth(from.url);
           if (nextDepth > prevDepth) direction = "forward";
           else if (nextDepth < prevDepth) direction = "backward";
         }
         if (direction) event.viewTransition.types.add(direction);
+        if ((prevDepth === 0) !== (nextDepth === 0)) {
+          event.viewTransition.types.add("brand-morph");
+        }
       });
     </script>
 
@@ -794,10 +799,6 @@ const footerPages = [
       }
 
       /* Content Page Specifics (comparisons & legal docs) */
-      .content-page {
-        padding-block: 0;
-      }
-
       .content-page__header {
         padding-block-end: 0;
         margin-block-end: 0;
@@ -827,8 +828,7 @@ const footerPages = [
         view-transition-name: site-topbar;
       }
 
-      .site-topbar__content,
-      a.site-topbar__link {
+      .site-topbar__content {
         inline-size: 100%;
         padding: var(--space-2) var(--sheet-pad-x);
         display: flex;
@@ -836,25 +836,96 @@ const footerPages = [
         justify-content: center;
         background: transparent;
         color: inherit;
-        text-decoration: none;
-        line-height: normal;
         border: 0;
       }
 
-      @media (hover: hover) and (pointer: fine) {
-        a.site-topbar__link:hover {
-          background: var(--c-surface-alt);
-          transform: none;
-        }
+      /* Persistent compact brand lockup home link on subpages */
+      .subpage-brand {
+        padding-block-start: var(--band-gap);
+        padding-block-end: 0;
       }
 
-      a.site-topbar__link:active {
-        transform: none;
+      a.brand-lockup-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        max-inline-size: 100%;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        color: var(--c-text);
+        text-decoration: none;
+        line-height: normal;
+        transform-origin: left center;
       }
 
-      a.site-topbar__link:focus-visible {
+      a.brand-lockup-link:focus-visible {
         outline: var(--border-width-thick) solid var(--c-brand);
-        outline-offset: calc(-1 * var(--border-width-thick));
+        outline-offset: 4px;
+      }
+
+      .brand-lockup__mark {
+        display: block;
+        inline-size: 44px;
+        block-size: 44px;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
+        view-transition-name: brand-mark;
+      }
+
+      .brand-lockup__text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        min-inline-size: 0;
+      }
+
+      .brand-lockup__title {
+        position: relative;
+        display: inline-block;
+        width: fit-content;
+        max-inline-size: 100%;
+        font-size: var(--fs-md);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: var(--c-text);
+        overflow-wrap: break-word;
+        view-transition-name: brand-title;
+        transition: color 160ms ease;
+      }
+
+      .brand-lockup__title::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: -2px;
+        block-size: 2px;
+        background: var(--c-brand);
+        transform: scaleX(0);
+        transform-origin: left center;
+        pointer-events: none;
+      }
+
+      .brand-lockup__tagline {
+        display: block;
+        width: fit-content;
+        max-inline-size: 100%;
+        font-size: var(--fs-xs);
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--c-text-muted);
+        overflow-wrap: break-word;
+        text-wrap: pretty;
+        view-transition-name: brand-tagline;
+        transition: color 160ms ease;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        a.brand-lockup-link:hover .brand-lockup__tagline {
+          color: var(--c-text-dim);
+        }
       }
 
       .tray-specimen {
@@ -892,26 +963,80 @@ const footerPages = [
         view-transition-name: site-footer;
       }
 
-      @view-transition {
-        navigation: auto;
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        @view-transition {
-          navigation: none;
-        }
-
-        ::view-transition-group(*) {
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
           animation: none !important;
         }
       }
 
       @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+
         ::view-transition-group(site-topbar),
         ::view-transition-group(page-content),
         ::view-transition-group(site-footer) {
           animation-duration: 240ms;
           animation-timing-function: var(--ease-out);
+        }
+
+        ::view-transition-group(brand-mark),
+        ::view-transition-group(brand-title),
+        ::view-transition-group(brand-tagline) {
+          animation-duration: 240ms;
+          animation-timing-function: var(--ease-in-out);
+        }
+
+        ::view-transition-old(brand-mark),
+        ::view-transition-new(brand-mark) {
+          inline-size: 100%;
+          block-size: 100%;
+          object-fit: contain;
+        }
+
+        ::view-transition-old(brand-title),
+        ::view-transition-new(brand-title),
+        ::view-transition-old(brand-tagline),
+        ::view-transition-new(brand-tagline) {
+          inline-size: 100%;
+          block-size: auto;
+          object-fit: contain;
+          object-position: left top;
+        }
+
+        html:active-view-transition-type(brand-morph)::view-transition-old(brand-title),
+        html:active-view-transition-type(brand-morph)::view-transition-old(brand-tagline) {
+          animation: 160ms var(--ease-out) both vt-brand-blur-out;
+        }
+
+        html:active-view-transition-type(brand-morph)::view-transition-new(brand-title),
+        html:active-view-transition-type(brand-morph)::view-transition-new(brand-tagline) {
+          animation: 240ms var(--ease-out) both vt-brand-blur-in;
+        }
+
+        @keyframes vt-brand-blur-out {
+          from {
+            opacity: 1;
+            filter: blur(0px);
+          }
+          to {
+            opacity: 0;
+            filter: blur(2px);
+          }
+        }
+
+        @keyframes vt-brand-blur-in {
+          from {
+            opacity: 0;
+            filter: blur(2px);
+          }
+          to {
+            opacity: 1;
+            filter: blur(0px);
+          }
         }
 
         html:active-view-transition-type(forward)::view-transition-old(page-content) {
@@ -986,8 +1111,20 @@ const footerPages = [
           transition: transform 120ms var(--ease-out);
         }
 
-        a:has(img) {
+        a:has(img):not(.brand-lockup-link) {
           transition: transform 140ms var(--ease-out);
+        }
+
+        a.brand-lockup-link {
+          transition: transform 160ms var(--ease-out);
+        }
+
+        .brand-lockup__mark {
+          transition: transform 180ms var(--ease-out);
+        }
+
+        .brand-lockup__title::after {
+          transition: transform 180ms var(--ease-out);
         }
 
         .faq-disclosure {
@@ -1019,8 +1156,16 @@ const footerPages = [
             transform: translateY(-1px);
           }
 
-          a:has(img):hover {
+          a:has(img):not(.brand-lockup-link):hover {
             transform: translateY(-2px);
+          }
+
+          a.brand-lockup-link:hover .brand-lockup__mark {
+            transform: scale(1.04);
+          }
+
+          a.brand-lockup-link:hover .brand-lockup__title::after {
+            transform: scaleX(1);
           }
 
           .faq-disclosure:not([open]) > summary:hover::before {
@@ -1032,8 +1177,12 @@ const footerPages = [
           transform: scale(0.97);
         }
 
-        a:has(img):active {
+        a:has(img):not(.brand-lockup-link):active {
           transform: scale(0.98);
+        }
+
+        a.brand-lockup-link:active {
+          transform: scale(0.97);
         }
 
         .faq-disclosure > summary:active {
@@ -1084,21 +1233,24 @@ const footerPages = [
   </head>
   <body>
     <header class="site-topbar">
-      {isHome ? (
-        <div class="site-topbar__content">
-          <figure class="tray-specimen">
-            <Fragment set:html={topbarPreviewHtml} />
-          </figure>
-        </div>
-      ) : (
-        <a class="site-topbar__link" href={homeUrl} aria-label={labels.backToHome} title={labels.backToHome}>
-          <figure class="tray-specimen">
-            <Fragment set:html={topbarPreviewHtml} />
-          </figure>
-        </a>
-      )}
+      <div class="site-topbar__content">
+        <figure class="tray-specimen">
+          <Fragment set:html={topbarPreviewHtml} />
+        </figure>
+      </div>
     </header>
     <div class="page-frame">
+      {!isHome && (
+        <div class="container subpage-brand">
+          <a class="brand-lockup-link" href={homeUrl} aria-label={labels.backToHome}>
+            <img class="brand-lockup__mark" src="/icon.png?v=2" alt="" width="44" height="44" decoding="async" />
+            <span class="brand-lockup__text">
+              <span class="brand-lockup__title"><Fragment set:html={heroTitleHtml} /></span>
+              <span class="brand-lockup__tagline"><Fragment set:html={heroTaglineHtml} /></span>
+            </span>
+          </a>
+        </div>
+      )}
       <slot />
     </div>
     <footer class="site-footer">
