@@ -348,62 +348,52 @@ impl TrayRenderer {
         let sizing = config.sizing;
         let scale = Scale::uniform(sizing.font_size);
         let baseline = self.baseline(font, sizing);
-        let (storage_icon_right, network_icon_right) = {
-            let icon_cache = self.icon_cache(sizing.icon_height);
-            (
-                icon_cache.rightmost_ink(IconType::Storage),
-                icon_cache.rightmost_ink(IconType::ArrowDown),
-            )
-        };
-        let storage_width = storage_segment_width(
-            font,
-            config.storage_available_str,
-            sizing,
-            baseline,
-            storage_icon_right,
-            network_icon_right,
-        );
 
         let mut segments = Vec::with_capacity(6);
         for icon in METRIC_ICON_ORDER {
-            let (show, value_text, width, alert) = match icon {
-                IconType::Memory => (
-                    config.show_mem,
+            let (value, width, alert) = match icon {
+                IconType::Memory if config.show_mem => (
                     format!("{:.0}%", cap_percent(config.mem_percent)),
                     sizing.segment_width,
                     alert_active(config.mem_percent),
                 ),
-                IconType::Cpu => (
-                    config.show_cpu,
+                IconType::Cpu if config.show_cpu => (
                     format!("{:.0}%", cap_percent(config.cpu_usage)),
                     sizing.segment_width,
                     alert_active(config.cpu_usage),
                 ),
-                IconType::Gpu => (
-                    config.show_gpu,
+                IconType::Gpu if config.show_gpu => (
                     format!("{:.0}%", cap_percent(config.gpu_usage)),
                     sizing.segment_width,
                     alert_active(config.gpu_usage),
                 ),
-                IconType::Storage => (
-                    config.show_storage,
-                    config.storage_available_str.to_owned(),
-                    storage_width,
-                    storage_alert_active(config.storage_available_bytes),
-                ),
+                IconType::Storage if config.show_storage => {
+                    let icons = self.icon_cache(sizing.icon_height);
+                    let width = storage_segment_width(
+                        font,
+                        config.storage_available_str,
+                        sizing,
+                        baseline,
+                        icons.rightmost_ink(IconType::Storage),
+                        icons.rightmost_ink(IconType::ArrowDown),
+                    );
+                    (
+                        config.storage_available_str.to_owned(),
+                        width,
+                        storage_alert_active(config.storage_available_bytes),
+                    )
+                }
                 IconType::ArrowDown | IconType::ArrowUp => {
                     unreachable!("network icons are separate")
                 }
+                _ => continue,
             };
-
-            if show {
-                segments.push(Segment {
-                    icon,
-                    value: value_text,
-                    width,
-                    alert,
-                });
-            }
+            segments.push(Segment {
+                icon,
+                value,
+                width,
+                alert,
+            });
         }
 
         if config.show_net {
