@@ -1,5 +1,6 @@
 ---
 import { getEntry } from "astro:content";
+import BrandMark from "../BrandMark.astro";
 import FaqSection from "../FaqSection.astro";
 import Layout from "../../layouts/Layout.astro";
 import type { SupportedLocale } from "../../lib/site";
@@ -388,7 +389,7 @@ const faqItems =
         <div class="hero-stage">
           <div class="hero-primary">
             <div class="hero-brand">
-              <img class="hero-mark" src="/icon.png?v=2" alt="" width="96" height="96" decoding="async" />
+              <BrandMark />
               <h1><Fragment set:html={hero.titleHtml} /></h1>
             </div>
             <p class="hero-tagline"><strong><Fragment set:html={hero.taglineHtml} /></strong></p>

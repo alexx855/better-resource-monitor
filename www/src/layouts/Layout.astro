@@ -1,5 +1,6 @@
 ---
 import { getEntry } from "astro:content";
+import BrandMark from "../components/BrandMark.astro";
 import { isIndexablePath } from "../lib/search-indexing.mjs";
 import { getAlternateLinks, getLocaleMeta, getLocalizedInternalLinks, getLocalizedPath, type SupportedLocale } from "../lib/site";
 
@@ -1243,7 +1244,7 @@ const footerPages = [
       {!isHome && (
         <div class="container subpage-brand">
           <a class="brand-lockup-link" href={homeUrl} aria-label={labels.backToHome}>
-            <img class="brand-lockup__mark" src="/icon.png?v=2" alt="" width="44" height="44" decoding="async" />
+            <BrandMark compact />
             <span class="brand-lockup__text">
               <span class="brand-lockup__title"><Fragment set:html={heroTitleHtml} /></span>
               <span class="brand-lockup__tagline"><Fragment set:html={heroTaglineHtml} /></span>
