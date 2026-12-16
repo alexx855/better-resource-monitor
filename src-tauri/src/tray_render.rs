@@ -166,14 +166,21 @@ fn storage_segment_width(
     };
     let target_gap = network_text_left - network_icon_right as i32 - 1;
 
-    let text_width = text_width(font, text, scale);
-    (sizing.icon_height..=sizing.segment_width_storage)
-        .min_by_key(|&width| {
-            let text_left = text_left_pixel(font, text, scale, width as f32 - text_width, baseline)
-                .unwrap_or(storage_icon_right as i32 + 1);
-            (text_left - storage_icon_right as i32 - 1).abs_diff(target_gap)
-        })
-        .unwrap_or(sizing.segment_width_net)
+    if sizing.segment_width_storage < sizing.icon_height {
+        return sizing.segment_width_net;
+    }
+
+    // Measure against a right edge at zero. Each extra pixel of segment
+    // width shifts the entire right-aligned label one pixel to the right.
+    let advance = text_width(font, text, scale);
+    let Some(left_at_zero) = text_left_pixel(font, text, scale, -advance, baseline) else {
+        return sizing.icon_height;
+    };
+    let desired_left = storage_icon_right as i32 + 1 + target_gap;
+    (desired_left - left_at_zero).clamp(
+        sizing.icon_height as i32,
+        sizing.segment_width_storage as i32,
+    ) as u32
 }
 
 pub(crate) fn render_svg_icon(svg_data: &str, size: u32, color: Color) -> Vec<u8> {
