@@ -132,7 +132,6 @@ Atalhos rápidos:
     <tr><th scope="row">Senha de Admin / Privilégios</th><td align="center">Nenhum (sandboxed)</td><td align="center">Requer helper root</td><td align="center">Nenhum</td><td align="center">Requer helper root</td></tr>
     <tr><th scope="row">Estabilidade da API de GPU</th><td align="center">API Pública</td><td align="center">API Privada</td><td align="center">API Privada</td><td align="center">Proprietário</td></tr>
     <tr><th scope="row">Consumo de Memória</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">Impacto na CPU / Energia</th><td align="center">&lt; 0.1%</td><td align="center">~1%</td><td align="center">Alto (série M)</td><td align="center">~1%</td></tr>
     <tr><th scope="row">Tamanho do App</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
     <tr><th scope="row">Privacidade/Telemetria</th><td align="center">100% offline</td><td align="center">Offline</td><td align="center">Offline</td><td align="center">Analytics</td></tr>
     <tr><th scope="row">Status</th><td align="center">Ativo</td><td align="center">Ativo</td><td align="center">Sem manutenção</td><td align="center">Ativo</td></tr>

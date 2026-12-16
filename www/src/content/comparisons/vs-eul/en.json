@@ -13,7 +13,6 @@
       "Admin Password / Privileges",
       "GPU API Stability",
       "Memory Footprint",
-      "CPU / Energy Impact",
       "App Size",
       "Privacy / Telemetry",
       "Status",
@@ -26,7 +25,6 @@
       "None (Sandboxed)",
       "Public API",
       "~15 MB",
-      "< 0.1%",
       "< 7 MB",
       "100% Offline",
       "Active",
@@ -39,7 +37,6 @@
       "None",
       "Private API",
       "~40 MB",
-      "High (M-Series)",
       "~5 MB",
       "Offline",
       "Unmaintained",
@@ -54,8 +51,8 @@
       "body": "Eul still has a nice, minimal feel, but it is no longer being actively maintained. That matters more for a system monitor than it does for most apps, because macOS keeps changing the APIs and hardware details these tools depend on."
     },
     {
-      "heading": "Better fit for newer Macs",
-      "body": "On Apple Silicon, Better Resource Monitor stays under 0.1% CPU and uses about 15 MB of memory. That makes it easier to leave running all day, which is the whole point of a menu bar monitor in the first place."
+      "heading": "How the menu bar updates",
+      "body": "By default, Better Resource Monitor checks CPU usage and network speeds every two seconds, and memory, GPU and storage every four seconds. You can hide any of these readings in the menu."
     },
     {
       "heading": "Technical choices, practical result",

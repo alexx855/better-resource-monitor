@@ -30,7 +30,7 @@ const ogEntries = siteMarketingLocales.flatMap((locale) =>
 
 const entries = [...appStoreEntries, ...ogEntries];
 
-const APP_STORE_SPECS = ["macOS 13+", "< 0.1% CPU", "~15 MB RAM", "Rust"];
+const APP_STORE_SPECS = ["macOS 13+", "Intel + Apple Silicon", "~15 MB RAM", "Rust"];
 
 function visualLineLength(line: string): number {
   let len = 0;
