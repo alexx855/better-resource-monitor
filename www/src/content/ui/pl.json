@@ -1,6 +1,7 @@
 {
   "backToHome": "Powrót do strony głównej",
   "footer": {
+    "languages": "Wybierz język",
     "internalNavigation": "Linki do stron serwisu w stopce",
     "externalNavigation": "Linki do zasobów w stopce",
     "comparison": "Porównania",

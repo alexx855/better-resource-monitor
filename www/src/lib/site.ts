@@ -130,10 +130,24 @@ export function renderInlineLinks(value: string) {
     const index = match.index ?? 0;
     assertSafeHref(href);
     html += escapeHtml(value.slice(lastIndex, index));
-    html += `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+    html += href.startsWith("https://")
+      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`
+      : `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
     lastIndex = index + raw.length;
   }
 
   html += escapeHtml(value.slice(lastIndex));
   return html;
+}
+
+const ownOrigin = "https://better-resource-monitor.alexpedersen.dev/";
+
+export function addExternalLinkTargets(html: string) {
+  return html
+    .replace(
+      /<a\b(?![^>]*\btarget=)(?=[^>]*\bhref="(https?:\/\/[^"]+)")/gi,
+      (match, href: string) =>
+        href.startsWith(ownOrigin) ? match : '<a target="_blank" rel="noopener noreferrer" ',
+    )
+    .replace(/target="_blank"(?![^>]*\srel=)/g, 'target="_blank" rel="noopener noreferrer"');
 }
