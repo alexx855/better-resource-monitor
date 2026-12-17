@@ -38,7 +38,7 @@ const faqSchemaJson = JSON.stringify({
     {renderedItems.map((item, index) => (
       <details class="faq-disclosure" open={index === 0}>
         <summary>{item.question}</summary>
-        <div class="faq-answer">
+        <div class="faq-answer" id={item.answerId}>
           <Fragment set:html={item.html} />
         </div>
       </details>

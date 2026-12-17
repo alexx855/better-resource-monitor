@@ -131,7 +131,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
   4. **Comparison & Proof Matrix**: Full-width comparison table with sticky headers, centered values, and flush outer columns + footnote caption.
   5. **Installation Workbench**: Full-width intro prose above stacked full-width `.code-panel` blocks (`Homebrew` and `Build from Source`) with zero-layout-shift copy buttons.
   6. **Common Questions FAQ**: Unified **2-column** flush `<details>` disclosure grid.
-  7. **Credits & Footer**: Full-width square-bullet Credits list flowing into the matching `#1b2124` two-group footer.
+  7. **Credits & Footer**: Full-width square-bullet Credits list flowing into the matching `#1b2124` footer with site links, resources and same-page language links.
 
 ---
 
@@ -161,7 +161,7 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 
 | Breakpoint | Grid Columns | Key Reflow Rules |
 | --- | --- | --- |
-| `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with sticky first column |
+| `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with all columns moving together below 46rem |
 | `640px–819px` | Full width | Full-width single-column flow for hero, overview, installation, credits, and comparison table |
 | `820px–959px` | Full width + 2/3-col subgrids | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
 | `>= 960px` | Full width + Hero `1fr 264px` | Hero stage locks badges column to `264px` with `.hero-star-note` repositioned left-aligned below `.hero-tagline` via `display: contents`, while `.hero-primary` uses container-query `cqi` scaling (`<= 2.25x` zoom ratio) to hold a 2-line hero title beside `calc(1lh + 1cap)` icon; all content sections span up to `1039px` |

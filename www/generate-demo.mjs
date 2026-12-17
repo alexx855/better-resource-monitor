@@ -181,14 +181,6 @@ async function generateWebIcons() {
 async function main() {
   await generateWebIcons();
 
-  execFileSync("cargo", ["build", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon"], {
-    cwd: REPO_ROOT,
-    stdio: "inherit",
-  });
-
-  const binaryName = process.platform === "win32" ? "render_tray_icon.exe" : "render_tray_icon";
-  const renderBin = join(REPO_ROOT, "src-tauri/target/debug/examples", binaryName);
-
   const workDir = mkdtempSync(join(tmpdir(), "brm-demo-gif-"));
   try {
     let trayWidth;
@@ -200,8 +192,9 @@ async function main() {
       const framePath = join(workDir, `frame-${String(i).padStart(2, "0")}.png`);
 
       execFileSync(
-        renderBin,
+        "cargo",
         [
+          "run", "--quiet", "--locked", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon", "--",
           "--preset", "macos",
           "--scale", "0.6666667",
           "--bg", "#1b2124",
@@ -216,7 +209,7 @@ async function main() {
           "--up", frame.up,
           "--out", framePath,
         ],
-        { cwd: REPO_ROOT, stdio: "pipe" },
+        { cwd: REPO_ROOT, stdio: "inherit" },
       );
 
       const frameMeta = await sharp(framePath).metadata();

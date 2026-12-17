@@ -38,9 +38,8 @@ const heroTaglineHtml = homeBodyEntry.data.hero.taglineHtml;
 const alternateLinks = getAlternateLinks(slug);
 const isIndexable = isIndexablePath(Astro.url.pathname);
 const showSearchAlternates = isIndexable && !omitCanonical;
-const ogAlternateLocales = alternateLinks
-  .filter((link) => link.locale !== locale)
-  .map((link) => getLocaleMeta(link.locale).ogLocale);
+const otherLanguages = alternateLinks.filter((link) => link.locale !== locale);
+const ogAlternateLocales = otherLanguages.map((link) => getLocaleMeta(link.locale).ogLocale);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const siteUrl = new URL("/", Astro.site).href;
@@ -145,7 +144,7 @@ const footerPages = [
     })} />
 
     <style is:inline>
-      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal-two-group · signature: persistent #1b2124 topbar live GIF over strict 3-color 60/30/10 tonal spec sheet */
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal · signature: persistent #1b2124 topbar live GIF over strict 3-color 60/30/10 tonal spec sheet */
       /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · persistent #1b2124 topbar live GIF across all pages, full-width borderless sections, zero section/FAQ/panel borders, strict 3-color + white palette */
       :root {
         /* Colors — strict 3 colors (#121618, #1b2124, #d14715) + white (#ffffff) */
@@ -265,7 +264,7 @@ const footerPages = [
     </style>
 
     <style is:global>
-      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: ruled-two-group · signature: framed live macOS menu bar normal and warning specimen */
+      /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal · signature: framed live macOS menu bar normal and warning specimen */
       /* Base reset */
       *,
       *::before,
@@ -644,6 +643,14 @@ const footerPages = [
       thead th:first-child,
       tbody th:first-child {
         padding-inline-start: 0;
+      }
+
+      /* Below the table's minimum width a translated row label can cover every value. */
+      @container (width < 46rem) {
+        thead th:first-child,
+        tbody th:first-child {
+          inset-inline-start: auto;
+        }
       }
 
       thead th:last-child,
@@ -1102,6 +1109,10 @@ const footerPages = [
         gap: var(--space-3);
       }
 
+      .footer-languages {
+        inline-size: 100%;
+      }
+
       /* Motion & Interactive States (prefers-reduced-motion respected) */
       @media (prefers-reduced-motion: no-preference) {
         html {
@@ -1280,6 +1291,11 @@ const footerPages = [
             target="_blank"
             rel="noopener noreferrer">{labels.footer.github}</a
           >
+        </nav>
+        <nav class="footer-links footer-languages" aria-label={labels.footer.languages}>
+          {otherLanguages.map(({ locale, href, hrefLang }) => (
+            <a class="footer-link" href={href} lang={hrefLang} hreflang={hrefLang}>{getLocaleMeta(locale).label}</a>
+          ))}
         </nav>
       </div>
     </footer>

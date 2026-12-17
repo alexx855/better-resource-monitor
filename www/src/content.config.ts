@@ -234,6 +234,7 @@ const ui = defineCollection({
     footer: z.object({
       internalNavigation: z.string(),
       externalNavigation: z.string(),
+      languages: z.string(),
       comparison: z.string(),
       privacyPolicy: z.string(),
       terms: z.string(),
