@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
-import { addExternalLinkTargets } from "./lib/site";
+import { addExternalLinkTargets, replaceContentTokens } from "./lib/site";
 
 const productionOrigin = "https://better-resource-monitor.alexpedersen.dev";
 const executableHtmlPatterns = [
@@ -25,9 +25,7 @@ function assertNoExecutableHtml(html: string, source: string) {
 const homeReadmeLabels = {
   en: {
     comparison: "Menu bar monitor comparison",
-    preview: "Example menu bar readings for CPU, memory, storage, GPU, and network in normal and warning states",
     alertsQuestion: "When do warning alerts trigger?",
-    starNote: "If this is useful, star and share the project so other Mac users can find it.",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy failed",
@@ -35,9 +33,7 @@ const homeReadmeLabels = {
   },
   es: {
     comparison: "Comparación de monitores para la barra de menús",
-    preview: "Ejemplos en la barra de menús de CPU, memoria, almacenamiento, GPU y red en estado normal y de alerta",
     alertsQuestion: "¿Cuándo se activan las alertas de advertencia?",
-    starNote: "Si te resulta útil, dale una estrella y comparte el proyecto para que otros usuarios de Mac lo encuentren.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Error al copiar",
@@ -45,9 +41,7 @@ const homeReadmeLabels = {
   },
   pl: {
     comparison: "Porównanie monitorów na pasek menu",
-    preview: "Przykładowe odczyty CPU, pamięci, dysku, GPU i sieci na pasku menu w stanie normalnym i ostrzegawczym",
     alertsQuestion: "Kiedy pojawiają się ostrzeżenia?",
-    starNote: "Jeśli aplikacja jest przydatna, zostaw gwiazdkę i udostępnij projekt, aby inni użytkownicy Maca mogli go znaleźć.",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyFailed: "Błąd kopiowania",
@@ -55,9 +49,7 @@ const homeReadmeLabels = {
   },
   "pt-br": {
     comparison: "Comparação de monitores de barra de menus",
-    preview: "Exemplos na barra de menus de CPU, memória, armazenamento, GPU e rede em estado normal e de alerta",
     alertsQuestion: "Quando os alertas de aviso são ativados?",
-    starNote: "Se for útil, dê uma estrela e compartilhe o projeto para que outros usuários de Mac possam encontrá-lo.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Falha ao copiar",
@@ -65,9 +57,7 @@ const homeReadmeLabels = {
   },
   "zh-cn": {
     comparison: "菜单栏监视器对比",
-    preview: "菜单栏示例，展示正常和警告状态下的 CPU、内存、存储、GPU 和网络读数",
     alertsQuestion: "警告提示什么时候会触发？",
-    starNote: "如果觉得好用，欢迎给项目点个星并分享给更多 Mac 用户。",
     copy: "复制",
     copied: "已复制",
     copyFailed: "复制失败",
@@ -77,9 +67,7 @@ const homeReadmeLabels = {
   SiteMarketingLocale,
   {
     comparison: string;
-    preview: string;
     alertsQuestion: string;
-    starNote: string;
     copy: string;
     copied: string;
     copyFailed: string;
@@ -129,12 +117,15 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
 
   const heroParagraphs = [...heroHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)];
   const previewParagraph = heroParagraphs.find((m) => m[1].includes('src="/better-resource-monitor.gif"'));
-  const previewMatch = previewParagraph?.[1].match(/<picture>[\s\S]*?<\/picture>|<img\s+src="\/better-resource-monitor\.gif"[^>]*>/);
+  const previewMatch = previewParagraph?.[1].match(/<picture>[\s\S]*?<\/picture>/);
   const titleMatch = heroHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   const taglineMatch = heroHtml.match(/<p>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>/);
   const badgesParagraph = heroParagraphs.find((m) => m[1].includes("/badges/"));
 
-  if (!previewMatch || !titleMatch || !taglineMatch || !badgesParagraph) {
+  const githubUrl = replaceContentTokens("{{githubUrl}}", locale);
+  const starParagraph = heroParagraphs.find((m) => m[1].includes(`href="${githubUrl}"`));
+
+  if (!previewMatch || !titleMatch || !taglineMatch || !badgesParagraph || !starParagraph) {
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
@@ -186,7 +177,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       titleHtml: titleMatch[1].trim(),
       taglineHtml: taglineMatch[1].trim(),
       badgesHtml: badgesParagraph[1].trim(),
-      starNote: labels.starNote,
+      starLinkHtml: starParagraph[1].trim(),
     },
     why: {
       id: whySection.id,
@@ -261,7 +252,7 @@ const homeBody = defineCollection({
       titleHtml: z.string(),
       taglineHtml: z.string(),
       badgesHtml: z.string(),
-      starNote: z.string(),
+      starLinkHtml: z.string(),
     }),
     why: z.object({
       id: z.string(),
@@ -336,8 +327,8 @@ const homeBody = defineCollection({
             .replaceAll(`href="${productionOrigin}/`, 'href="/'),
         )
           .replace(
-            /<img src="\/better-resource-monitor\.gif" alt="Better Resource Monitor" width="(\d+)" height="(\d+)">/,
-            `<picture><source srcset="/better-resource-monitor-storage.png" media="(prefers-reduced-motion: reduce)" width="1039" height="86"><img src="/better-resource-monitor.gif" alt="${labels.preview}" width="$1" height="$2" fetchpriority="high" decoding="async"></picture>`,
+            /(<img src="\/better-resource-monitor\.gif"[^>]*)>/,
+            `<picture><source srcset="/better-resource-monitor-alert.png" media="(prefers-reduced-motion: reduce)">$1 fetchpriority="high" decoding="async"></picture>`,
           )
           // Name scrollable code blocks after the preceding Markdown heading.
           .replace(/<h[1-6](?: id="([^"]+)")?[^>]*>|<pre\b/g, (tag, id: string | undefined) => {

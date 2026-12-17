@@ -1,5 +1,5 @@
 {
   "title": "Better Resource Monitor | Monitor leve da barra de menus no macOS",
-  "description": "Monitor gratuito e de código aberto para a barra de menus do macOS: acompanhe CPU, memória, armazenamento, GPU e rede em Macs Intel e Apple Silicon.",
+  "description": "Monitor gratuito e de código aberto para a barra de menus do macOS. Veja o uso de CPU, memória, GPU e rede. O indicador fica laranja com menos de 10 GB livres em disco.",
   "ogImage": "/images/og-index-pt-br.png"
 }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor turns orange in the Mac menu bar as free disk space drops below 10 GB." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -30,6 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/alexx855/better-resource-monitor">Star on GitHub</a>
+</p>
+
+<p align="center">
   <a href="#built-for-everyday-monitoring">Overview</a> <span>•</span>
   <a href="#alerts">Alerts</a> <span>•</span>
   <a href="#installation">Installation</a> <span>•</span>
@@ -38,11 +42,9 @@
 
 ## Built for everyday monitoring
 
-Better Resource Monitor is for people who just want a quick, low-noise way to keep an eye on their Mac.
+My coding agents kept filling up my Mac with old Git worktrees and duplicate builds. I wanted to see how much space I had left before the next build failed.
 
-Better Resource Monitor is a lightweight macOS resource monitor for the menu bar. It keeps CPU, memory, storage, GPU, and network usage in view, so you can catch unusual load without stopping what you're doing or opening Activity Monitor.
-
-If you're evaluating an iStat Menus alternative, this is the same place to do it: a lightweight monitor for everyday metrics with low overhead and no telemetry.
+Better Resource Monitor is a free, open-source app for the Mac menu bar. Turn on **Show storage** and **Show warning colors** to see your free disk space and get an orange warning below **10 GB**.
 
 ## Best fit
 
@@ -67,8 +69,6 @@ No. Better Resource Monitor has zero network requests. No analytics and no telem
 ### Does it run quietly on a battery-powered Mac?
 
 Yes. It is built to sit in the background with very low impact so it stays usable during daily work.
-
-If this is useful, star and share the project so other Mac users can find it.
 
 ## Alerts
 

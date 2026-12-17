@@ -3,6 +3,7 @@ import { getEntry } from "astro:content";
 import BrandMark from "../BrandMark.astro";
 import FaqSection from "../FaqSection.astro";
 import Layout from "../../layouts/Layout.astro";
+import { marketingCopy } from "../../lib/translations";
 import type { SupportedLocale } from "../../lib/site";
 import { embeddedFaqHeadings, pickFaqItems } from "../../lib/embedded-faqs";
 
@@ -49,6 +50,7 @@ const faqItems =
   locale={locale}
   slug=""
   ogImage={home.ogImage}
+  ogImageAlt={marketingCopy[locale].ogTitles.index.replace("\n", " ")}
 >
   <style is:global>
     /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal · signature: persistent #1b2124 topbar live GIF over borderless 3-color tonal spec sheet */
@@ -399,7 +401,7 @@ const faqItems =
             <div class="hero-badges">
               <Fragment set:html={hero.badgesHtml} />
             </div>
-            <p class="hero-star-note">{hero.starNote}</p>
+            <p class="hero-star-note"><Fragment set:html={hero.starLinkHtml} /></p>
           </div>
         </div>
       </section>

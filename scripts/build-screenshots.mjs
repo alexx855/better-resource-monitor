@@ -5,17 +5,12 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const run = (command, args) => execFileSync(command, args, { cwd: root, stdio: "inherit" });
-const renderArgs = [
+run("cargo", [
   "run", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon", "--",
   "--preset", "macos", "--scale", "0.6666667", "--bg", "#1b2124", "--storage", "19.5 GB",
-];
-
-for (const [variant, args] of [
-  ["storage", ["--show-storage", "true", "--include-alert-row", "true"]],
-  ["alert", ["--storage-available-bytes", "5000000000", "--cpu", "93", "--mem", "96", "--gpu", "91", "--down", "12 MB", "--up", "3.1 MB"]],
-]) {
-  run("cargo", [...renderArgs, "--out", `www/public/better-resource-monitor-${variant}.png`, ...args]);
-}
+  "--show-storage", "true", "--include-alert-row", "true",
+  "--out", "www/public/better-resource-monitor-storage.png",
+]);
 run("pnpm", ["--filter", "www", "generate:demo"]);
 run("pnpm", ["build:www"]);
 

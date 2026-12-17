@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Generates an unboxed animated demo GIF of the macOS menu bar tray climbing
-// into an alert state (>= 81%) and recovering, plus orange-accented macOS-rounded web & favicon icons.
+// Render the low-disk warning demo, its static preview and the rounded website icons.
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -15,18 +14,21 @@ const REPO_ROOT = join(ROOT, "..");
 const OUT_PATH = join(ROOT, "public", "better-resource-monitor.gif");
 const ICON_SRC_PATH = join(REPO_ROOT, "src-tauri", "icons", "icon.png");
 
+const TRAY_BACKGROUND = "#1b2124";
+
+// Keep CPU, memory and GPU below the warning threshold so only disk space triggers the alert.
 const FRAMES = [
-  { mem: 54, cpu: 24, gpu: 18, storage: "19.5 GB", storageBytes: 19500000000, down: "0.8 MB", up: "0.1 MB", delay: 1000 },
-  { mem: 57, cpu: 38, gpu: 26, storage: "19.5 GB", storageBytes: 19500000000, down: "1.5 MB", up: "0.2 MB", delay: 850 },
-  { mem: 63, cpu: 58, gpu: 42, storage: "19.5 GB", storageBytes: 19500000000, down: "4.2 MB", up: "0.6 MB", delay: 850 },
-  { mem: 72, cpu: 76, gpu: 64, storage: "19.4 GB", storageBytes: 19400000000, down: "8.6 MB", up: "1.4 MB", delay: 850 },
-  { mem: 82, cpu: 86, gpu: 78, storage: "19.4 GB", storageBytes: 19400000000, down: "12 MB", up: "2.8 MB", delay: 900 },
-  { mem: 91, cpu: 94, gpu: 88, storage: "19.3 GB", storageBytes: 19300000000, down: "14 MB", up: "3.1 MB", delay: 1100 },
-  { mem: 95, cpu: 93, gpu: 91, storage: "19.3 GB", storageBytes: 19300000000, down: "11 MB", up: "2.6 MB", delay: 1100 },
-  { mem: 86, cpu: 83, gpu: 74, storage: "19.3 GB", storageBytes: 19300000000, down: "6.4 MB", up: "1.2 MB", delay: 900 },
-  { mem: 76, cpu: 62, gpu: 48, storage: "19.3 GB", storageBytes: 19300000000, down: "2.9 MB", up: "0.5 MB", delay: 850 },
-  { mem: 65, cpu: 41, gpu: 29, storage: "19.4 GB", storageBytes: 19400000000, down: "1.3 MB", up: "0.2 MB", delay: 850 },
-  { mem: 58, cpu: 29, gpu: 21, storage: "19.5 GB", storageBytes: 19500000000, down: "0.9 MB", up: "0.1 MB", delay: 850 },
+  { mem: 54, cpu: 24, gpu: 18, storageGB: 10.4, down: "0.8 MB", up: "0.1 MB", delay: 800 },
+  { mem: 57, cpu: 38, gpu: 26, storageGB: 10.3, down: "1.5 MB", up: "0.2 MB", delay: 650 },
+  { mem: 63, cpu: 58, gpu: 42, storageGB: 10.1, down: "4.2 MB", up: "0.6 MB", delay: 650 },
+  { mem: 68, cpu: 62, gpu: 44, storageGB: 10.0, down: "8.6 MB", up: "1.4 MB", delay: 1100 },
+  { mem: 68, cpu: 62, gpu: 44, storageGB: 9.9, down: "8.6 MB", up: "1.4 MB", delay: 700 },
+  { mem: 71, cpu: 65, gpu: 46, storageGB: 9.8, down: "12 MB", up: "2.8 MB", delay: 700 },
+  { mem: 72, cpu: 64, gpu: 48, storageGB: 9.6, down: "11 MB", up: "2.6 MB", delay: 2300, preview: true },
+  { mem: 69, cpu: 56, gpu: 43, storageGB: 9.8, down: "6.4 MB", up: "1.2 MB", delay: 700 },
+  { mem: 65, cpu: 42, gpu: 31, storageGB: 10.0, down: "2.9 MB", up: "0.5 MB", delay: 800 },
+  { mem: 60, cpu: 33, gpu: 26, storageGB: 10.2, down: "1.3 MB", up: "0.2 MB", delay: 800 },
+  { mem: 58, cpu: 29, gpu: 21, storageGB: 10.4, down: "0.9 MB", up: "0.1 MB", delay: 800 },
 ];
 
 function rgbToHsl(r, g, b) {
@@ -179,6 +181,7 @@ async function generateWebIcons() {
 }
 
 async function main() {
+  assert.equal(FRAMES.filter((frame) => frame.preview).length, 1, "Select one static warning frame");
   await generateWebIcons();
 
   const workDir = mkdtempSync(join(tmpdir(), "brm-demo-gif-"));
@@ -197,14 +200,14 @@ async function main() {
           "run", "--quiet", "--locked", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon", "--",
           "--preset", "macos",
           "--scale", "0.6666667",
-          "--bg", "#1b2124",
+          "--bg", TRAY_BACKGROUND,
           "--show-storage", "true",
           "--include-alert-row", "false",
           "--mem", String(frame.mem),
           "--cpu", String(frame.cpu),
           "--gpu", String(frame.gpu),
-          "--storage", frame.storage,
-          "--storage-available-bytes", String(frame.storageBytes),
+          "--storage", `${frame.storageGB.toFixed(1)} GB`,
+          "--storage-available-bytes", String(Math.round(frame.storageGB * 1_000_000_000)),
           "--down", frame.down,
           "--up", frame.up,
           "--out", framePath,
@@ -212,18 +215,27 @@ async function main() {
         { cwd: REPO_ROOT, stdio: "inherit" },
       );
 
-      const frameMeta = await sharp(framePath).metadata();
+      const image = sharp(framePath);
+      const frameMeta = await image.metadata();
       assert.ok(frameMeta.width && frameMeta.height, `Frame ${i} missing dimensions`);
 
       if (trayWidth === undefined) {
         trayWidth = frameMeta.width;
         trayHeight = frameMeta.height;
       } else {
-        assert.equal(frameMeta.width, trayWidth, `Frame ${i} width mismatch`);
+        assert.ok(frameMeta.width <= trayWidth, `Frame ${i} exceeds the initial width`);
         assert.equal(frameMeta.height, trayHeight, `Frame ${i} height mismatch`);
       }
 
-      const raw = await sharp(framePath).ensureAlpha().raw().toBuffer();
+      // The native tray shrinks by one digit below 10 GB. Keep the network readings anchored.
+      if (frameMeta.width < trayWidth) {
+        image.extend({ left: trayWidth - frameMeta.width, background: TRAY_BACKGROUND });
+      }
+      if (frame.preview) {
+        await image.clone().png().toFile(join(ROOT, "public", "better-resource-monitor-alert.png"));
+      }
+
+      const raw = await image.ensureAlpha().raw().toBuffer();
       assert.equal(raw.length, trayWidth * trayHeight * 4, `Frame ${i} raw buffer length mismatch`);
       rawFrames.push(raw);
     }

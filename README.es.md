@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor se vuelve naranja en la barra de menús del Mac cuando quedan menos de 10 GB libres en el disco." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -30,6 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/alexx855/better-resource-monitor">Dar una estrella en GitHub</a>
+</p>
+
+<p align="center">
   <a href="#pensado-para-el-monitoreo-diario">Resumen</a> <span>•</span>
   <a href="#alertas">Alertas</a> <span>•</span>
   <a href="#instalación">Instalación</a> <span>•</span>
@@ -38,11 +42,9 @@
 
 ## Pensado para el monitoreo diario
 
-Better Resource Monitor es para quienes solo quieren una forma rápida y discreta de vigilar su Mac.
+Al programar con agentes de IA, el disco de mi Mac se llenaba de worktrees de Git en desuso y compilaciones duplicadas. Quería ver cuánto espacio me quedaba antes de que fallara la siguiente compilación.
 
-Mantiene el uso de CPU, memoria, almacenamiento, GPU y red directamente en la barra de menús, para que puedas detectar cargas inusuales sin interrumpir lo que haces ni abrir el Monitor de Actividad.
-
-Si estás evaluando una alternativa a iStat Menus, aquí la tienes: monitoreo diario ligero, con bajo consumo y sin telemetría.
+Better Resource Monitor es una aplicación gratuita y de código abierto para la barra de menús del Mac. Activa **Mostrar almacenamiento** y **Mostrar colores de advertencia** para ver el espacio libre en el disco. El indicador se vuelve naranja cuando quedan menos de **10 GB**.
 
 ## Para quién es
 

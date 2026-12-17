@@ -1,5 +1,5 @@
 {
   "title": "macOS iStat Menus 替代 | Better Resource Monitor",
-  "description": "轻量级、开源的 macOS 菜单栏监控器，显示 CPU、内存、存储、GPU 和网络使用情况，支持 Intel 与 Apple Silicon Mac，低占用且无需遥测。适用于 macOS 13 及更高版本，提供 Mac App Store 和 GitHub 下载，不需要管理员密码或 root 辅助工具。",
+  "description": "免费开源的 macOS 菜单栏监控工具，显示 CPU、内存和 GPU 使用率、网速及磁盘可用空间。开启警告颜色后，磁盘可用空间不足 10 GB 时，指示器会变成橙色。支持 Intel 和 Apple Silicon Mac。",
   "ogImage": "/images/og-index-zh-cn.png"
 }

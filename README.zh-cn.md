@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="当磁盘可用空间降至 10 GB 以下时，Mac 菜单栏中的 Better Resource Monitor 会变成橙色。" width="1039" height="43">
 </p>
 
 <p align="center">
@@ -30,6 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/alexx855/better-resource-monitor">在 GitHub 上给项目加星</a>
+</p>
+
+<p align="center">
   <a href="#为日常监控而打造">简介</a> <span>•</span>
   <a href="#警告">警告</a> <span>•</span>
   <a href="#安装">安装</a> <span>•</span>
@@ -38,13 +42,9 @@
 
 ## 为日常监控而打造
 
-Better Resource Monitor 适合那些只想用一种简单方式看看自己的 Mac 状态的人。
+我用 AI 编程助手写代码时，闲置的 Git 工作树和重复的构建产物经常把 Mac 的磁盘占满。我想随时看到还剩多少空间，免得等到下次构建失败才发现空间不足。
 
-它会把 CPU、内存、存储、GPU 和网络使用情况直接放在菜单栏里，让你不用打开活动监视器，也不用钻进系统工具，就能更快发现异常负载。
-
-它也被设计得足够轻量，这样监视器本身不会变成问题的一部分。
-
-如果你在寻找 iStat Menus 的替代方案，这里就是你的起点：轻量级日常监控，低开销且不带遥测。
+Better Resource Monitor 是一款免费开源的 Mac 菜单栏应用。开启**显示存储空间**和**显示警告颜色**，就能在菜单栏查看磁盘可用空间。剩余空间不足 **10 GB** 时，指示器会变成橙色。
 
 ## 适合谁
 

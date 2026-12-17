@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor na pasku menu Maca zmienia kolor na pomarańczowy, gdy na dysku zostaje mniej niż 10 GB wolnego miejsca." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -30,6 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/alexx855/better-resource-monitor">Daj gwiazdkę na GitHubie</a>
+</p>
+
+<p align="center">
   <a href="#stworzony-do-codziennego-monitorowania">Przegląd</a> <span>•</span>
   <a href="#alerty">Alerty</a> <span>•</span>
   <a href="#instalacja">Instalacja</a> <span>•</span>
@@ -38,11 +42,9 @@
 
 ## Stworzony do codziennego monitorowania
 
-Better Resource Monitor jest dla osób, które chcą po prostu szybko i bez zbędnego szumu mieć oko na swojego Maca.
+Gdy korzystałem z agentów AI do programowania, nieużywane drzewa robocze Gita i kopie tych samych plików z kompilacji szybko zapełniały dysk mojego Maca. Chciałem widzieć, ile mam jeszcze miejsca, zanim kolejna kompilacja zakończy się błędem.
 
-Pokazuje użycie CPU, pamięci, dysku, GPU i sieci bezpośrednio na pasku menu, dzięki czemu zauważysz nietypowe obciążenie bez przerywania pracy i bez otwierania Monitora aktywności.
-
-Jeśli szukasz alternatywy dla iStat Menus, to dobre miejsce: lekki monitor codziennych wskaźników, z niskim narzutem i bez telemetrii.
+Better Resource Monitor to darmowa aplikacja z otwartym kodem źródłowym na pasek menu Maca. Włącz opcje **Pokaż dysk** i **Pokaż kolory ostrzeżeń**, żeby widzieć, ile miejsca zostało na dysku. Gdy zostanie mniej niż **10 GB**, wskaźnik zmieni kolor na pomarańczowy.
 
 ## Dla kogo
 
