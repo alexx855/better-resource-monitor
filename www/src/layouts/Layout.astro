@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import BrandMark from "../components/BrandMark.astro";
+import { brandIcons } from "../lib/brand-icons";
 import { isIndexablePath } from "../lib/search-indexing.mjs";
 import { getAlternateLinks, getLocaleMeta, getLocalizedInternalLinks, getLocalizedPath, type SupportedLocale } from "../lib/site";
 
@@ -86,10 +87,10 @@ const footerPages = [
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href={brandIcons.svg} />
+    <link rel="icon" type="image/png" sizes="96x96" href={brandIcons.small} />
+    <link rel="icon" type="image/x-icon" href={brandIcons.ico} sizes="48x48" />
+    <link rel="apple-touch-icon" href={brandIcons.appleTouch} />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="expect" href="#page-top" blocking="render" />
     <link rel="preload" as="image" href="/better-resource-monitor.gif" fetchpriority="high" media="(prefers-reduced-motion: no-preference)" />
