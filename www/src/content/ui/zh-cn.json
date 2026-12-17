@@ -1,6 +1,7 @@
 {
   "backToHome": "返回首页",
   "footer": {
+    "languages": "选择语言",
     "internalNavigation": "页脚站内链接",
     "externalNavigation": "页脚资源链接",
     "comparison": "对比",
