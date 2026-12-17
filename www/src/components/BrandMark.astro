@@ -1,4 +1,6 @@
 ---
+import { brandIcons } from "../lib/brand-icons";
+
 interface Props {
   compact?: boolean;
 }
@@ -11,8 +13,8 @@ const heroSizes = "(min-width: 960px) min(5.75rem, 9vw - 0.5rem), clamp(2.8rem, 
 
 <img
   class={compact ? "brand-lockup__mark" : "hero-mark"}
-  src="/icon.png?v=2"
-  srcset="/favicon-96x96.png?v=2 96w, /web-app-manifest-192x192.png?v=2 192w, /icon.png?v=2 512w"
+  src={brandIcons.large}
+  srcset={`${brandIcons.small} 96w, ${brandIcons.medium} 192w, ${brandIcons.large} 512w`}
   sizes={compact ? "44px" : heroSizes}
   alt=""
   width={size}
