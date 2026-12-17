@@ -79,6 +79,14 @@ jobs:
       - name: Build website
         run: pnpm build:www
 
+      - name: Verify static Pages output
+        run: |
+          test -f www/dist/index.html
+          if [ -e www/dist/_worker.js ] || [ -d functions ]; then
+            echo "Unexpected Pages runtime code. Review hosting costs before enabling Functions." >&2
+            exit 1
+          fi
+
       - name: Verify macOS signing scripts
         run: |
           set -euo pipefail
@@ -105,6 +113,14 @@ jobs:
         with:
           targets: x86_64-apple-darwin
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        with:
+          tool: cargo-audit@0.22.2
+
+      - name: Audit Rust dependencies
+        run: cargo audit --file src-tauri/Cargo.lock
+
       - name: Rust cache
         uses: swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31 # v2
         with:
@@ -122,14 +138,6 @@ jobs:
 
       - name: Install app build dependencies
         run: pnpm install --frozen-lockfile --filter better-resource-monitor
-
-      - name: Install cargo-audit
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
-        with:
-          tool: cargo-audit@0.22.2
-
-      - name: Audit Rust dependencies
-        run: cargo audit --file src-tauri/Cargo.lock
 
       - name: Check formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check

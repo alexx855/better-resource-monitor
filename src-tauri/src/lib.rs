@@ -1,5 +1,7 @@
 mod gpu;
 pub mod i18n;
+#[cfg(any(target_os = "linux", test))]
+mod linux_theme;
 #[cfg(target_os = "macos")]
 mod macos_autostart;
 mod storage;
@@ -47,34 +49,11 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 use gpu::GpuSampler;
 
-#[cfg(target_os = "linux")]
-static LIGHT_ICONS: AtomicBool = AtomicBool::new(true);
-
 #[cfg(target_os = "macos")]
 const APP_SIZING: tray_render::Sizing = tray_render::SIZING_MACOS;
 
 #[cfg(not(target_os = "macos"))]
 const APP_SIZING: tray_render::Sizing = tray_render::SIZING_LINUX;
-
-#[cfg(target_os = "linux")]
-const THEME_POLL_INTERVAL_SECS: u64 = 5;
-
-#[cfg(target_os = "linux")]
-fn detect_light_icons() -> bool {
-    LIGHT_ICONS.load(Relaxed)
-}
-
-#[cfg(target_os = "linux")]
-fn start_theme_detection_thread() {
-    // Initialize with actual value before spawning polling thread to avoid race condition
-    LIGHT_ICONS.store(detect_light_icons_impl(), Relaxed);
-
-    thread::spawn(|| loop {
-        thread::sleep(Duration::from_secs(THEME_POLL_INTERVAL_SECS));
-        let detected = detect_light_icons_impl();
-        LIGHT_ICONS.store(detected, Relaxed);
-    });
-}
 
 #[cfg(target_os = "linux")]
 fn ensure_display_available() -> Result<(), String> {
@@ -86,35 +65,6 @@ fn ensure_display_available() -> Result<(), String> {
     } else {
         Err("No display server found. Please set DISPLAY or WAYLAND_DISPLAY.".to_string())
     }
-}
-
-#[cfg(target_os = "linux")]
-fn detect_light_icons_impl() -> bool {
-    // Try gsettings (GNOME/GTK)
-    if let Ok(output) = std::process::Command::new("gsettings")
-        .args([
-            "get",
-            "org.gnome.desktop.interface",
-            "gtk-application-prefer-dark-theme",
-        ])
-        .output()
-    {
-        let result = String::from_utf8_lossy(&output.stdout);
-        if result.contains("true") {
-            return true; // Dark theme → light (white) icons
-        }
-    }
-
-    // Check XDG_CURRENT_DESKTOP for common light-themed DEs
-    if let Ok(desktop) = std::env::var("XDG_CURRENT_DESKTOP") {
-        let lower = desktop.to_lowercase();
-        if lower.contains("xfce") || lower.contains("elementary") || lower.contains("kde") {
-            return false; // Often light themes → dark (black) icons
-        }
-    }
-
-    // Default: most Linux panels are dark → use light (white) icons
-    true
 }
 
 const SETTINGS_FILE: &str = "settings.json";
@@ -1493,7 +1443,7 @@ fn setup_tray(
     request_readings_menu_sync(app, None);
 
     #[cfg(target_os = "linux")]
-    let use_light_icons = detect_light_icons();
+    let use_light_icons = linux_theme::light_icons();
     #[cfg(not(target_os = "linux"))]
     let use_light_icons = true;
 
@@ -2010,6 +1960,7 @@ fn start_monitoring(
                 };
                 storage_sampler.poll(&storage_path, full_tick)
             } else {
+                storage_sampler.pause();
                 None
             };
             if !ss
@@ -2097,7 +2048,7 @@ fn start_monitoring(
             }
 
             #[cfg(target_os = "linux")]
-            let current_flags = (tc, tm, ts, tg, tn, sa, detect_light_icons());
+            let current_flags = (tc, tm, ts, tg, tn, sa, linux_theme::light_icons());
             #[cfg(not(target_os = "linux"))]
             let current_flags = (tc, tm, ts, tg, tn, sa, false);
 
@@ -2321,10 +2272,8 @@ pub fn run() {
                     MacosLauncher::LaunchAgent,
                     None,
                 ))?;
+                linux_theme::watch();
             }
-
-            #[cfg(target_os = "linux")]
-            start_theme_detection_thread();
 
             let settings = load_settings(app.handle());
             let (storage_wake, storage_selection_changed) = mpsc::sync_channel(1);

@@ -3,7 +3,7 @@
     {
       "id": "overview",
       "question": "¿Qué es Better Resource Monitor?",
-      "answer": "Una app gratuita y de código abierto para la barra de menús que muestra el uso de CPU, memoria, almacenamiento, GPU y red en macOS. Escrita en Rust. Menos del 0,1% de CPU y unos 15 MB de RAM."
+      "answer": "Una app gratuita y de código abierto para la barra de menús que muestra el uso de CPU, memoria, almacenamiento, GPU y red en macOS. Escrita en Rust."
     },
     {
       "id": "best-fit",
@@ -28,7 +28,7 @@
     {
       "id": "resource-use",
       "question": "¿Cuánta CPU y memoria utiliza?",
-      "answer": "Menos del 0,1% de CPU y unos 15 MB de RAM en un Apple M1. Como referencia, Stats usa ~50 MB e iStat Menus usa más de 100 MB. El binario de la app pesa menos de 7 MB."
+      "answer": "El uso de CPU depende de las métricas que muestres y de la actividad de tu Mac. La app usa unos 15 MB de RAM. Para comprobar ambos valores, busca Better Resource Monitor en el Monitor de Actividad."
     },
     {
       "id": "gpu-monitoring",

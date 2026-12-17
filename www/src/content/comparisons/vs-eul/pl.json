@@ -13,7 +13,6 @@
       "Hasło administratora / uprawnienia",
       "Stabilność API GPU",
       "Zużycie pamięci",
-      "Wpływ na CPU / energię",
       "Rozmiar aplikacji",
       "Prywatność / telemetria",
       "Status",
@@ -26,7 +25,6 @@
       "Brak (sandbox)",
       "Publiczne API",
       "~15 MB",
-      "< 0,1%",
       "< 7 MB",
       "100% offline",
       "Aktywny",
@@ -39,7 +37,6 @@
       "Brak",
       "Prywatne API",
       "~40 MB",
-      "Wysoki (seria M)",
       "~5 MB",
       "Offline",
       "Nierozwijany",
@@ -54,8 +51,8 @@
       "body": "Eul wciąż ma przyjemny, minimalistyczny charakter, ale nie jest już aktywnie rozwijany. W przypadku monitora systemu ma to większe znaczenie niż przy większości aplikacji, bo macOS stale zmienia API i szczegóły sprzętowe, od których zależą takie narzędzia."
     },
     {
-      "heading": "Lepszy wybór dla nowszych Maców",
-      "body": "Na Apple Silicon Better Resource Monitor zużywa poniżej 0,1% CPU i około 15 MB pamięci. Dzięki temu łatwiej zostawić go włączonego przez cały dzień, a przecież o to właśnie chodzi w monitorze na pasku menu."
+      "heading": "Jak często odświeżają się dane na pasku menu",
+      "body": "Domyślnie Better Resource Monitor sprawdza obciążenie procesora i prędkość sieci co dwie sekundy, a wykorzystanie pamięci, GPU i dysku co cztery sekundy. Każdy z tych wskaźników możesz ukryć w menu."
     },
     {
       "heading": "Techniczne decyzje, praktyczny efekt",

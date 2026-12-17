@@ -341,6 +341,8 @@ pub(crate) fn resolve_sample_path(
         .unwrap_or_else(|| home.to_path_buf())
 }
 
+type ReadJob = Box<dyn FnOnce() + Send>;
+
 /// Samples disks without waiting for filesystem calls on the monitor thread.
 /// Only one read per path can be in flight, even if that disk stops responding.
 /// Switching disks clears the displayed sample and can start another read while
@@ -350,9 +352,17 @@ pub(crate) struct StorageSampler {
     path: Option<PathBuf>,
     sample: Option<StorageSample>,
     pending: HashMap<PathBuf, Receiver<Option<StorageSample>>>,
+    worker: Option<mpsc::Sender<ReadJob>>,
 }
 
 impl StorageSampler {
+    /// Closing the request channel retires the worker after any outstanding
+    /// read. Keep tracking the result so reselecting a stuck disk cannot queue
+    /// another read for the same path.
+    pub(crate) fn pause(&mut self) {
+        self.worker = None;
+    }
+
     pub(crate) fn poll(&mut self, path: &Path, refresh: bool) -> Option<StorageSample> {
         self.poll_with(path, refresh, sample_at)
     }
@@ -365,6 +375,7 @@ impl StorageSampler {
     ) -> Option<StorageSample> {
         let changed = self.path.as_deref() != Some(path);
         if changed {
+            self.pause();
             self.path = Some(path.to_path_buf());
             self.sample = None;
         }
@@ -377,14 +388,28 @@ impl StorageSampler {
                     false
                 }
                 Err(TryRecvError::Empty) => true,
-                Err(TryRecvError::Disconnected) => false,
+                Err(TryRecvError::Disconnected) => {
+                    if pending_path == path {
+                        self.worker = None;
+                    }
+                    false
+                }
             });
         if (refresh || changed) && !self.pending.contains_key(path) {
             let (sender, receiver) = mpsc::channel();
             let sample_path = path.to_path_buf();
-            std::thread::spawn(move || {
-                let _ = sender.send(sample(&sample_path));
+            let worker = self.worker.get_or_insert_with(|| {
+                let (requests, jobs) = mpsc::channel::<ReadJob>();
+                std::thread::spawn(move || {
+                    for read in jobs {
+                        read();
+                    }
+                });
+                requests
             });
+            let _ = worker.send(Box::new(move || {
+                let _ = sender.send(sample(&sample_path));
+            }));
             self.pending.insert(path.to_path_buf(), receiver);
         }
         self.sample
