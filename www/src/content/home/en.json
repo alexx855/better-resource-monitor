@@ -1,5 +1,5 @@
 {
   "title": "Better Resource Monitor | macOS Resource Monitor for the Menu Bar",
-  "description": "A free, open-source macOS menu bar monitor. See free disk space, CPU, memory, GPU, and network usage, with an orange warning below 10 GB of free space.",
+  "description": "See CPU, memory, GPU, network speeds and free disk space in your Mac menu bar. Free and open source, with visual warnings for high usage and low storage.",
   "ogImage": "/images/og-index-en.png"
 }

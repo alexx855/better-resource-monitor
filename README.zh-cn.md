@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="当磁盘可用空间降至 10 GB 以下时，Mac 菜单栏中的 Better Resource Monitor 会变成橙色。" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Mac 菜单栏显示日常使用时的各项读数。导出视频时，CPU 占用率过高，指示器变成橙色。随后磁盘可用空间降至 9.6 GB，指示器再次变成橙色。" width="1039" height="43">
 </p>
 
 <p align="center">
@@ -42,33 +42,23 @@
 
 ## 为日常监控而打造
 
-我用 AI 编程助手写代码时，闲置的 Git 工作树和重复的构建产物经常把 Mac 的磁盘占满。我想随时看到还剩多少空间，免得等到下次构建失败才发现空间不足。
+浏览器里开了十几个标签页时，看一眼菜单栏就知道 Mac 用了多少内存。导出视频时可以查看 CPU 和 GPU 占用率，分享大文件时也能随时查看上传速度。
 
-Better Resource Monitor 是一款免费开源的 Mac 菜单栏应用。开启**显示存储空间**和**显示警告颜色**，就能在菜单栏查看磁盘可用空间。剩余空间不足 **10 GB** 时，指示器会变成橙色。
+我自己常看磁盘剩余空间。编程助手会留下闲置的 Git 工作树和重复的构建产物，我想在构建失败前就知道空间快用完了。开启**显示存储空间**和**显示警告颜色**后，当磁盘可用空间不足 **10 GB** 时，菜单栏中的读数会变成橙色。
 
-## 适合谁
-
-如果你想要一个轻量的 Mac 菜单栏监视器，每天快速查看 CPU、内存、存储、GPU 和网络使用情况，可以选择 Better Resource Monitor。它免费、开源、运行在沙盒中并且离线工作，不需要管理员密码或 root 辅助工具，支持 macOS 13 或更高版本的 Intel Mac 和 Apple Silicon Mac。
-
-如果你需要风扇、温度、电池、详细的传感器历史或更多硬件控制，请选择 Stats 或 iStat Menus。Better Resource Monitor 有意专注于日常最常查看的核心指标。
-
-## FAQ：iStat Menus 替代方案
-
-### Better Resource Monitor 能替代 iStat Menus 吗？
-
-可以，在你想要日常稳定可读监控时。iStat Menus 适合深度系统控制；Better Resource Monitor 更适合只关注 CPU、内存、存储、GPU 和网络等核心指标的轻量日常使用。
+## 常见问题
 
 ### 是否免费？
 
-是，Better Resource Monitor 免费且采用 MIT 许可证。两个版本包含相同的监控功能，但更新方式不同。
+是的。Better Resource Monitor 免费开源，采用 MIT 许可证。Mac App Store 版和直接下载版的监控功能相同，更新方式不同。
 
-### 会发送用户数据或遥测吗？
+### 会收集使用数据或发送遥测信息吗？
 
-不会。Better Resource Monitor 不发起任何网络请求，不采集分析，也不发送遥测。
+不会。应用可以离线运行，所有读数都保留在你的 Mac 上。
 
-### 会明显影响电池续航吗？
+### 对电池续航有什么影响？
 
-不会。它的目标是以很低的资源占用常驻后台，适合日常使用。
+应用在设计时就考虑了如何减少后台资源占用。实际耗电量取决于你的 Mac 机型和同时运行的其他程序。
 
 ## 警告
 
@@ -111,37 +101,9 @@ pnpm tauri build
 
 ## 对比
 
-快捷跳转：
-
 - [Better Resource Monitor 与 iStat Menus 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-istat-menus/)
 - [Better Resource Monitor 与 Stats 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-stats/)
 - [Better Resource Monitor 与 Eul 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-eul/)
-
-<table>
-  <thead>
-    <tr>
-      <th width="20%">功能</th>
-      <th width="20%">Better Resource Monitor</th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-stats/">Stats</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-eul/">Eul</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-istat-menus/">iStat Menus</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Mac App Store</th><td align="center">是 (功能完整)</td><td align="center">否</td><td align="center">受限</td><td align="center">受限</td></tr>
-    <tr><th scope="row">管理员密码 / 权限</th><td align="center">无需 (沙盒)</td><td align="center">需要 root 辅助工具</td><td align="center">无需</td><td align="center">需要 root 辅助工具</td></tr>
-    <tr><th scope="row">GPU API 稳定性</th><td align="center">公开 API</td><td align="center">私有 API</td><td align="center">私有 API</td><td align="center">专有</td></tr>
-    <tr><th scope="row">内存占用</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">应用大小</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
-    <tr><th scope="row">隐私/遥测</th><td align="center">100% 离线</td><td align="center">离线</td><td align="center">离线</td><td align="center">包含分析</td></tr>
-    <tr><th scope="row">状态</th><td align="center">活跃</td><td align="center">活跃</td><td align="center">停止维护</td><td align="center">活跃</td></tr>
-    <tr><th scope="row">语言</th><td align="center">Rust</td><td align="center">Swift / C++</td><td align="center">Swift</td><td align="center">Obj-C / Swift</td></tr>
-    <tr><th scope="row">价格</th><td align="center">免费</td><td align="center">免费</td><td align="center">免费</td><td align="center">$14.99</td></tr>
-    <tr><th scope="row">许可证</th><td align="center">MIT</td><td align="center">MIT</td><td align="center">MIT</td><td align="center">专有</td></tr>
-  </tbody>
-</table>
-
-> 第三方数据为粗略估算。实际情况可能有所不同。
 
 ## 致谢
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="O Better Resource Monitor fica laranja na barra de menus do Mac quando restam menos de 10 GB de espaço livre em disco." width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Leituras na barra de menus do Mac durante o uso diário. O indicador fica laranja pelo alto uso da CPU ao exportar um vídeo e volta a ficar laranja quando restam 9,6 GB livres em disco." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -42,33 +42,23 @@
 
 ## Feito para o monitoramento diário
 
-Os agentes que uso para programar enchiam o disco do meu Mac com worktrees antigos do Git e builds duplicados. Eu queria ver quanto espaço ainda tinha antes que o próximo build falhasse.
+Com uma dúzia de abas abertas no navegador, basta olhar para a barra de menus para ver quanta memória o Mac está usando. Você também pode acompanhar o uso da CPU e da GPU ao exportar um vídeo ou conferir a velocidade de upload ao compartilhar um arquivo grande.
 
-O Better Resource Monitor é um app gratuito e de código aberto para a barra de menus do Mac. Ative **Mostrar armazenamento** e **Mostrar cores de aviso** para ver o espaço livre em disco. O indicador fica laranja quando restam menos de **10 GB**.
+Os agentes que uso para programar deixam worktrees do Git e builds duplicados no meu Mac. Por isso, fico de olho no espaço livre antes do próximo build. Com **Mostrar armazenamento** e **Mostrar cores de aviso** ativados, o indicador fica laranja quando restam menos de **10 GB** livres.
 
-## Para quem é
-
-Escolha o Better Resource Monitor se você quer um monitor leve na barra de menus do Mac e uma visão rápida diária do uso de CPU, memória, armazenamento, GPU e rede. Ele é gratuito, open source, roda em sandbox e offline, e não precisa de senha de administrador nem de helper root. Funciona em Macs Intel e Apple Silicon com macOS 13 ou mais recente.
-
-Escolha o Stats ou o iStat Menus se você precisa de ventoinhas, temperaturas, bateria, histórico detalhado de sensores ou mais controles de hardware. O Better Resource Monitor permanece focado nas métricas essenciais que você consulta todos os dias.
-
-## FAQ: alternativa ao iStat Menus
-
-### O Better Resource Monitor pode substituir o iStat Menus?
-
-Sim, quando o objetivo é visibilidade estável no dia a dia. iStat Menus é melhor para controle profundo do sistema; Better Resource Monitor é feito para manter apenas os números essenciais visíveis durante todo o dia com menos configuração.
+## Perguntas frequentes
 
 ### É gratuito?
 
-Sim. Better Resource Monitor é gratuito e com licença MIT. Ambas as versões incluem os mesmos recursos de monitoramento; o método de atualização é diferente.
+Sim. O Better Resource Monitor é gratuito e tem código aberto sob a licença MIT. A versão da Mac App Store e a de download direto oferecem os mesmos recursos de monitoramento. O que muda é a forma de atualização.
 
-### Ele coleta dados ou envia telemetria?
+### O app coleta dados de uso ou envia telemetria?
 
-Não. Better Resource Monitor não faz requisições de rede. Não há analytics nem telemetria enviada.
+Não. O app funciona offline e os dados ficam no seu Mac.
 
-### Funciona sem pesar a bateria?
+### Como o app afeta a duração da bateria?
 
-Sim. Foi construído para ficar ativo em segundo plano com baixo impacto e útil no dia a dia.
+O app foi projetado para consumir poucos recursos em segundo plano. O impacto na bateria depende do seu Mac e dos outros programas em execução.
 
 ## Alertas
 
@@ -111,37 +101,9 @@ Para desenvolvimento e validação, consulte o [guia de contribuição](https://
 
 ## Comparação
 
-Atalhos rápidos:
-
 - [Better Resource Monitor vs iStat Menus](https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-istat-menus/)
 - [Better Resource Monitor vs Stats](https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-stats/)
 - [Better Resource Monitor vs Eul](https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-eul/)
-
-<table>
-  <thead>
-    <tr>
-      <th width="20%">Recurso</th>
-      <th width="20%">Better Resource Monitor</th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-stats/">Stats</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-eul/">Eul</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pt-br/comparison/vs-istat-menus/">iStat Menus</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Mac App Store</th><td align="center">Sim (recursos completos)</td><td align="center">Não</td><td align="center">Limitado</td><td align="center">Limitado</td></tr>
-    <tr><th scope="row">Senha de Admin / Privilégios</th><td align="center">Nenhum (sandboxed)</td><td align="center">Requer helper root</td><td align="center">Nenhum</td><td align="center">Requer helper root</td></tr>
-    <tr><th scope="row">Estabilidade da API de GPU</th><td align="center">API Pública</td><td align="center">API Privada</td><td align="center">API Privada</td><td align="center">Proprietário</td></tr>
-    <tr><th scope="row">Consumo de Memória</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">Tamanho do App</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
-    <tr><th scope="row">Privacidade/Telemetria</th><td align="center">100% offline</td><td align="center">Offline</td><td align="center">Offline</td><td align="center">Analytics</td></tr>
-    <tr><th scope="row">Status</th><td align="center">Ativo</td><td align="center">Ativo</td><td align="center">Sem manutenção</td><td align="center">Ativo</td></tr>
-    <tr><th scope="row">Linguagem</th><td align="center">Rust</td><td align="center">Swift / C++</td><td align="center">Swift</td><td align="center">Obj-C / Swift</td></tr>
-    <tr><th scope="row">Preço</th><td align="center">Grátis</td><td align="center">Grátis</td><td align="center">Grátis</td><td align="center">$14.99</td></tr>
-    <tr><th scope="row">Licença</th><td align="center">MIT</td><td align="center">MIT</td><td align="center">MIT</td><td align="center">Proprietário</td></tr>
-  </tbody>
-</table>
-
-> Os números de terceiros são estimativas aproximadas. Sua experiência pode variar.
 
 ## Créditos
 

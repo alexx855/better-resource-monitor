@@ -13,7 +13,7 @@
       "privacy": "Runs Locally\nNo Telemetry"
     },
     "ogTitles": {
-      "index": "Low disk space warnings\nin your Mac menu bar",
+      "index": "Mac performance at a glance",
       "privacy": "Privacy Policy",
       "terms": "Terms & Conditions",
       "vs-stats": "Better Resource Monitor\nvs Stats",
@@ -49,7 +49,7 @@
       "privacy": "Todo queda local\nsin telemetría"
     },
     "ogTitles": {
-      "index": "Avisos de poco espacio\nen la barra de menús",
+      "index": "Tu Mac de un vistazo",
       "privacy": "Política de\nPrivacidad",
       "terms": "Términos y\nCondiciones",
       "vs-stats": "Better Resource Monitor\nvs Stats",
@@ -85,7 +85,7 @@
       "privacy": "Działa lokalnie\nbez telemetrii"
     },
     "ogTitles": {
-      "index": "Mało miejsca na dysku?\nSpójrz na pasek menu",
+      "index": "Twój Mac w liczbach",
       "privacy": "Polityka\nprywatności",
       "terms": "Regulamin",
       "vs-stats": "Better Resource Monitor\nvs Stats",
@@ -121,7 +121,7 @@
       "privacy": "Funciona Localmente\nSem Telemetria"
     },
     "ogTitles": {
-      "index": "Avisos de pouco espaço\nna barra de menus",
+      "index": "Seu Mac em tempo real",
       "privacy": "Política de\nPrivacidade",
       "terms": "Termos e\nCondições",
       "vs-stats": "Better Resource Monitor\nvs Stats",
@@ -157,7 +157,7 @@
       "privacy": "本地运行\n无遥测数据"
     },
     "ogTitles": {
-      "index": "磁盘空间不足时\nMac 菜单栏会提醒你",
+      "index": "Mac 性能一目了然",
       "privacy": "隐私政策",
       "terms": "使用条款",
       "vs-stats": "Better Resource Monitor\nvs Stats",

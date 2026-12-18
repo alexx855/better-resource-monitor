@@ -1,5 +1,5 @@
 {
   "title": "Better Resource Monitor | Lekki monitor zasobów na pasku menu macOS",
-  "description": "Darmowy monitor na pasek menu macOS z otwartym kodem źródłowym. Sprawdzaj użycie CPU, pamięci, GPU i sieci. Gdy na dysku zostaje mniej niż 10 GB, wskaźnik zmienia kolor na pomarańczowy.",
+  "description": "Sprawdzaj użycie CPU, pamięci i GPU, prędkość sieci i wolne miejsce na dysku na pasku menu Maca. Darmowa aplikacja z otwartym kodem i wizualnymi alertami.",
   "ogImage": "/images/og-index-pl.png"
 }

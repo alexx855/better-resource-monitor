@@ -26,22 +26,15 @@ const {
   credits,
   copyLabels,
 } = bodyEntry.data;
-const baseFaqItems = pickFaqItems(faqEntry.data.items, "home");
-const notBestFitIndex = baseFaqItems.findIndex((item) => item.id === "not-best-fit");
-const alertFaqItem = {
-  answerId: alerts.id,
-  question: alerts.question,
-  answer: alerts.answer,
-  answerHtml: alerts.bodyHtml,
-};
-const faqItems =
-  notBestFitIndex >= 0
-    ? [
-        ...baseFaqItems.slice(0, notBestFitIndex + 1),
-        alertFaqItem,
-        ...baseFaqItems.slice(notBestFitIndex + 1),
-      ]
-    : [...baseFaqItems, alertFaqItem];
+const faqItems = [
+  {
+    answerId: alerts.id,
+    question: alerts.question,
+    answer: alerts.answer,
+    answerHtml: alerts.bodyHtml,
+  },
+  ...pickFaqItems(faqEntry.data.items, "home"),
+];
 ---
 
 <Layout
@@ -202,24 +195,6 @@ const faqItems =
       .hero-badges img[src^="/badges/"] {
         inline-size: 264px;
       }
-    }
-
-    /* ── Comparison Table Alignment ─────────────────────────────────────── */
-    .band-comparison thead th {
-      inline-size: 20%;
-    }
-
-    .band-comparison tbody td {
-      text-align: center;
-    }
-
-    .band-comparison thead th:not(:first-child) {
-      text-align: center;
-    }
-
-    .comparison-footnote blockquote {
-      margin: 0;
-      border-top: 0;
     }
 
     /* ── Installation Workbench ─────────────────────────────────────────── */
@@ -415,16 +390,7 @@ const faqItems =
         <Fragment set:html={why.bodyHtml} />
       </section>
 
-      <!-- Band 02: Comparison & Proof Matrix -->
-      <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
-        <h2 id={comparison.id}>{comparison.title}</h2>
-        <Fragment set:html={comparison.tableHtml} />
-        <div class="comparison-footnote">
-          <Fragment set:html={comparison.footnoteHtml} />
-        </div>
-      </section>
-
-      <!-- Band 03: Installation & Build Workbench -->
+      <!-- Band 02: Installation & Build Workbench -->
       <section class="spec-band band-install" aria-labelledby={installation.id}>
         <h2 id={installation.id}>{installation.title}</h2>
         <Fragment set:html={installation.introHtml} />
@@ -467,8 +433,14 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 04: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
+      <!-- Band 03: Common questions -->
       <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
+
+      <!-- Band 04: Comparison links -->
+      <section class="spec-band" aria-labelledby={comparison.id}>
+        <h2 id={comparison.id}>{comparison.title}</h2>
+        <Fragment set:html={comparison.linksHtml} />
+      </section>
 
       <!-- Band 05: Credits Ledger -->
       <section class="spec-band band-credits" aria-labelledby={credits.id}>

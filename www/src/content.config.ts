@@ -24,7 +24,6 @@ function assertNoExecutableHtml(html: string, source: string) {
 
 const homeReadmeLabels = {
   en: {
-    comparison: "Menu bar monitor comparison",
     alertsQuestion: "When do warning alerts trigger?",
     copy: "Copy",
     copied: "Copied",
@@ -32,7 +31,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Failed",
   },
   es: {
-    comparison: "Comparación de monitores para la barra de menús",
     alertsQuestion: "¿Cuándo se activan las alertas de advertencia?",
     copy: "Copiar",
     copied: "Copiado",
@@ -40,7 +38,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Error",
   },
   pl: {
-    comparison: "Porównanie monitorów na pasek menu",
     alertsQuestion: "Kiedy pojawiają się ostrzeżenia?",
     copy: "Kopiuj",
     copied: "Skopiowano",
@@ -48,7 +45,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Błąd",
   },
   "pt-br": {
-    comparison: "Comparação de monitores de barra de menus",
     alertsQuestion: "Quando os alertas de aviso são ativados?",
     copy: "Copiar",
     copied: "Copiado",
@@ -56,7 +52,6 @@ const homeReadmeLabels = {
     copyFailedShort: "Falha",
   },
   "zh-cn": {
-    comparison: "菜单栏监视器对比",
     alertsQuestion: "警告提示什么时候会触发？",
     copy: "复制",
     copied: "已复制",
@@ -66,7 +61,6 @@ const homeReadmeLabels = {
 } satisfies Record<
   SiteMarketingLocale,
   {
-    comparison: string;
     alertsQuestion: string;
     copy: string;
     copied: string;
@@ -111,8 +105,8 @@ function splitByHeading(html: string, tag: "h2" | "h3"): { intro: string; sectio
 
 function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: string) {
   const { intro: heroHtml, sections } = splitByHeading(html, "h2");
-  if (sections.length !== 7) {
-    throw new Error(`${filename}: expected 7 top-level ## sections, found ${sections.length}`);
+  if (sections.length !== 6) {
+    throw new Error(`${filename}: expected 6 top-level ## sections, found ${sections.length}`);
   }
 
   const heroParagraphs = [...heroHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)];
@@ -129,19 +123,12 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
-  // Section 0: Why
-  const whySection = sections[0];
+  // The website gets its FAQ from the localized FAQ collection.
+  const [whySection, , alertsSection, installSection, comparisonSection, creditsSection] = sections;
   const whyFirstParagraph = whySection.content.match(/^<p>[\s\S]*?<\/p>/);
   const whyLeadHtml = whyFirstParagraph ? whyFirstParagraph[0] : "";
   const whyBodyHtml = whyFirstParagraph ? whySection.content.slice(whyFirstParagraph[0].length).trim() : whySection.content;
 
-  // Section 1: Best fit (already consolidated in faq/*.json)
-  // Section 2: iStat Menus alternative FAQ (already consolidated in faq/*.json)
-  // Section 3: Alerts (absorbed into unified FAQ accordion)
-  const alertsSection = sections[3];
-
-  // Section 4: Installation
-  const installSection = sections[4];
   const installSplit = splitByHeading(installSection.content, "h3");
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
   if (commandSubs.length === 0) {
@@ -157,17 +144,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       bodyHtml,
     };
   });
-
-  // Section 5: Comparison
-  const comparisonSection = sections[5];
-  const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
-  const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
-  if (!tableMatch || !footnoteMatch) {
-    throw new Error(`${filename}: failed to parse Comparison section structure`);
-  }
-
-  // Section 6: Credits
-  const creditsSection = sections[6];
 
   const labels = homeReadmeLabels[locale];
 
@@ -200,8 +176,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     comparison: {
       id: comparisonSection.id,
       title: comparisonSection.title,
-      tableHtml: tableMatch[0],
-      footnoteHtml: footnoteMatch[0],
+      linksHtml: comparisonSection.content,
     },
     credits: {
       id: creditsSection.id,
@@ -282,8 +257,7 @@ const homeBody = defineCollection({
     comparison: z.object({
       id: z.string(),
       title: z.string(),
-      tableHtml: z.string(),
-      footnoteHtml: z.string(),
+      linksHtml: z.string(),
     }),
     credits: z.object({
       id: z.string(),
@@ -306,7 +280,6 @@ const homeBody = defineCollection({
       for (const locale of siteMarketingLocales) {
         const filename = locale === "en" ? "README.md" : `README.${locale}.md`;
         const raw = await readFile(resolve(rootDir, filename), "utf-8");
-        const labels = homeReadmeLabels[locale];
         const body = raw
           .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->\s*/u, "")
           .replace(/<p align="center">\s*<a href="#[\s\S]*?<\/p>\s*/u, "")
@@ -316,13 +289,7 @@ const homeBody = defineCollection({
         let headingId: string | undefined;
         const html = addExternalLinkTargets(
           rendered.html
-            .replace(/(<(?:h1|p|td)) align="center"/g, "$1")
-            .replace(
-              "<table>",
-              `<div class="table-scroll" tabindex="0" role="region" aria-labelledby="home-comparison-caption"><table>\n<caption id="home-comparison-caption" class="sr-only">${labels.comparison}</caption>`,
-            )
-            .replace("</table>", "</table></div>")
-            .replace(/<th width="20%">/g, '<th scope="col">')
+            .replace(/(<(?:h1|p)) align="center"/g, "$1")
             .replaceAll(`src="${productionOrigin}/`, 'src="/')
             .replaceAll(`href="${productionOrigin}/`, 'href="/'),
         )

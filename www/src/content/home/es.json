@@ -1,5 +1,5 @@
 {
   "title": "Better Resource Monitor | Monitor ligero de barra de menús para macOS",
-  "description": "Monitor gratuito y de código abierto para la barra de menús de macOS. Consulta CPU, memoria, GPU, red y espacio libre. El indicador se vuelve naranja por debajo de 10 GB libres.",
+  "description": "Consulta la CPU, la memoria, la GPU, la velocidad de red y el espacio libre en la barra de menús del Mac. Gratis y de código abierto, con avisos visuales.",
   "ogImage": "/images/og-index-es.png"
 }
