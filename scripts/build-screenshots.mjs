@@ -8,6 +8,8 @@ const run = (command, args) => execFileSync(command, args, { cwd: root, stdio: "
 const renderArgs = [
   "run", "--manifest-path", "src-tauri/Cargo.toml", "--example", "render_tray_icon", "--",
   "--preset", "macos", "--scale", "0.6666667", "--bg", "#1b2124", "--storage", "19.5 GB",
+  // New installs start in compact mode, so the marketing tray art shows the compact menu bar.
+  "--compact", "true",
 ];
 
 for (const [variant, args] of [

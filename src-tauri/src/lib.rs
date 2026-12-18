@@ -544,6 +544,38 @@ fn tray_metric_flags(
     flags
 }
 
+/// Current readings a compact frame chooses from, matching the values the
+/// tray renderer draws.
+pub struct CompactTrayReadings {
+    pub cpu_usage: f32,
+    pub mem_percent: f32,
+    pub storage_available_bytes: Option<u64>,
+    pub gpu_usage: f32,
+}
+
+/// Metrics the compact menu bar draws for a standalone frame, such as a
+/// marketing render: a shown metric in its warning state, or else the first
+/// shown metric by [`COMPACT_METRIC_PRIORITY`]. `show_alerts` mirrors the
+/// app, which only lets warnings take the slot while warning colors are on.
+pub fn compact_tray_metric_flags(
+    shown: [bool; 5],
+    readings: &CompactTrayReadings,
+    show_alerts: bool,
+) -> [bool; 5] {
+    let alerting = if show_alerts {
+        [
+            tray_render::alert_active(readings.cpu_usage),
+            tray_render::alert_active(readings.mem_percent),
+            tray_render::storage_alert_active(readings.storage_available_bytes),
+            tray_render::alert_active(readings.gpu_usage),
+            false,
+        ]
+    } else {
+        [false; 5]
+    };
+    tray_metric_flags(true, shown, alerting, [false; 5])
+}
+
 /// Current values for the readings listed in the menu.
 struct Readings<'a> {
     cpu_usage: f32,
