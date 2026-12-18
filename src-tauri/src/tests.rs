@@ -445,6 +445,41 @@ fn test_customized_metrics_keep_the_full_strip() {
 }
 
 #[test]
+fn test_storage_only_customization_keeps_the_full_strip() {
+    // Show storage was added after the other metric toggles, so an install that
+    // only turned it off stores show_storage: false and none of the older flags.
+    with_settings_store(|store, path| {
+        store.set(menu_id::SHOW_STORAGE, json!(false));
+        store.save().unwrap();
+        let settings = load_settings_from_store(Some(store));
+        assert!(!settings.show_storage);
+        assert!(!settings.compact);
+        let persisted: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        assert_eq!(persisted[menu_id::COMPACT], false);
+        assert_eq!(persisted[menu_id::SHOW_STORAGE], false);
+
+        // The resolved layout survives reloads.
+        store.reload_ignore_defaults().unwrap();
+        assert!(!load_settings_from_store(Some(store)).compact);
+    });
+}
+
+#[test]
+fn test_stored_storage_default_still_starts_compact() {
+    // Launches since the storage release persist the resolved show_storage
+    // default, so a stored `true` alone is not a customization.
+    with_settings_store(|store, path| {
+        store.set(menu_id::SHOW_STORAGE, json!(true));
+        store.save().unwrap();
+        assert!(load_settings_from_store(Some(store)).compact);
+        let persisted: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        assert_eq!(persisted[menu_id::COMPACT], true);
+    });
+}
+
+#[test]
 fn test_migrate_compact_setting() {
     assert!(migrate_compact_setting(None, false));
     assert!(!migrate_compact_setting(None, true));
