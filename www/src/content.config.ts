@@ -1,10 +1,27 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
 import { addExternalLinkTargets } from "./lib/site";
+
+/** Pixel size of a tray PNG in www/public, read from its IHDR chunk. */
+function trayPngSize(filename: string): { width: number; height: number } {
+  // The module runs from www/src in dev and checks, and from a bundled chunk
+  // under the repo root during builds.
+  const candidates = ["../public", "../../public", "www/public"].map((dir) =>
+    resolve(import.meta.dirname, dir, filename),
+  );
+  candidates.push(resolve("public", filename), resolve("www/public", filename));
+  const pngPath = candidates.find((path) => existsSync(path));
+  if (!pngPath) {
+    throw new Error(`Missing tray image ${filename}; looked in: ${candidates.join(", ")}`);
+  }
+  const png = readFileSync(pngPath);
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
 
 const productionOrigin = "https://better-resource-monitor.alexpedersen.dev";
 const executableHtmlPatterns = [
@@ -25,7 +42,7 @@ function assertNoExecutableHtml(html: string, source: string) {
 const homeReadmeLabels = {
   en: {
     comparison: "Menu bar monitor comparison",
-    preview: "Example menu bar readings for CPU, memory, storage, GPU, and network in normal and warning states",
+    preview: "Compact menu bar showing CPU as it climbs into its warning state and recovers",
     alertsQuestion: "When do warning alerts trigger?",
     starNote: "If this is useful, star and share the project so other Mac users can find it.",
     copy: "Copy",
@@ -35,7 +52,7 @@ const homeReadmeLabels = {
   },
   es: {
     comparison: "Comparación de monitores para la barra de menús",
-    preview: "Ejemplos en la barra de menús de CPU, memoria, almacenamiento, GPU y red en estado normal y de alerta",
+    preview: "Barra de menús compacta que muestra la CPU mientras sube hasta el estado de alerta y se recupera",
     alertsQuestion: "¿Cuándo se activan las alertas de advertencia?",
     starNote: "Si te resulta útil, dale una estrella y comparte el proyecto para que otros usuarios de Mac lo encuentren.",
     copy: "Copiar",
@@ -45,7 +62,7 @@ const homeReadmeLabels = {
   },
   pl: {
     comparison: "Porównanie monitorów na pasek menu",
-    preview: "Przykładowe odczyty CPU, pamięci, dysku, GPU i sieci na pasku menu w stanie normalnym i ostrzegawczym",
+    preview: "Kompaktowy pasek menu pokazujący CPU, gdy rośnie do poziomu ostrzeżenia i wraca do normy",
     alertsQuestion: "Kiedy pojawiają się ostrzeżenia?",
     starNote: "Jeśli aplikacja jest przydatna, zostaw gwiazdkę i udostępnij projekt, aby inni użytkownicy Maca mogli go znaleźć.",
     copy: "Kopiuj",
@@ -55,7 +72,7 @@ const homeReadmeLabels = {
   },
   "pt-br": {
     comparison: "Comparação de monitores de barra de menus",
-    preview: "Exemplos na barra de menus de CPU, memória, armazenamento, GPU e rede em estado normal e de alerta",
+    preview: "Barra de menus compacta mostrando a CPU enquanto sobe até o estado de alerta e se recupera",
     alertsQuestion: "Quando os alertas de aviso são ativados?",
     starNote: "Se for útil, dê uma estrela e compartilhe o projeto para que outros usuários de Mac possam encontrá-lo.",
     copy: "Copiar",
@@ -65,7 +82,7 @@ const homeReadmeLabels = {
   },
   "zh-cn": {
     comparison: "菜单栏监视器对比",
-    preview: "菜单栏示例，展示正常和警告状态下的 CPU、内存、存储、GPU 和网络读数",
+    preview: "紧凑菜单栏，展示 CPU 升至警告状态后恢复正常的过程",
     alertsQuestion: "警告提示什么时候会触发？",
     starNote: "如果觉得好用，欢迎给项目点个星并分享给更多 Mac 用户。",
     copy: "复制",
@@ -123,8 +140,8 @@ function splitByHeading(html: string, tag: "h2" | "h3"): { intro: string; sectio
 
 function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: string) {
   const { intro: heroHtml, sections } = splitByHeading(html, "h2");
-  if (sections.length !== 7) {
-    throw new Error(`${filename}: expected 7 top-level ## sections, found ${sections.length}`);
+  if (sections.length !== 8) {
+    throw new Error(`${filename}: expected 8 top-level ## sections, found ${sections.length}`);
   }
 
   const heroParagraphs = [...heroHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)];
@@ -146,11 +163,14 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
 
   // Section 1: Best fit (already consolidated in faq/*.json)
   // Section 2: iStat Menus alternative FAQ (already consolidated in faq/*.json)
-  // Section 3: Alerts (absorbed into unified FAQ accordion)
-  const alertsSection = sections[3];
+  // Section 3: Compact menu bar
+  const compactSection = sections[3];
 
-  // Section 4: Installation
-  const installSection = sections[4];
+  // Section 4: Alerts (absorbed into unified FAQ accordion)
+  const alertsSection = sections[4];
+
+  // Section 5: Installation
+  const installSection = sections[5];
   const installSplit = splitByHeading(installSection.content, "h3");
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
   if (commandSubs.length === 0) {
@@ -167,16 +187,16 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     };
   });
 
-  // Section 5: Comparison
-  const comparisonSection = sections[5];
+  // Section 6: Comparison
+  const comparisonSection = sections[6];
   const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
   const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
   if (!tableMatch || !footnoteMatch) {
     throw new Error(`${filename}: failed to parse Comparison section structure`);
   }
 
-  // Section 6: Credits
-  const creditsSection = sections[6];
+  // Section 7: Credits
+  const creditsSection = sections[7];
 
   const labels = homeReadmeLabels[locale];
 
@@ -193,6 +213,11 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       title: whySection.title,
       leadHtml: whyLeadHtml,
       bodyHtml: whyBodyHtml,
+    },
+    compact: {
+      id: compactSection.id,
+      title: compactSection.title,
+      bodyHtml: compactSection.content,
     },
     alerts: {
       id: alertsSection.id,
@@ -269,6 +294,11 @@ const homeBody = defineCollection({
       leadHtml: z.string(),
       bodyHtml: z.string(),
     }),
+    compact: z.object({
+      id: z.string(),
+      title: z.string(),
+      bodyHtml: z.string(),
+    }),
     alerts: z.object({
       id: z.string(),
       question: z.string(),
@@ -337,7 +367,7 @@ const homeBody = defineCollection({
         )
           .replace(
             /<img src="\/better-resource-monitor\.gif" alt="Better Resource Monitor" width="(\d+)" height="(\d+)">/,
-            `<picture><source srcset="/better-resource-monitor-storage.png" media="(prefers-reduced-motion: reduce)" width="1039" height="86"><img src="/better-resource-monitor.gif" alt="${labels.preview}" width="$1" height="$2" fetchpriority="high" decoding="async"></picture>`,
+            `<picture><source srcset="/better-resource-monitor-storage.png" media="(prefers-reduced-motion: reduce)" width="${trayPngSize("better-resource-monitor-storage.png").width}" height="${trayPngSize("better-resource-monitor-storage.png").height}"><img src="/better-resource-monitor.gif" alt="${labels.preview}" width="$1" height="$2" fetchpriority="high" decoding="async"></picture>`,
           )
           // Name scrollable code blocks after the preceding Markdown heading.
           .replace(/<h[1-6](?: id="([^"]+)")?[^>]*>|<pre\b/g, (tag, id: string | undefined) => {

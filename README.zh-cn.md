@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="142" height="43">
 </p>
 
 <p align="center">
@@ -69,6 +69,10 @@ Better Resource Monitor 适合那些只想用一种简单方式看看自己的 M
 ### 会明显影响电池续航吗？
 
 不会。它的目标是以很低的资源占用常驻后台，适合日常使用。
+
+## 紧凑菜单栏
+
+开启全部指标时，完整的指标条宽约 440 点。在带刘海的 MacBook 上，这会把其他应用的菜单栏图标挤出视野。默认仍显示完整的指标条。要节省空间，可在应用菜单中开启**紧凑菜单栏**：菜单栏只显示一项指标，点击后菜单会列出所有已开启指标的实时读数。菜单栏显示 CPU；如果关闭了 CPU，则按内存、GPU、存储空间、网络的顺序显示第一项。某项可见指标达到警告水平时，会暂时占用这个位置，直到恢复正常。关闭**紧凑菜单栏**即可并排显示所有指标。
 
 ## 警告
 

@@ -19,6 +19,7 @@ const home = metaEntry.data;
 const {
   hero,
   why,
+  compact,
   alerts,
   installation,
   comparison,
@@ -413,7 +414,13 @@ const faqItems =
         <Fragment set:html={why.bodyHtml} />
       </section>
 
-      <!-- Band 02: Comparison & Proof Matrix -->
+      <!-- Band 02: Compact menu bar -->
+      <section class="spec-band band-compact" aria-labelledby={compact.id}>
+        <h2 id={compact.id}>{compact.title}</h2>
+        <Fragment set:html={compact.bodyHtml} />
+      </section>
+
+      <!-- Band 03: Comparison & Proof Matrix -->
       <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
         <h2 id={comparison.id}>{comparison.title}</h2>
         <Fragment set:html={comparison.tableHtml} />
@@ -422,7 +429,7 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 03: Installation & Build Workbench -->
+      <!-- Band 04: Installation & Build Workbench -->
       <section class="spec-band band-install" aria-labelledby={installation.id}>
         <h2 id={installation.id}>{installation.title}</h2>
         <Fragment set:html={installation.introHtml} />
@@ -465,10 +472,10 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 04: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
+      <!-- Band 05: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
       <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
 
-      <!-- Band 05: Credits Ledger -->
+      <!-- Band 06: Credits Ledger -->
       <section class="spec-band band-credits" aria-labelledby={credits.id}>
         <h2 id={credits.id}>{credits.title}</h2>
         <Fragment set:html={credits.bodyHtml} />

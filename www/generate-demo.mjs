@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Generates an unboxed animated demo GIF of the macOS menu bar tray climbing
-// into an alert state (>= 81%) and recovering, plus orange-accented macOS-rounded web & favicon icons.
+// Generates an unboxed animated demo GIF of the compact macOS menu bar tray (the
+// default for new installs) climbing into an alert state (>= 81%) and recovering, plus orange-accented macOS-rounded web & favicon icons.
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -200,6 +200,7 @@ async function main() {
           "--bg", "#1b2124",
           "--show-storage", "true",
           "--include-alert-row", "false",
+          "--compact", "true",
           "--mem", String(frame.mem),
           "--cpu", String(frame.cpu),
           "--gpu", String(frame.gpu),

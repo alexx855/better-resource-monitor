@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="142" height="43">
 </p>
 
 <p align="center">
@@ -67,6 +67,10 @@ No. Better Resource Monitor no hace solicitudes de red. No hay analíticas ni te
 ### ¿Funciona sin consumir batería?
 
 Sí. Está diseñado para permanecer en segundo plano con bajo impacto y resultar útil durante el trabajo diario.
+
+## Barra de menús compacta
+
+Con todas las métricas activadas, la barra completa ocupa unos 440 puntos de ancho. En un MacBook con notch eso puede dejar fuera de la vista los iconos de otras apps. La barra completa sigue siendo la opción por defecto. Activa **Barra de menús compacta** en el menú de la app para ahorrar espacio: la barra muestra una sola métrica y, al hacer clic, el menú muestra las lecturas en vivo de todas las métricas activadas. Se muestra la CPU o, si está desactivada, la primera disponible entre memoria, GPU, almacenamiento y red. Si una métrica visible llega a su nivel de advertencia, ocupa ese lugar hasta que se normaliza. Desactiva **Barra de menús compacta** para ver todas las métricas una al lado de otra.
 
 ## Alertas
 
