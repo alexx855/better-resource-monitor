@@ -70,7 +70,7 @@ Nie. Został zaprojektowany tak, by działać w tle przy bardzo niskim wpływie 
 
 ## Kompaktowy pasek menu
 
-Gdy wszystkie wskaźniki są włączone, pełny pasek ma około 440 punktów szerokości. Na MacBooku z notchem może to zasłonić ikony innych aplikacji na pasku menu. Dlatego nowe instalacje startują z włączoną opcją **Kompaktowy pasek menu**: na pasku widać jeden wskaźnik, a po kliknięciu menu pokazuje bieżące odczyty wszystkich włączonych wskaźników. Na pasku widać CPU, a gdy CPU jest wyłączone, pierwszy dostępny z wskaźników: pamięć, GPU, dysk, sieć. Wskaźnik, który osiągnie poziom ostrzeżenia, zajmuje to miejsce, dopóki nie wróci do normy. Wyłącz **Kompaktowy pasek menu**, aby zobaczyć wszystkie wskaźniki obok siebie. Jeśli wcześniej zmieniono, które wskaźniki są widoczne, aktualizacja zachowuje pełny pasek.
+Gdy wszystkie wskaźniki są włączone, pełny pasek ma około 440 punktów szerokości. Na MacBooku z notchem może to zasłonić ikony innych aplikacji na pasku menu. Domyślnie wyświetlany jest pełny pasek. Aby zaoszczędzić miejsce, włącz opcję **Kompaktowy pasek menu** w menu aplikacji: na pasku widać jeden wskaźnik, a po kliknięciu menu pokazuje bieżące odczyty wszystkich włączonych wskaźników. Na pasku widać CPU, a gdy CPU jest wyłączone, pierwszy dostępny z wskaźników: pamięć, GPU, dysk, sieć. Wskaźnik, który osiągnie poziom ostrzeżenia, zajmuje to miejsce, dopóki nie wróci do normy. Wyłącz **Kompaktowy pasek menu**, aby zobaczyć wszystkie wskaźniki obok siebie.
 
 ## Alerty
 

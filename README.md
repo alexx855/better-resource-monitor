@@ -72,7 +72,7 @@ If this is useful, star and share the project so other Mac users can find it.
 
 ## Compact menu bar
 
-With every metric turned on, the full strip is about 440 points wide. On a MacBook with a notch, that can push other apps' menu bar icons out of sight. New installs therefore start with **Compact menu bar** on: the menu bar shows one metric, and clicking it opens the menu with live readings for every metric you turned on. The menu bar shows CPU, or the first of memory, GPU, storage, and network if CPU is off. A shown metric that reaches its warning level takes over that spot until it recovers. Turn off **Compact menu bar** to show every metric side by side. If you had already changed which metrics are shown, the update keeps the full strip.
+With every metric turned on, the full strip is about 440 points wide. On a MacBook with a notch, that can push other apps' menu bar icons out of sight. The full strip remains the default. Turn on **Compact menu bar** in the app menu to save space: the menu bar shows one metric, and clicking it opens the menu with live readings for every metric you turned on. The menu bar shows CPU, or the first of memory, GPU, storage, and network if CPU is off. A shown metric that reaches its warning level takes over that spot until it recovers. Turn off **Compact menu bar** to show every metric side by side.
 
 ## Alerts
 

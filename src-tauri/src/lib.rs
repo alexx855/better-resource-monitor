@@ -127,10 +127,11 @@ fn load_settings_from_store<R: tauri::Runtime>(
     store: Option<&tauri_plugin_store::Store<R>>,
 ) -> LoadedSettings {
     let store = store.and_then(|store| {
-        let needs_migration = [menu_id::SHOW_STORAGE, menu_id::COMPACT]
-            .iter()
-            .any(|key| store.get(key).and_then(|value| value.as_bool()).is_none());
-        if needs_migration {
+        if store
+            .get(menu_id::SHOW_STORAGE)
+            .and_then(|value| value.as_bool())
+            .is_none()
+        {
             // Store creation ignores load errors; verify the disk state before migrating.
             match store.reload() {
                 Ok(()) => {}
@@ -159,22 +160,11 @@ fn load_settings_from_store<R: tauri::Runtime>(
     .any(|key| get_bool_option(key).is_some());
     let stored_storage = get_bool_option(menu_id::SHOW_STORAGE);
     let show_storage = migrate_storage_setting(stored_storage, has_legacy_metric_settings);
-    let stored_compact = get_bool_option(menu_id::COMPACT);
-    // Storage joined the metric toggles later, so an install that only turned
-    // Show storage off has none of the flags above. Every launch since then
-    // also stores the resolved show_storage default, so only an explicit
-    // `false` marks a storage customization.
-    let has_customized_metric_layout = has_legacy_metric_settings || stored_storage == Some(false);
-    let compact = migrate_compact_setting(stored_compact, has_customized_metric_layout);
-    if stored_storage.is_none() || stored_compact.is_none() {
+    // Compact mode is opt-in. Only a manual toggle persists this preference.
+    let compact = get_bool(menu_id::COMPACT, false);
+    if stored_storage.is_none() {
         if let Some(store) = store {
-            // Resolve the migration once, before an unrelated metric toggle can look legacy.
-            if stored_storage.is_none() {
-                store.set(menu_id::SHOW_STORAGE, json!(show_storage));
-            }
-            if stored_compact.is_none() {
-                store.set(menu_id::COMPACT, json!(compact));
-            }
+            store.set(menu_id::SHOW_STORAGE, json!(show_storage));
             if let Err(e) = store.save() {
                 eprintln!("Failed to save migrated settings: {e}");
             }
@@ -200,17 +190,6 @@ fn load_settings_from_store<R: tauri::Runtime>(
 
 fn migrate_storage_setting(stored_storage: Option<bool>, has_legacy_metric_settings: bool) -> bool {
     stored_storage.unwrap_or(!has_legacy_metric_settings)
-}
-
-/// New installs start compact: the full strip of every metric is several
-/// hundred points wide and, beside the notch on a MacBook, it pushes other
-/// apps' menu bar items out of sight. Anyone who already picked which metrics
-/// to show keeps the full strip they set up.
-fn migrate_compact_setting(
-    stored_compact: Option<bool>,
-    has_customized_metric_layout: bool,
-) -> bool {
-    stored_compact.unwrap_or(!has_customized_metric_layout)
 }
 
 fn save_setting(app: &AppHandle, key: &str, value: bool) {

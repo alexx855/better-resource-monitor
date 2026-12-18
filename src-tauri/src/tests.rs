@@ -403,23 +403,20 @@ fn test_unavailable_settings_store_uses_defaults() {
     assert!(settings.show_storage);
     assert!(settings.show_cpu && settings.show_mem && settings.show_gpu && settings.show_net);
     assert!(settings.show_alerts);
-    assert!(settings.compact);
+    assert!(!settings.compact);
     assert!(!settings.autostart);
 }
 
 #[test]
-fn test_fresh_install_defaults_to_compact_and_persists_it() {
+fn test_fresh_install_defaults_to_full_without_writing_compact() {
     with_settings_store(|store, path| {
-        assert!(load_settings_from_store(Some(store)).compact);
+        assert!(!load_settings_from_store(Some(store)).compact);
         let persisted: serde_json::Value =
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-        assert_eq!(persisted[menu_id::COMPACT], true);
-
-        // Hiding a metric later must not flip the layout back to the full strip.
-        store.set(menu_id::SHOW_GPU, json!(false));
-        store.save().unwrap();
+        assert_eq!(persisted[menu_id::SHOW_STORAGE], true);
+        assert!(persisted.get(menu_id::COMPACT).is_none());
         store.reload_ignore_defaults().unwrap();
-        assert!(load_settings_from_store(Some(store)).compact);
+        assert!(!load_settings_from_store(Some(store)).compact);
     });
 }
 
@@ -438,7 +435,7 @@ fn test_customized_metrics_keep_the_full_strip() {
             assert!(!load_settings_from_store(Some(store)).compact, "key={key}");
             let persisted: serde_json::Value =
                 serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-            assert_eq!(persisted[menu_id::COMPACT], false);
+            assert!(persisted.get(menu_id::COMPACT).is_none());
             assert_eq!(persisted[menu_id::SHOW_STORAGE], true);
         });
     }
@@ -456,7 +453,7 @@ fn test_storage_only_customization_keeps_the_full_strip() {
         assert!(!settings.compact);
         let persisted: serde_json::Value =
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-        assert_eq!(persisted[menu_id::COMPACT], false);
+        assert!(persisted.get(menu_id::COMPACT).is_none());
         assert_eq!(persisted[menu_id::SHOW_STORAGE], false);
 
         // The resolved layout survives reloads.
@@ -466,25 +463,32 @@ fn test_storage_only_customization_keeps_the_full_strip() {
 }
 
 #[test]
-fn test_stored_storage_default_still_starts_compact() {
-    // Launches since the storage release persist the resolved show_storage
-    // default, so a stored `true` alone is not a customization.
+fn test_default_upgrade_keeps_full_without_rewriting_settings() {
     with_settings_store(|store, path| {
         store.set(menu_id::SHOW_STORAGE, json!(true));
         store.save().unwrap();
-        assert!(load_settings_from_store(Some(store)).compact);
-        let persisted: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-        assert_eq!(persisted[menu_id::COMPACT], true);
+        let original = std::fs::read(path).unwrap();
+
+        let settings = load_settings_from_store(Some(store));
+        assert!(settings.show_storage);
+        assert!(!settings.compact);
+        assert_eq!(std::fs::read(path).unwrap(), original);
     });
 }
 
 #[test]
-fn test_migrate_compact_setting() {
-    assert!(migrate_compact_setting(None, false));
-    assert!(!migrate_compact_setting(None, true));
-    assert!(migrate_compact_setting(Some(true), true));
-    assert!(!migrate_compact_setting(Some(false), false));
+fn test_explicit_compact_choices_survive_reloads_and_metric_changes() {
+    with_settings_store(|store, _| {
+        for compact in [true, false] {
+            store.set(menu_id::COMPACT, json!(compact));
+            store.set(menu_id::SHOW_GPU, json!(false));
+            store.save().unwrap();
+            store.reload_ignore_defaults().unwrap();
+            let settings = load_settings_from_store(Some(store));
+            assert_eq!(settings.compact, compact);
+            assert!(!settings.show_gpu);
+        }
+    });
 }
 
 #[test]
