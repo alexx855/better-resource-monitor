@@ -1,7 +1,10 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor-storage.png" alt="Better Resource Monitor" width="1039" height="86">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
 </p>
 
+<p align="center">
+  <img src="https://better-resource-monitor.alexpedersen.dev/icon.png" alt="Better Resource Monitor" width="84" height="84">
+</p>
 
 <h1 align="center">Better Resource Monitor</h1>
 
@@ -21,13 +24,19 @@
 
 <!-- README-LANG-END -->
 
-
 <p align="center">
   <a href="https://apps.apple.com/app/better-resource-monitor/id6758237306" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/appstore-zh-cn.webp" alt="在 Mac App Store 下载" width="270" height="65"></a>
   <a href="https://github.com/alexx855/better-resource-monitor/releases" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/macos-zh-cn.webp" alt="从 GitHub Releases 下载 macOS 版" width="270" height="65"></a>
 </p>
 
-## 为什么选择它
+<p align="center">
+  <a href="#为日常监控而打造">简介</a> <span>•</span>
+  <a href="#警告">警告</a> <span>•</span>
+  <a href="#安装">安装</a> <span>•</span>
+  <a href="#对比">对比</a>
+</p>
+
+## 为日常监控而打造
 
 Better Resource Monitor 适合那些只想用一种简单方式看看自己的 Mac 状态的人。
 

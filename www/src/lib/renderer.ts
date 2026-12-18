@@ -3,18 +3,18 @@ import { Resvg } from "@resvg/resvg-js";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Colors used by the generated marketing images.
+// Colors aligned with DESIGN.md Telemetry Spec Sheet (3 colors + white + derived tones).
 export const colors = {
-  bg: "#101214",
-  brand: "#D14715",
-  text: "#F8FAFC",
+  bg: "#121618",
+  surface: "#1b2124",
+  brand: "#d14715",
+  text: "#ffffff",
+  textDim: "#c1c5c7",
+  textMuted: "#8e9396",
 };
 
 export const imageBackgroundStyle = {
   backgroundColor: colors.bg,
-  backgroundImage:
-    "url(\"data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 55.5H56M55.5 0V56' stroke='%2322272F' stroke-width='1'/%3E%3C/svg%3E\")",
-  backgroundSize: "56px 56px",
 };
 
 type FontAsset =
@@ -71,9 +71,34 @@ export async function renderImage(
   return resvg.render().asPng();
 }
 
+const PUBLIC_DIR_CANDIDATES = [
+  typeof import.meta.dirname === "string"
+    ? join(import.meta.dirname, "..", "..", "public")
+    : null,
+  join(process.cwd(), "public"),
+].filter((dir): dir is string => dir !== null);
+
+const publicAssetCache = new Map<string, string>();
+
+function readPublicPngDataUri(filename: string): string {
+  const cached = publicAssetCache.get(filename);
+  if (cached) return cached;
+  const imgPath = PUBLIC_DIR_CANDIDATES.map((dir) => join(dir, filename)).find(existsSync);
+  if (!imgPath) {
+    throw new Error(
+      `Missing public image ${filename}; looked in: ${PUBLIC_DIR_CANDIDATES.join(", ")}`
+    );
+  }
+  const uri = `data:image/png;base64,${readFileSync(imgPath).toString("base64")}`;
+  publicAssetCache.set(filename, uri);
+  return uri;
+}
+
 export function trayIconBase64(variant: "full" | "alert" = "full"): string {
   const filename = variant === "alert" ? "better-resource-monitor-alert.png" : "better-resource-monitor-storage.png";
-  const imgPath = join(process.cwd(), "public", filename);
-  const buf = readFileSync(imgPath);
-  return `data:image/png;base64,${buf.toString("base64")}`;
+  return readPublicPngDataUri(filename);
+}
+
+export function appIconBase64(): string {
+  return readPublicPngDataUri("icon.png");
 }

@@ -14,7 +14,7 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      theme: 'monokai',
+      theme: 'css-variables',
     },
   },
   site: 'https://better-resource-monitor.alexpedersen.dev',

@@ -37,8 +37,14 @@ const badgeIcons = {
 const WIDTH = 1080;
 const HEIGHT = 260;
 const ICON_SIZE = 128;
-const BORDER = 6;
-const RADIUS = 26;
+
+const COLORS = {
+  primaryFill: "#d14715",
+  primarySubText: "rgba(255, 255, 255, 0.86)",
+  secondaryFill: "#1b2124",
+  secondarySubText: "#c1c5c7",
+  ink: "#ffffff",
+};
 
 const FONT_DIR = join(ROOT, "src", "assets", "fonts");
 
@@ -48,13 +54,17 @@ function readFontAsset(filename) {
 
 async function loadFonts() {
   return [
+    { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Regular.ttf"), weight: 400, style: "normal" },
     { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Bold.ttf"), weight: 700, style: "normal" },
     { name: "Noto Sans SC", data: readFontAsset("NotoSansSC-Bold.ttf"), weight: 700, style: "normal", lang: "zh-CN" },
   ];
 }
 
 function buildElement(badge, locale) {
-  const bottomFontSize = badge.name === "appstore" ? 64 : 80;
+  const isPrimary = badge.name === "appstore";
+  const bottomFontSize = isPrimary ? 64 : 80;
+  const backgroundColor = isPrimary ? COLORS.primaryFill : COLORS.secondaryFill;
+  const subTextColor = isPrimary ? COLORS.primarySubText : COLORS.secondarySubText;
 
   return {
     type: "div",
@@ -66,9 +76,8 @@ function buildElement(badge, locale) {
         display: "flex",
         alignItems: "center",
         fontFamily: locale === "zh-cn" ? "Noto Sans SC, JetBrains Mono" : "JetBrains Mono",
-        backgroundColor: "#000",
-        border: `${BORDER}px solid #fff`,
-        borderRadius: RADIUS,
+        backgroundColor,
+        borderRadius: 0,
         padding: "0 56px",
         gap: 40,
       },
@@ -81,12 +90,20 @@ function buildElement(badge, locale) {
             children: [
               {
                 type: "div",
-                props: { style: { fontSize: 48, fontWeight: 700, color: "#fff", lineHeight: 1.3 }, children: badge.topText },
+                props: {
+                  style: {
+                    fontSize: 42,
+                    fontWeight: locale === "zh-cn" ? 700 : 400,
+                    color: subTextColor,
+                    lineHeight: 1.3,
+                  },
+                  children: badge.topText,
+                },
               },
               {
                 type: "div",
                 props: {
-                  style: { fontSize: bottomFontSize, fontWeight: 700, color: "#fff", lineHeight: 1.3, whiteSpace: "nowrap" },
+                  style: { fontSize: bottomFontSize, fontWeight: 700, color: COLORS.ink, lineHeight: 1.3, whiteSpace: "nowrap" },
                   children: badge.bottomText,
                 },
               },

@@ -1,6 +1,6 @@
 cask "better-resource-monitor" do
-  version "1.1.11"
-  sha256 "94897b157ef55f16d4799686a6d92820b918a9cae7e6113d012ea3eb69488ec8"
+  version "1.1.12"
+  sha256 "c662c3b5befe32d270ea7cce57ed7f76eb18831a8d99220e2098f16ed5924479"
 
   url "https://github.com/alexx855/better-resource-monitor/releases/download/v#{version}/Better-Resource-Monitor-#{version}-macOS-universal.zip"
   name "Better Resource Monitor"

@@ -1,7 +1,10 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor-storage.png" alt="Better Resource Monitor" width="1039" height="86">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
 </p>
 
+<p align="center">
+  <img src="https://better-resource-monitor.alexpedersen.dev/icon.png" alt="Better Resource Monitor" width="84" height="84">
+</p>
 
 <h1 align="center">Better Resource Monitor</h1>
 
@@ -21,13 +24,19 @@
 
 <!-- README-LANG-END -->
 
-
 <p align="center">
   <a href="https://apps.apple.com/app/better-resource-monitor/id6758237306" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/appstore-es.webp" alt="Descargar en la Mac App Store" width="270" height="65"></a>
   <a href="https://github.com/alexx855/better-resource-monitor/releases" target="_blank"><img src="https://better-resource-monitor.alexpedersen.dev/badges/macos-es.webp" alt="Descargar macOS en GitHub Releases" width="270" height="65"></a>
 </p>
 
-## Por qué
+<p align="center">
+  <a href="#pensado-para-el-monitoreo-diario">Resumen</a> <span>•</span>
+  <a href="#alertas">Alertas</a> <span>•</span>
+  <a href="#instalación">Instalación</a> <span>•</span>
+  <a href="#comparación">Comparación</a>
+</p>
+
+## Pensado para el monitoreo diario
 
 Better Resource Monitor es para quienes solo quieren una forma rápida y discreta de vigilar su Mac.
 
