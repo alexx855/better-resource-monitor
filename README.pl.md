@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Odczyty na pasku menu Maca podczas codziennej pracy. Wskaźnik zmienia kolor na pomarańczowy przy dużym obciążeniu CPU podczas eksportu filmu, a później ponownie, gdy na dysku zostaje 9,6 GB wolnego miejsca." width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Na pasku menu Maca widać pobieranie danych, a następnie dwa pomarańczowe ostrzeżenia o dużym obciążeniu CPU i o małej ilości wolnego miejsca." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Monitoruj CPU, pamięć, dysk, GPU i sieć z paska menu swojego Maca.</strong>
+  <strong>Użycie CPU, pamięci i GPU, prędkość sieci i wolne miejsce na dysku na pasku menu Maca.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -34,17 +34,19 @@
 </p>
 
 <p align="center">
-  <a href="#stworzony-do-codziennego-monitorowania">Przegląd</a> <span>•</span>
+  <a href="#dlaczego-mam-te-dane-zawsze-pod-ręką">Przegląd</a> <span>•</span>
   <a href="#alerty">Alerty</a> <span>•</span>
   <a href="#instalacja">Instalacja</a> <span>•</span>
   <a href="#porównanie">Porównanie</a>
 </p>
 
-## Stworzony do codziennego monitorowania
+## Dlaczego mam te dane zawsze pod ręką
 
-Gdy masz otwartych kilkanaście kart w przeglądarce, wystarczy jedno spojrzenie na pasek menu, żeby sprawdzić, ile pamięci zużywa Mac. Podczas eksportu filmu możesz obserwować obciążenie CPU i GPU, a przy wysyłaniu dużego pliku sprawdzić prędkość przesyłania danych.
+Miałem dość tego, że o braku miejsca na Macu dowiadywałem się dopiero w połowie kompilacji. Po pracy z agentami AI na dysku zostawały stare drzewa robocze Gita i kopie plików z kompilacji. Teraz widzę wolne miejsce na pasku menu. Gdy zostaje mniej niż **10 GB**, odczyt zmienia kolor na pomarańczowy.
 
-Po pracy z agentami AI na dysku zostają drzewa robocze Gita i kopie plików z kompilacji. Sprawdzam więc, ile mam miejsca na kolejną kompilację. Po włączeniu opcji **Pokaż dysk** i **Pokaż kolory ostrzeżeń** wskaźnik zmieni kolor na pomarańczowy, gdy zostanie mniej niż **10 GB** wolnego miejsca.
+- **Za dwie minuty zaczyna się wideorozmowa.** Jeśli Mac pobiera dane z prędkością 24 MB/s, sprawdź, czy możesz wstrzymać pobieranie aktualizacji.
+- **Eksport filmu już się zakończył.** Obciążenie CPU nadal wynosi 94%? Otwórz Monitor aktywności i sprawdź, który proces zajmuje procesor.
+- **Film zajmuje 12 GB, a na dysku masz 9,6 GB wolnego miejsca.** Przed kopiowaniem wybierz zewnętrzny dysk SSD w menu **Dysk** i sprawdź, czy film się na nim zmieści.
 
 ## Najczęściej zadawane pytania
 

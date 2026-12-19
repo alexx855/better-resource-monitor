@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Mac menu bar readings during everyday use. The display turns orange for high CPU usage during a video export, then again when free disk space drops to 9.6 GB." width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="The Mac menu bar shows a download, then two separate orange warnings for high CPU usage and low disk space." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Monitor CPU, memory, storage, GPU, and network from your Mac menu bar.</strong>
+  <strong>CPU, memory, GPU, network speeds and free disk space in your Mac menu bar.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -34,17 +34,19 @@
 </p>
 
 <p align="center">
-  <a href="#built-for-everyday-monitoring">Overview</a> <span>•</span>
+  <a href="#why-i-keep-it-running">Overview</a> <span>•</span>
   <a href="#alerts">Alerts</a> <span>•</span>
   <a href="#installation">Installation</a> <span>•</span>
   <a href="#comparison">Comparison</a>
 </p>
 
-## Built for everyday monitoring
+## Why I keep it running
 
-With a dozen browser tabs open, you can see how much memory your Mac is using at a glance. Watch CPU and GPU usage while exporting a video, or check your upload speed while sharing a large file.
+I got tired of finding out my Mac was out of space halfway through a build. Old Git worktrees and duplicate builds from my coding agents were piling up. Now I can see what’s left in the menu bar, with an orange warning below **10 GB**.
 
-My coding agents leave behind Git worktrees and duplicate builds, so I watch free disk space to catch problems before a build fails. With **Show storage** and **Show warning colors** on, the readings turn orange when less than **10 GB** is free.
+- **Two minutes to your next call.** If your Mac is downloading 24 MB/s, check whether you can pause a background update.
+- **The video just finished exporting.** Still at 94% CPU? Open Activity Monitor to find the process keeping it busy.
+- **A 12 GB video and 9.6 GB free.** Check your external SSD under **Storage disk** before you start copying.
 
 ## Frequently asked questions
 

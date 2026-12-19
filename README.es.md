@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Lecturas de la barra de menús del Mac durante el uso diario. El indicador se vuelve naranja por el alto uso de CPU al exportar un vídeo y, más tarde, cuando quedan 9,6 GB libres en el disco." width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="La barra de menús muestra una descarga y dos avisos en naranja, primero por el uso de CPU y después por el poco espacio libre." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Supervisa CPU, memoria, almacenamiento, GPU y red desde la barra de menús de tu Mac.</strong>
+  <strong>CPU, memoria, GPU, velocidad de red y espacio libre en la barra de menús de tu Mac.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -34,17 +34,19 @@
 </p>
 
 <p align="center">
-  <a href="#pensado-para-el-monitoreo-diario">Resumen</a> <span>•</span>
+  <a href="#por-qué-lo-tengo-siempre-a-la-vista">Resumen</a> <span>•</span>
   <a href="#alertas">Alertas</a> <span>•</span>
   <a href="#instalación">Instalación</a> <span>•</span>
   <a href="#comparación">Comparación</a>
 </p>
 
-## Pensado para el monitoreo diario
+## Por qué lo tengo siempre a la vista
 
-Con una docena de pestañas abiertas en el navegador, puedes ver de un vistazo cuánta memoria usa tu Mac. También puedes seguir el uso de CPU y GPU mientras exportas un vídeo o comprobar la velocidad de subida al compartir un archivo grande.
+Me cansé de enterarme de que el disco estaba lleno a mitad de una compilación. Los agentes que uso para programar iban dejando worktrees de Git y compilaciones duplicadas en el Mac. Ahora veo cuánto espacio me queda en la barra de menús. Por debajo de **10 GB**, la cifra se vuelve naranja.
 
-Los agentes que uso para programar dejan worktrees de Git y compilaciones duplicadas en mi Mac. Por eso vigilo el espacio libre antes de cada compilación. Con **Mostrar almacenamiento** y **Mostrar colores de advertencia** activados, el indicador se vuelve naranja cuando quedan menos de **10 GB** libres.
+- **Tu videollamada empieza en dos minutos.** Si el Mac está descargando a 24 MB/s, comprueba si hay alguna actualización que puedas pausar.
+- **Ya terminó la exportación del vídeo.** ¿La CPU sigue al 94 %? Abre el Monitor de Actividad para ver qué proceso la está usando.
+- **El vídeo pesa 12 GB y te quedan 9,6 GB libres.** Antes de copiarlo, elige tu SSD externo en **Disco de almacenamiento** para ver si cabe.
 
 ## Preguntas frecuentes
 

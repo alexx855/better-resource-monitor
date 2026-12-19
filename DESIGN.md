@@ -127,7 +127,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Home page sections**
   1. **Persistent macOS Topbar (`header.site-topbar`)**: Full-width `#1b2124` bar at `y = 0` rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
   2. **Hero Stage**: Full-width title/icon lockup (`.hero-brand` with Signal Orange rounded `icon.png` sized `calc(1lh + 1cap)` flush against `<h1>` + full-width tagline) beside right-aligned download badges, with `.hero-star-note` placed directly below the tagline on desktop (`>= 960px`) via CSS Grid `display: contents` on `.hero-actions` and below the download badges on mobile (`< 960px`).
-  3. **Built for everyday monitoring**: Full-width global `<h2>` (`margin-block-end: var(--space-5)`), `.lead-copy`, and body prose.
+  3. **Why I keep it running**: Full-width global `<h2>` (`margin-block-end: var(--space-5)`), `.lead-copy`, and body prose.
   4. **Installation** places Homebrew and source build commands in full-width `.code-panel` blocks with copy buttons.
   5. **Common questions** covers the app and its alerts in a two-column disclosure grid.
   6. **Comparison links** point to the localized pages that contain the tables and competitor FAQs.

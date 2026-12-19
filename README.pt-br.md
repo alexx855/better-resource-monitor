@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Leituras na barra de menus do Mac durante o uso diário. O indicador fica laranja pelo alto uso da CPU ao exportar um vídeo e volta a ficar laranja quando restam 9,6 GB livres em disco." width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="A barra de menus mostra um download e dois avisos em laranja, primeiro pelo uso alto da CPU e depois pelo pouco espaço em disco." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Monitore CPU, memória, armazenamento, GPU e rede pela barra de menus do Mac.</strong>
+  <strong>CPU, memória, GPU, velocidade da rede e espaço livre na barra de menus do Mac.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -34,17 +34,19 @@
 </p>
 
 <p align="center">
-  <a href="#feito-para-o-monitoramento-diário">Visão geral</a> <span>•</span>
+  <a href="#por-que-deixo-esses-dados-à-vista">Visão geral</a> <span>•</span>
   <a href="#alertas">Alertas</a> <span>•</span>
   <a href="#instalação">Instalação</a> <span>•</span>
   <a href="#comparação">Comparação</a>
 </p>
 
-## Feito para o monitoramento diário
+## Por que deixo esses dados à vista
 
-Com uma dúzia de abas abertas no navegador, basta olhar para a barra de menus para ver quanta memória o Mac está usando. Você também pode acompanhar o uso da CPU e da GPU ao exportar um vídeo ou conferir a velocidade de upload ao compartilhar um arquivo grande.
+Cansei de descobrir no meio de um build que o disco do Mac estava cheio. Os agentes que uso para programar deixavam worktrees antigos do Git e builds duplicados. Agora vejo o espaço livre na barra de menus. Quando restam menos de **10 GB**, o indicador fica laranja.
 
-Os agentes que uso para programar deixam worktrees do Git e builds duplicados no meu Mac. Por isso, fico de olho no espaço livre antes do próximo build. Com **Mostrar armazenamento** e **Mostrar cores de aviso** ativados, o indicador fica laranja quando restam menos de **10 GB** livres.
+- **Sua videochamada começa em dois minutos.** Se o Mac está baixando dados a 24 MB/s, veja se há alguma atualização que dá para pausar.
+- **O vídeo já terminou de exportar.** A CPU continua em 94%? Abra o Monitor de Atividade para ver qual processo está usando a CPU.
+- **O vídeo tem 12 GB e só restam 9,6 GB livres.** Antes de copiar, selecione o SSD externo em **Disco de armazenamento** para ver se há espaço suficiente.
 
 ## Perguntas frequentes
 

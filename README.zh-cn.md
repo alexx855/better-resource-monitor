@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Mac 菜单栏显示日常使用时的各项读数。导出视频时，CPU 占用率过高，指示器变成橙色。随后磁盘可用空间降至 9.6 GB，指示器再次变成橙色。" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Mac 菜单栏先显示下载速度，随后分别因 CPU 使用率过高和磁盘空间不足显示橙色警告。" width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>在 Mac 菜单栏查看 CPU、内存、存储、GPU 和网络使用情况。</strong>
+  <strong>在 Mac 菜单栏查看 CPU、内存和 GPU 使用率、实时网速及磁盘剩余空间。</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -34,17 +34,19 @@
 </p>
 
 <p align="center">
-  <a href="#为日常监控而打造">简介</a> <span>•</span>
+  <a href="#为什么我一直开着它">简介</a> <span>•</span>
   <a href="#警告">警告</a> <span>•</span>
   <a href="#安装">安装</a> <span>•</span>
   <a href="#对比">对比</a>
 </p>
 
-## 为日常监控而打造
+## 为什么我一直开着它
 
-浏览器里开了十几个标签页时，看一眼菜单栏就知道 Mac 用了多少内存。导出视频时可以查看 CPU 和 GPU 占用率，分享大文件时也能随时查看上传速度。
+我受够了每次构建到一半才发现 Mac 磁盘满了。编程助手留下的旧 Git 工作树和重复的构建产物越积越多。现在，我能直接在菜单栏看到剩余空间。可用空间不足 **10 GB** 时，读数就会变成橙色。
 
-我自己常看磁盘剩余空间。编程助手会留下闲置的 Git 工作树和重复的构建产物，我想在构建失败前就知道空间快用完了。开启**显示存储空间**和**显示警告颜色**后，当磁盘可用空间不足 **10 GB** 时，菜单栏中的读数会变成橙色。
+- **再过两分钟就要开视频会议了。** 如果 Mac 正以 24 MB/s 的速度下载数据，看看有没有可以暂停的后台更新。
+- **视频已经导出完了。** CPU 使用率还在 94%？打开“活动监视器”，看看是哪个进程在占用 CPU。
+- **视频有 12 GB，磁盘只剩 9.6 GB。** 复制前，在“**存储磁盘**”中选择外接 SSD，看看空间够不够。
 
 ## 常见问题
 
