@@ -11,6 +11,16 @@ run-name: TestFlight ${{ inputs.source_ref || 'main' }} ${{ inputs.build_number 
 # `main` and treats the downloaded artifact strictly as data to sign.
 
 on:
+  workflow_call:
+    inputs:
+      release_sha:
+        required: true
+        type: string
+    outputs:
+      build_number:
+        value: ${{ jobs.resolve.outputs.build_number }}
+      build_id:
+        value: ${{ jobs.sign-upload.outputs.build_id }}
   workflow_dispatch:
     inputs:
       build_number:
@@ -56,6 +66,7 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
           INPUT_SOURCE_REF: ${{ inputs.source_ref }}
           INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
         run: bash scripts/resolve-testflight-source.sh
@@ -142,6 +153,8 @@ jobs:
     needs: [resolve, build]
     runs-on: macos-15
     environment: testflight
+    outputs:
+      build_id: ${{ steps.verify.outputs.build_id }}
 
     # Security invariant: this job never checks out or executes source_ref
     # code. It runs trusted scripts from main against the downloaded artifact,
@@ -225,6 +238,7 @@ jobs:
             "$PROVISION_PROFILE_PATH"
 
       - name: Verify TestFlight processing and internal availability
+        id: verify
         env:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}

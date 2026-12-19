@@ -7,7 +7,12 @@ if [ "$GITHUB_REF" != refs/heads/main ]; then
   exit 1
 fi
 source_ref="${INPUT_SOURCE_REF:-main}"
-if [[ "$source_ref" =~ ^refs/pull/([1-9][0-9]*)/head$ ]]; then
+if [[ -n "${RELEASE_SHA:-}" ]]; then
+  # Only the reusable workflow takes a pinned post-merge commit.
+  [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+  sha="$(gh api "repos/$GITHUB_REPOSITORY/compare/${RELEASE_SHA}...main" --jq .merge_base_commit.sha)"
+  [[ "$sha" == "$RELEASE_SHA" ]] || { echo "Release commit is not on main" >&2; exit 1; }
+elif [[ "$source_ref" =~ ^refs/pull/([1-9][0-9]*)/head$ ]]; then
   source_pr="${BASH_REMATCH[1]}"
   # Resolve from GitHub on a trusted runner, never from the build runner.
   pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${source_pr}")"

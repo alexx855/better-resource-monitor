@@ -12,14 +12,14 @@ const cask = "Casks/better-resource-monitor.rb";
 const branch = "chore/homebrew-v1.1.11";
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 
-test("only successful direct uploads on main can start a Homebrew PR", () => {
-  const workflow = readFileSync(new URL("../.github/workflows/direct-download.yml", import.meta.url), "utf8");
-  const [upload, update] = workflow.split("\n  update-homebrew:");
-  assert.match(upload, /gh release upload[^]*--clobber\s+echo "zip_sha256=/);
-  assert.match(update, /needs: upload-direct-download-release\s+if: github.ref == 'refs\/heads\/main' && inputs.upload_to_release/);
-  assert.match(update, /ref: main/);
-  assert.match(update, /needs\.upload-direct-download-release\.outputs\.zip_sha256/);
-  assert.doesNotMatch(update, /secrets\.|actions: write/);
+test("only the post-Apple gate supplies Homebrew with the verified ZIP digest", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8");
+  assert.match(workflow, /needs: verify\s+if: needs.verify.outputs.tag != ''/);
+  assert.match(workflow, /needs\.verify\.outputs\.zip_sha256/);
+  assert.match(workflow, /run: bash scripts\/update-homebrew-cask.sh/);
+  const direct = readFileSync(new URL("../.github/workflows/direct-download.yml", import.meta.url), "utf8");
+  assert.match(direct, /\.isDraft and \.targetCommitish == \$sha/);
+  assert.doesNotMatch(direct, /update-homebrew/);
 });
 
 // Use a real local bare origin and a stub gh. Every attempt gets a fresh checkout.
@@ -33,6 +33,12 @@ function fixture(t, current = "1.1.9", digest = hash("old")) {
   mkdirSync(join(root, "src-tauri"));
   writeFileSync(join(root, "src-tauri/tauri.conf.json"), '{"version":"1.1.11"}');
   writeFileSync(join(root, cask), `cask "test" do\n  version "${current}"\n  sha256 "${digest}"\nend\n`);
+  mkdirSync(join(root, "scripts"));
+  writeFileSync(join(root, "scripts/merge-release-pr.sh"), `set -eu
+test "$3" = "$(git rev-parse HEAD)"
+test -z "\${FAIL_CI:-}"
+git push origin HEAD:main
+`);
   git("add", ".");
   git("-c", "user.name=Fixture", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-m", "fixture");
   git("clone", "--bare", ".", origin);
@@ -43,6 +49,8 @@ case "$1 $2" in
   "release download") printf '%s' "$DOWNLOAD" ;;
   "pr list") if [[ -f "$ROOT/pr" ]]; then echo "existing"; fi ;;
   "pr create") test -z "\${FAIL_CREATE:-}"; test ! -f "$ROOT/pr"; echo "$*" > "$ROOT/pr" ;;
+  "pr view") printf '{"number":17,"headRefOid":"%s","isDraft":true}' "$(git rev-parse HEAD)" ;;
+  "pr ready") test "$3" = "17" ;;
   *) exit 1 ;;
 esac
 `, { mode: 0o755 });
@@ -70,6 +78,7 @@ test("a verified upgrade, retry and republished ZIP share one draft PR", (t) => 
   const f = fixture(t);
   assert.throws(() => f.run({ FAIL_CREATE: "1" }));
   assert.ok(f.proposed().includes(hash("published")));
+  assert.throws(() => f.run({ FAIL_CI: "1" }));
   f.run();
   assert.match(f.pr(), /pr create --draft --base main --head chore\/homebrew-v1\.1\.11/);
   assert.equal(f.proposed(), `cask "test" do\n  version "1.1.11"\n  sha256 "${hash("published")}"\nend\n`);

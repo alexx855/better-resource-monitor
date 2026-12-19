@@ -1,20 +1,26 @@
 name: Direct Download
 
-# Builds signed and notarized macOS artifacts for a tagged release, then
-# optionally uploads them to the matching GitHub Release.
-
+# Standalone tag builds are artifacts only. Only Release may populate its draft.
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      release_sha:
+        required: true
+        type: string
+    outputs:
+      zip_sha256:
+        value: ${{ jobs.upload-direct-download-release.outputs.zip_sha256 }}
+      dmg_sha256:
+        value: ${{ jobs.upload-direct-download-release.outputs.dmg_sha256 }}
   workflow_dispatch:
     inputs:
       tag:
         description: 'Release tag to build, for example v1.1.4'
         required: true
         type: string
-      upload_to_release:
-        description: 'Upload artifacts to the existing GitHub Release'
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   contents: read
@@ -42,7 +48,7 @@ jobs:
       - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.release_sha || inputs.tag }}
           path: source
           persist-credentials: false
 
@@ -118,11 +124,11 @@ jobs:
             ${{ steps.package.outputs.zip_path }}
           if-no-files-found: error
           # Release assets are permanent; standalone builds remain downloadable for a week.
-          retention-days: ${{ inputs.upload_to_release && 1 || 7 }}
+          retention-days: ${{ inputs.release_sha && 1 || 7 }}
 
   upload-direct-download-release:
     name: Upload direct-download artifacts to release
-    if: ${{ inputs.upload_to_release }}
+    if: github.ref == 'refs/heads/main' && inputs.release_sha != ''
     needs: build-direct-download
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -130,6 +136,7 @@ jobs:
       contents: write
     outputs:
       zip_sha256: ${{ steps.upload.outputs.zip_sha256 }}
+      dmg_sha256: ${{ steps.upload.outputs.dmg_sha256 }}
 
     steps:
       - name: Download direct-download workflow artifacts
@@ -143,6 +150,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
@@ -151,33 +159,11 @@ jobs:
           test -f "$DMG_PATH"
           test -f "$ZIP_PATH"
 
-          gh release view "$RELEASE_TAG"
+          gh release view "$RELEASE_TAG" --json isDraft,targetCommitish |
+            jq -e --arg sha "$RELEASE_SHA" '.isDraft and .targetCommitish == $sha'
+          echo "dmg_sha256=$(sha256sum "$DMG_PATH" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           gh release upload "$RELEASE_TAG" \
             "$DMG_PATH#Better Resource Monitor ${RELEASE_TAG} macOS universal.dmg" \
             "$ZIP_PATH#Better Resource Monitor ${RELEASE_TAG} macOS universal.zip" \
             --clobber
           echo "zip_sha256=$(sha256sum "$ZIP_PATH" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-
-  update-homebrew:
-    name: Propose verified Homebrew cask update
-    needs: upload-direct-download-release
-    if: github.ref == 'refs/heads/main' && inputs.upload_to_release
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Checkout trusted workflow tooling and prior cask branches
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: Verify published ZIP and open a draft PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.tag }}
-          ZIP_SHA256: ${{ needs.upload-direct-download-release.outputs.zip_sha256 }}
-        run: bash scripts/update-homebrew-cask.sh
