@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Na pasku menu Maca widać pobieranie danych, a następnie dwa pomarańczowe ostrzeżenia o dużym obciążeniu CPU i o małej ilości wolnego miejsca." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Monitoruj CPU, pamięć, dysk, GPU i sieć z paska menu swojego Maca.</strong>
+  <strong>Użycie CPU, pamięci i GPU, prędkość sieci i wolne miejsce na dysku na pasku menu Maca.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -30,43 +30,37 @@
 </p>
 
 <p align="center">
-  <a href="#stworzony-do-codziennego-monitorowania">Przegląd</a> <span>•</span>
+  <a href="https://github.com/alexx855/better-resource-monitor">Daj gwiazdkę na GitHubie</a>
+</p>
+
+<p align="center">
+  <a href="#dlaczego-mam-te-dane-zawsze-pod-ręką">Przegląd</a> <span>•</span>
   <a href="#alerty">Alerty</a> <span>•</span>
   <a href="#instalacja">Instalacja</a> <span>•</span>
   <a href="#porównanie">Porównanie</a>
 </p>
 
-## Stworzony do codziennego monitorowania
+## Dlaczego mam te dane zawsze pod ręką
 
-Better Resource Monitor jest dla osób, które chcą po prostu szybko i bez zbędnego szumu mieć oko na swojego Maca.
+Miałem dość tego, że o braku miejsca na Macu dowiadywałem się dopiero w połowie kompilacji. Po pracy z agentami AI na dysku zostawały stare drzewa robocze Gita i kopie plików z kompilacji. Teraz widzę wolne miejsce na pasku menu. Gdy zostaje mniej niż **10 GB**, odczyt zmienia kolor na pomarańczowy.
 
-Pokazuje użycie CPU, pamięci, dysku, GPU i sieci bezpośrednio na pasku menu, dzięki czemu zauważysz nietypowe obciążenie bez przerywania pracy i bez otwierania Monitora aktywności.
+- **Za dwie minuty zaczyna się wideorozmowa.** Jeśli Mac pobiera dane z prędkością 24 MB/s, sprawdź, czy możesz wstrzymać pobieranie aktualizacji.
+- **Eksport filmu już się zakończył.** Obciążenie CPU nadal wynosi 94%? Otwórz Monitor aktywności i sprawdź, który proces zajmuje procesor.
+- **Film zajmuje 12 GB, a na dysku masz 9,6 GB wolnego miejsca.** Przed kopiowaniem wybierz zewnętrzny dysk SSD w menu **Dysk** i sprawdź, czy film się na nim zmieści.
 
-Jeśli szukasz alternatywy dla iStat Menus, to dobre miejsce: lekki monitor codziennych wskaźników, z niskim narzutem i bez telemetrii.
+## Najczęściej zadawane pytania
 
-## Dla kogo
+### Czy aplikacja jest darmowa?
 
-Wybierz Better Resource Monitor, jeśli chcesz lekkiego monitora na pasku menu Maca, który na co dzień szybko pokaże użycie CPU, pamięci, dysku, GPU i sieci. Jest darmowy, ma otwarty kod źródłowy, działa w piaskownicy (sandbox) i offline, a do tego nie wymaga hasła administratora ani pomocnika z uprawnieniami roota. Działa na Macach z procesorami Intel i Apple Silicon z systemem macOS 13 lub nowszym.
+Tak. Better Resource Monitor jest darmowy, a jego kod źródłowy jest dostępny na licencji MIT. Wersja z Mac App Store i wersja pobrana bezpośrednio mają te same funkcje monitorowania. Różnią się sposobem aktualizacji.
 
-Wybierz Stats lub iStat Menus, jeśli potrzebujesz danych o wentylatorach, temperaturach i baterii, szczegółowej historii czujników lub szerszej kontroli nad sprzętem. Better Resource Monitor celowo skupia się na podstawowych wskaźnikach, które sprawdza się codziennie.
+### Czy aplikacja wysyła telemetrię lub zbiera dane o użytkowaniu?
 
-## FAQ: alternatywa dla iStat Menus
+Nie. Aplikacja działa offline, a odczyty pozostają na Twoim Macu.
 
-### Czy Better Resource Monitor może zastąpić iStat Menus?
+### Jak aplikacja wpływa na czas pracy na baterii?
 
-Tak, jeśli zależy Ci na widoczności i codziennej stabilności. iStat Menus świetnie sprawdza się przy dogłębnej kontroli systemu; Better Resource Monitor służy do tego, by najważniejsze liczby były czytelne przez cały dzień przy mniejszej konfiguracji.
-
-### Czy jest darmowy?
-
-Tak. Better Resource Monitor jest darmowy i udostępniony na licencji MIT. Obie dystrybucje mają te same funkcje monitorowania; różnią się sposobem aktualizacji.
-
-### Czy wysyła telemetrię lub zbiera dane o użyciu?
-
-Nie. Better Resource Monitor nie wykonuje żadnych żądań sieciowych. Nie wysyła żadnej analityki ani telemetrii.
-
-### Czy nie obciąża baterii?
-
-Nie. Został zaprojektowany tak, by działać w tle przy bardzo niskim wpływie na system i pozostać użyteczny podczas codziennej pracy.
+Aplikację zaprojektowano tak, by zużywała niewiele zasobów w tle. Wpływ na czas pracy na baterii zależy od modelu Maca i innych uruchomionych programów.
 
 ## Alerty
 
@@ -111,37 +105,9 @@ Informacje o rozwoju i weryfikacji znajdziesz w [przewodniku dla współtwórcó
 
 ## Porównanie
 
-Na szybki start:
-
 - [Better Resource Monitor vs iStat Menus](https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-istat-menus/)
 - [Better Resource Monitor vs Stats](https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-stats/)
 - [Better Resource Monitor vs Eul](https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-eul/)
-
-<table>
-  <thead>
-    <tr>
-      <th width="20%">Funkcja</th>
-      <th width="20%">Better Resource Monitor</th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-stats/">Stats</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-eul/">Eul</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/pl/comparison/vs-istat-menus/">iStat Menus</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Mac App Store</th><td align="center">Tak (pełne funkcje)</td><td align="center">Nie</td><td align="center">Ograniczone</td><td align="center">Ograniczone</td></tr>
-    <tr><th scope="row">Hasło administratora / uprawnienia</th><td align="center">Brak (sandbox)</td><td align="center">Wymaga pomocnika z uprawnieniami roota</td><td align="center">Brak</td><td align="center">Wymaga pomocnika z uprawnieniami roota</td></tr>
-    <tr><th scope="row">Stabilność API GPU</th><td align="center">Publiczne API</td><td align="center">Prywatne API</td><td align="center">Prywatne API</td><td align="center">Własnościowe</td></tr>
-    <tr><th scope="row">Zużycie pamięci</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">Rozmiar aplikacji</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
-    <tr><th scope="row">Prywatność/telemetria</th><td align="center">100% offline</td><td align="center">Offline</td><td align="center">Offline</td><td align="center">Analityka</td></tr>
-    <tr><th scope="row">Status</th><td align="center">Aktywny</td><td align="center">Aktywny</td><td align="center">Nierozwijany</td><td align="center">Aktywny</td></tr>
-    <tr><th scope="row">Język</th><td align="center">Rust</td><td align="center">Swift / C++</td><td align="center">Swift</td><td align="center">Obj-C / Swift</td></tr>
-    <tr><th scope="row">Cena</th><td align="center">Za darmo</td><td align="center">Za darmo</td><td align="center">Za darmo</td><td align="center">$14.99</td></tr>
-    <tr><th scope="row">Licencja</th><td align="center">MIT</td><td align="center">MIT</td><td align="center">MIT</td><td align="center">Własnościowa</td></tr>
-  </tbody>
-</table>
-
-> Dane innych aplikacji to przybliżone szacunki. Wyniki mogą się różnić.
 
 ## Podziękowania
 

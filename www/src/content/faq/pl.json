@@ -6,16 +6,6 @@
       "answer": "To darmowa aplikacja typu open source na pasek menu, która pokazuje użycie CPU, pamięci, dysku, GPU i sieci w systemie macOS. Jest napisana w Ruście."
     },
     {
-      "id": "best-fit",
-      "question": "Dla kogo jest Better Resource Monitor?",
-      "answer": "Dla użytkowników Maca, którzy chcą lekkiego, zawsze widocznego podglądu użycia CPU, pamięci, dysku, GPU i sieci na pasku menu, bez próśb o hasło administratora i bez telemetrii. Działa na Macach z procesorami Intel i Apple Silicon z systemem macOS 13 lub nowszym."
-    },
-    {
-      "id": "not-best-fit",
-      "question": "Kto powinien wybrać bardziej rozbudowany monitor systemu?",
-      "answer": "Wybierz Stats lub iStat Menus, jeśli potrzebujesz danych o wentylatorach, temperaturach i baterii, szczegółowej historii czujników lub szerszej kontroli nad sprzętem. Better Resource Monitor celowo skupia się na podstawowych wskaźnikach sprawdzanych na co dzień."
-    },
-    {
       "id": "macos-support",
       "question": "Które wersje macOS są obsługiwane?",
       "answer": "Aplikacja działa na Macach z procesorami Intel i Apple Silicon z systemem macOS Ventura 13 lub nowszym."

@@ -6,16 +6,6 @@
       "answer": "A free, open-source menu bar app that shows CPU, memory, storage, GPU, and network usage on macOS. Written in Rust."
     },
     {
-      "id": "best-fit",
-      "question": "Who is Better Resource Monitor for?",
-      "answer": "Better Resource Monitor is for Apple Silicon and Intel Mac users who want an always-visible menu bar summary of CPU, memory, storage, GPU, and network usage. It runs on macOS 13 or later without admin prompts or telemetry."
-    },
-    {
-      "id": "not-best-fit",
-      "question": "Who should choose a deeper system monitor instead?",
-      "answer": "Choose Stats or iStat Menus if you need fan, temperature, battery, detailed sensor history, or broader hardware controls. Better Resource Monitor intentionally focuses on the core daily metrics."
-    },
-    {
       "id": "macos-support",
       "question": "Which macOS versions are supported?",
       "answer": "It works on Intel Macs and Apple Silicon Macs running macOS Ventura 13 or newer."

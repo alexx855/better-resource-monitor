@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Mac 菜单栏先显示下载速度，随后分别因 CPU 使用率过高和磁盘空间不足显示橙色警告。" width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>在 Mac 菜单栏查看 CPU、内存、存储、GPU 和网络使用情况。</strong>
+  <strong>在 Mac 菜单栏查看 CPU、内存和 GPU 使用率、实时网速及磁盘剩余空间。</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -30,45 +30,37 @@
 </p>
 
 <p align="center">
-  <a href="#为日常监控而打造">简介</a> <span>•</span>
+  <a href="https://github.com/alexx855/better-resource-monitor">在 GitHub 上给项目加星</a>
+</p>
+
+<p align="center">
+  <a href="#为什么我一直开着它">简介</a> <span>•</span>
   <a href="#警告">警告</a> <span>•</span>
   <a href="#安装">安装</a> <span>•</span>
   <a href="#对比">对比</a>
 </p>
 
-## 为日常监控而打造
+## 为什么我一直开着它
 
-Better Resource Monitor 适合那些只想用一种简单方式看看自己的 Mac 状态的人。
+我受够了每次构建到一半才发现 Mac 磁盘满了。编程助手留下的旧 Git 工作树和重复的构建产物越积越多。现在，我能直接在菜单栏看到剩余空间。可用空间不足 **10 GB** 时，读数就会变成橙色。
 
-它会把 CPU、内存、存储、GPU 和网络使用情况直接放在菜单栏里，让你不用打开活动监视器，也不用钻进系统工具，就能更快发现异常负载。
+- **再过两分钟就要开视频会议了。** 如果 Mac 正以 24 MB/s 的速度下载数据，看看有没有可以暂停的后台更新。
+- **视频已经导出完了。** CPU 使用率还在 94%？打开“活动监视器”，看看是哪个进程在占用 CPU。
+- **视频有 12 GB，磁盘只剩 9.6 GB。** 复制前，在“**存储磁盘**”中选择外接 SSD，看看空间够不够。
 
-它也被设计得足够轻量，这样监视器本身不会变成问题的一部分。
-
-如果你在寻找 iStat Menus 的替代方案，这里就是你的起点：轻量级日常监控，低开销且不带遥测。
-
-## 适合谁
-
-如果你想要一个轻量的 Mac 菜单栏监视器，每天快速查看 CPU、内存、存储、GPU 和网络使用情况，可以选择 Better Resource Monitor。它免费、开源、运行在沙盒中并且离线工作，不需要管理员密码或 root 辅助工具，支持 macOS 13 或更高版本的 Intel Mac 和 Apple Silicon Mac。
-
-如果你需要风扇、温度、电池、详细的传感器历史或更多硬件控制，请选择 Stats 或 iStat Menus。Better Resource Monitor 有意专注于日常最常查看的核心指标。
-
-## FAQ：iStat Menus 替代方案
-
-### Better Resource Monitor 能替代 iStat Menus 吗？
-
-可以，在你想要日常稳定可读监控时。iStat Menus 适合深度系统控制；Better Resource Monitor 更适合只关注 CPU、内存、存储、GPU 和网络等核心指标的轻量日常使用。
+## 常见问题
 
 ### 是否免费？
 
-是，Better Resource Monitor 免费且采用 MIT 许可证。两个版本包含相同的监控功能，但更新方式不同。
+是的。Better Resource Monitor 免费开源，采用 MIT 许可证。Mac App Store 版和直接下载版的监控功能相同，更新方式不同。
 
-### 会发送用户数据或遥测吗？
+### 会收集使用数据或发送遥测信息吗？
 
-不会。Better Resource Monitor 不发起任何网络请求，不采集分析，也不发送遥测。
+不会。应用可以离线运行，所有读数都保留在你的 Mac 上。
 
-### 会明显影响电池续航吗？
+### 对电池续航有什么影响？
 
-不会。它的目标是以很低的资源占用常驻后台，适合日常使用。
+应用在设计时就考虑了如何减少后台资源占用。实际耗电量取决于你的 Mac 机型和同时运行的其他程序。
 
 ## 警告
 
@@ -111,37 +103,9 @@ pnpm tauri build
 
 ## 对比
 
-快捷跳转：
-
 - [Better Resource Monitor 与 iStat Menus 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-istat-menus/)
 - [Better Resource Monitor 与 Stats 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-stats/)
 - [Better Resource Monitor 与 Eul 对比](https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-eul/)
-
-<table>
-  <thead>
-    <tr>
-      <th width="20%">功能</th>
-      <th width="20%">Better Resource Monitor</th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-stats/">Stats</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-eul/">Eul</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/zh-cn/comparison/vs-istat-menus/">iStat Menus</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Mac App Store</th><td align="center">是 (功能完整)</td><td align="center">否</td><td align="center">受限</td><td align="center">受限</td></tr>
-    <tr><th scope="row">管理员密码 / 权限</th><td align="center">无需 (沙盒)</td><td align="center">需要 root 辅助工具</td><td align="center">无需</td><td align="center">需要 root 辅助工具</td></tr>
-    <tr><th scope="row">GPU API 稳定性</th><td align="center">公开 API</td><td align="center">私有 API</td><td align="center">私有 API</td><td align="center">专有</td></tr>
-    <tr><th scope="row">内存占用</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">应用大小</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
-    <tr><th scope="row">隐私/遥测</th><td align="center">100% 离线</td><td align="center">离线</td><td align="center">离线</td><td align="center">包含分析</td></tr>
-    <tr><th scope="row">状态</th><td align="center">活跃</td><td align="center">活跃</td><td align="center">停止维护</td><td align="center">活跃</td></tr>
-    <tr><th scope="row">语言</th><td align="center">Rust</td><td align="center">Swift / C++</td><td align="center">Swift</td><td align="center">Obj-C / Swift</td></tr>
-    <tr><th scope="row">价格</th><td align="center">免费</td><td align="center">免费</td><td align="center">免费</td><td align="center">$14.99</td></tr>
-    <tr><th scope="row">许可证</th><td align="center">MIT</td><td align="center">MIT</td><td align="center">MIT</td><td align="center">专有</td></tr>
-  </tbody>
-</table>
-
-> 第三方数据为粗略估算。实际情况可能有所不同。
 
 ## 致谢
 

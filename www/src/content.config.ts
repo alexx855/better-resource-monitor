@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
-import { addExternalLinkTargets } from "./lib/site";
+import { addExternalLinkTargets, replaceContentTokens } from "./lib/site";
 
 const productionOrigin = "https://better-resource-monitor.alexpedersen.dev";
 const executableHtmlPatterns = [
@@ -24,50 +24,35 @@ function assertNoExecutableHtml(html: string, source: string) {
 
 const homeReadmeLabels = {
   en: {
-    comparison: "Menu bar monitor comparison",
-    preview: "Example menu bar readings for CPU, memory, storage, GPU, and network in normal and warning states",
     alertsQuestion: "When do warning alerts trigger?",
-    starNote: "If this is useful, star and share the project so other Mac users can find it.",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy failed",
     copyFailedShort: "Failed",
   },
   es: {
-    comparison: "Comparación de monitores para la barra de menús",
-    preview: "Ejemplos en la barra de menús de CPU, memoria, almacenamiento, GPU y red en estado normal y de alerta",
     alertsQuestion: "¿Cuándo se activan las alertas de advertencia?",
-    starNote: "Si te resulta útil, dale una estrella y comparte el proyecto para que otros usuarios de Mac lo encuentren.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Error al copiar",
     copyFailedShort: "Error",
   },
   pl: {
-    comparison: "Porównanie monitorów na pasek menu",
-    preview: "Przykładowe odczyty CPU, pamięci, dysku, GPU i sieci na pasku menu w stanie normalnym i ostrzegawczym",
     alertsQuestion: "Kiedy pojawiają się ostrzeżenia?",
-    starNote: "Jeśli aplikacja jest przydatna, zostaw gwiazdkę i udostępnij projekt, aby inni użytkownicy Maca mogli go znaleźć.",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyFailed: "Błąd kopiowania",
     copyFailedShort: "Błąd",
   },
   "pt-br": {
-    comparison: "Comparação de monitores de barra de menus",
-    preview: "Exemplos na barra de menus de CPU, memória, armazenamento, GPU e rede em estado normal e de alerta",
     alertsQuestion: "Quando os alertas de aviso são ativados?",
-    starNote: "Se for útil, dê uma estrela e compartilhe o projeto para que outros usuários de Mac possam encontrá-lo.",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Falha ao copiar",
     copyFailedShort: "Falha",
   },
   "zh-cn": {
-    comparison: "菜单栏监视器对比",
-    preview: "菜单栏示例，展示正常和警告状态下的 CPU、内存、存储、GPU 和网络读数",
     alertsQuestion: "警告提示什么时候会触发？",
-    starNote: "如果觉得好用，欢迎给项目点个星并分享给更多 Mac 用户。",
     copy: "复制",
     copied: "已复制",
     copyFailed: "复制失败",
@@ -76,10 +61,7 @@ const homeReadmeLabels = {
 } satisfies Record<
   SiteMarketingLocale,
   {
-    comparison: string;
-    preview: string;
     alertsQuestion: string;
-    starNote: string;
     copy: string;
     copied: string;
     copyFailed: string;
@@ -123,34 +105,30 @@ function splitByHeading(html: string, tag: "h2" | "h3"): { intro: string; sectio
 
 function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: string) {
   const { intro: heroHtml, sections } = splitByHeading(html, "h2");
-  if (sections.length !== 7) {
-    throw new Error(`${filename}: expected 7 top-level ## sections, found ${sections.length}`);
+  if (sections.length !== 6) {
+    throw new Error(`${filename}: expected 6 top-level ## sections, found ${sections.length}`);
   }
 
   const heroParagraphs = [...heroHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)];
   const previewParagraph = heroParagraphs.find((m) => m[1].includes('src="/better-resource-monitor.gif"'));
-  const previewMatch = previewParagraph?.[1].match(/<picture>[\s\S]*?<\/picture>|<img\s+src="\/better-resource-monitor\.gif"[^>]*>/);
+  const previewMatch = previewParagraph?.[1].match(/<picture>[\s\S]*?<\/picture>/);
   const titleMatch = heroHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   const taglineMatch = heroHtml.match(/<p>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>/);
   const badgesParagraph = heroParagraphs.find((m) => m[1].includes("/badges/"));
 
-  if (!previewMatch || !titleMatch || !taglineMatch || !badgesParagraph) {
+  const githubUrl = replaceContentTokens("{{githubUrl}}", locale);
+  const starParagraph = heroParagraphs.find((m) => m[1].includes(`href="${githubUrl}"`));
+
+  if (!previewMatch || !titleMatch || !taglineMatch || !badgesParagraph || !starParagraph) {
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
-  // Section 0: Why
-  const whySection = sections[0];
+  // The website gets its FAQ from the localized FAQ collection.
+  const [whySection, , alertsSection, installSection, comparisonSection, creditsSection] = sections;
   const whyFirstParagraph = whySection.content.match(/^<p>[\s\S]*?<\/p>/);
   const whyLeadHtml = whyFirstParagraph ? whyFirstParagraph[0] : "";
   const whyBodyHtml = whyFirstParagraph ? whySection.content.slice(whyFirstParagraph[0].length).trim() : whySection.content;
 
-  // Section 1: Best fit (already consolidated in faq/*.json)
-  // Section 2: iStat Menus alternative FAQ (already consolidated in faq/*.json)
-  // Section 3: Alerts (absorbed into unified FAQ accordion)
-  const alertsSection = sections[3];
-
-  // Section 4: Installation
-  const installSection = sections[4];
   const installSplit = splitByHeading(installSection.content, "h3");
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
   if (commandSubs.length === 0) {
@@ -167,17 +145,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     };
   });
 
-  // Section 5: Comparison
-  const comparisonSection = sections[5];
-  const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
-  const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
-  if (!tableMatch || !footnoteMatch) {
-    throw new Error(`${filename}: failed to parse Comparison section structure`);
-  }
-
-  // Section 6: Credits
-  const creditsSection = sections[6];
-
   const labels = homeReadmeLabels[locale];
 
   return {
@@ -186,7 +153,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
       titleHtml: titleMatch[1].trim(),
       taglineHtml: taglineMatch[1].trim(),
       badgesHtml: badgesParagraph[1].trim(),
-      starNote: labels.starNote,
+      starLinkHtml: starParagraph[1].trim(),
     },
     why: {
       id: whySection.id,
@@ -209,8 +176,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     comparison: {
       id: comparisonSection.id,
       title: comparisonSection.title,
-      tableHtml: tableMatch[0],
-      footnoteHtml: footnoteMatch[0],
+      linksHtml: comparisonSection.content,
     },
     credits: {
       id: creditsSection.id,
@@ -261,7 +227,7 @@ const homeBody = defineCollection({
       titleHtml: z.string(),
       taglineHtml: z.string(),
       badgesHtml: z.string(),
-      starNote: z.string(),
+      starLinkHtml: z.string(),
     }),
     why: z.object({
       id: z.string(),
@@ -291,8 +257,7 @@ const homeBody = defineCollection({
     comparison: z.object({
       id: z.string(),
       title: z.string(),
-      tableHtml: z.string(),
-      footnoteHtml: z.string(),
+      linksHtml: z.string(),
     }),
     credits: z.object({
       id: z.string(),
@@ -315,7 +280,6 @@ const homeBody = defineCollection({
       for (const locale of siteMarketingLocales) {
         const filename = locale === "en" ? "README.md" : `README.${locale}.md`;
         const raw = await readFile(resolve(rootDir, filename), "utf-8");
-        const labels = homeReadmeLabels[locale];
         const body = raw
           .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->\s*/u, "")
           .replace(/<p align="center">\s*<a href="#[\s\S]*?<\/p>\s*/u, "")
@@ -325,19 +289,13 @@ const homeBody = defineCollection({
         let headingId: string | undefined;
         const html = addExternalLinkTargets(
           rendered.html
-            .replace(/(<(?:h1|p|td)) align="center"/g, "$1")
-            .replace(
-              "<table>",
-              `<div class="table-scroll" tabindex="0" role="region" aria-labelledby="home-comparison-caption"><table>\n<caption id="home-comparison-caption" class="sr-only">${labels.comparison}</caption>`,
-            )
-            .replace("</table>", "</table></div>")
-            .replace(/<th width="20%">/g, '<th scope="col">')
+            .replace(/(<(?:h1|p)) align="center"/g, "$1")
             .replaceAll(`src="${productionOrigin}/`, 'src="/')
             .replaceAll(`href="${productionOrigin}/`, 'href="/'),
         )
           .replace(
-            /<img src="\/better-resource-monitor\.gif" alt="Better Resource Monitor" width="(\d+)" height="(\d+)">/,
-            `<picture><source srcset="/better-resource-monitor-storage.png" media="(prefers-reduced-motion: reduce)" width="1039" height="86"><img src="/better-resource-monitor.gif" alt="${labels.preview}" width="$1" height="$2" fetchpriority="high" decoding="async"></picture>`,
+            /(<img src="\/better-resource-monitor\.gif"[^>]*)>/,
+            `<picture><source srcset="/better-resource-monitor-alert.png" media="(prefers-reduced-motion: reduce)">$1 fetchpriority="high" decoding="async"></picture>`,
           )
           // Name scrollable code blocks after the preceding Markdown heading.
           .replace(/<h[1-6](?: id="([^"]+)")?[^>]*>|<pre\b/g, (tag, id: string | undefined) => {

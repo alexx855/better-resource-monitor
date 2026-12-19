@@ -102,7 +102,7 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Web & Favicon Icons (`www/public/icon.png`, `favicon*`, `apple-touch-icon.png`, `web-app-manifest-*.png`)**:
   - Generated from `src-tauri/icons/icon.png` by `www/generate-demo.mjs` with the red LEDs recolored cleanly to Signal Orange (`#d14715`) and masked with macOS rounded corners (`rx = 22.5%`). `src-tauri/icons/icon.png` remains unmasked for native Tauri/App Store builds.
 - **Persistent macOS Topbar Live Preview (`header.site-topbar` + `.tray-specimen`)**:
-  - Full-width borderless non-interactive `#1b2124` bar rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) (`view-transition-name: site-topbar`) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #1b2124` so normal frames sit seamlessly inside `#1b2124` and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to `better-resource-monitor-storage.png` and high-priority preload on `prefers-reduced-motion: no-preference`.
+  - Full-width borderless non-interactive `#1b2124` bar rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) (`view-transition-name: site-topbar`) centering the unboxed `1039×43` live animated menu bar GIF (`better-resource-monitor.gif`, rendered with `--bg #1b2124` so normal frames sit seamlessly inside `#1b2124` and `#D14715` alert frames illuminate cleanly) inside `<picture>` with automatic `prefers-reduced-motion: reduce` fallback to the single-row `better-resource-monitor-alert.png` and high-priority preload on `prefers-reduced-motion: no-preference`.
 - **Compact Subpage Brand Lockup (`a.brand-lockup-link`)**:
   - Rendered across all non-home pages directly inside `.page-frame` above `<main>` with `--band-gap` top and bottom spacing matching the homepage hero rail (`padding-block-start: var(--band-gap)` + `.spec-sheet` `padding-block: var(--band-gap)`). Displays the `44×44` Signal Orange icon (responsive sizes with content hashes in the URLs), localized app title, and localized tagline (`<span>` semantics so each subpage preserves a single `<h1>`), transparently inheriting `a:has(img)` styling with compositor-only hover/active micro-interactions (`scale(1.04)` icon, `scaleX(1)` Signal Orange underline reveal, subtle tagline brightening, and `scale(0.97)` press feedback) and shared cross-document morph targets (`brand-mark`, `brand-title`, `brand-tagline`).
 - **Comparison Tables (`.table-scroll`)**:
@@ -124,13 +124,13 @@ Every interactive control must explicitly support default, `:hover`, `:active`, 
 - **Overflow Prevention**: `overflow-x: clip` on both `html` and `body`; never `overflow-x: hidden` and never `100vw`. Grid tracks use `minmax(0, 1fr)`.
 - **Spacing Scale**: `4px` base unit (`4, 8, 12, 16, 24, 32, 48, 64, 88px`). `.spec-sheet` enforces a uniform global `--band-gap: clamp(48px, 6vw, 64px)` flex column gap and vertical outer padding across every page (`48px` mobile → `64px` desktop) with `0` horizontal section border lines or per-band padding overrides.
 - **Cross-Document View Transitions**: Global `@view-transition { navigation: auto; }` scoped inside `@media (prefers-reduced-motion: no-preference)` + `<link rel="expect" href="#page-top" blocking="render">` + directional `pagereveal` types (`forward`, `backward`, and `brand-morph` on home ↔ subpage navigations) across persistent `view-transition-name: site-topbar`, `brand-mark`, `brand-title`, `brand-tagline`, `page-content`, and `site-footer`.
-- **Home Page Section Cadence** (preserving 100% of localized README & FAQ copy):
+- **Home page sections**
   1. **Persistent macOS Topbar (`header.site-topbar`)**: Full-width `#1b2124` bar at `y = 0` rendered across every page via [`Layout.astro`](www/src/layouts/Layout.astro) holding the unboxed `1039×43` live menu bar GIF (`<picture>` reduced-motion fallback) — matching line 1 of all 5 root `README*.md` files.
   2. **Hero Stage**: Full-width title/icon lockup (`.hero-brand` with Signal Orange rounded `icon.png` sized `calc(1lh + 1cap)` flush against `<h1>` + full-width tagline) beside right-aligned download badges, with `.hero-star-note` placed directly below the tagline on desktop (`>= 960px`) via CSS Grid `display: contents` on `.hero-actions` and below the download badges on mobile (`< 960px`).
-  3. **Built for everyday monitoring**: Full-width global `<h2>` (`margin-block-end: var(--space-5)`), `.lead-copy`, and body prose.
-  4. **Comparison & Proof Matrix**: Full-width comparison table with sticky headers, centered values, and flush outer columns + footnote caption.
-  5. **Installation Workbench**: Full-width intro prose above stacked full-width `.code-panel` blocks (`Homebrew` and `Build from Source`) with zero-layout-shift copy buttons.
-  6. **Common Questions FAQ**: Unified **2-column** flush `<details>` disclosure grid.
+  3. **Why I keep it running**: Full-width global `<h2>` (`margin-block-end: var(--space-5)`), `.lead-copy`, and body prose.
+  4. **Installation** places Homebrew and source build commands in full-width `.code-panel` blocks with copy buttons.
+  5. **Common questions** covers the app and its alerts in a two-column disclosure grid.
+  6. **Comparison links** point to the localized pages that contain the tables and competitor FAQs.
   7. **Credits & Footer**: Full-width square-bullet Credits list flowing into the matching `#1b2124` footer with site links, resources and same-page language links.
 
 ---
@@ -162,7 +162,7 @@ Depth comes strictly from **tonal surface lightness steps and whitespace** — n
 | Breakpoint | Grid Columns | Key Reflow Rules |
 | --- | --- | --- |
 | `< 640px` (Mobile) | `1` | Single-column stacking; wrapping `.footer-links` rows; invisible `::after` coarse-pointer hit-target expansion on text links (`44px` minimum on copy and `<summary>` controls); `.table-scroll` scrolls horizontally with all columns moving together below 46rem |
-| `640px–819px` | Full width | Full-width single-column flow for hero, overview, installation, credits, and comparison table |
+| `640px–819px` | Full width | Full-width single-column flow for hero, overview, installation, comparison links, and credits |
 | `820px–959px` | Full width + 2/3-col subgrids | FAQ disclosures switch to 2 columns; `/comparison/` index switches to asymmetric 3-column `subgrid` (`1.18fr 1fr 1fr`) |
 | `>= 960px` | Full width + Hero `1fr 264px` | Hero stage locks badges column to `264px` with `.hero-star-note` repositioned left-aligned below `.hero-tagline` via `display: contents`, while `.hero-primary` uses container-query `cqi` scaling (`<= 2.25x` zoom ratio) to hold a 2-line hero title beside `calc(1lh + 1cap)` icon; all content sections span up to `1039px` |
 | `>= 1103px` (`1280×800` – `1920×1080`) | `1039px` inner sheet | `.container.spec-sheet` inner content locks at `1039px` centered directly beneath the `1039×43` topbar GIF |

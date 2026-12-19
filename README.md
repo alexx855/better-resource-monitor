@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="The Mac menu bar shows a download, then two separate orange warnings for high CPU usage and low disk space." width="1039" height="43">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 <h1 align="center">Better Resource Monitor</h1>
 
 <p align="center">
-  <strong>Monitor CPU, memory, storage, GPU, and network from your Mac menu bar.</strong>
+  <strong>CPU, memory, GPU, network speeds and free disk space in your Mac menu bar.</strong>
 </p>
 
 <!-- README-LANG-START -->
@@ -30,45 +30,37 @@
 </p>
 
 <p align="center">
-  <a href="#built-for-everyday-monitoring">Overview</a> <span>•</span>
+  <a href="https://github.com/alexx855/better-resource-monitor">Star on GitHub</a>
+</p>
+
+<p align="center">
+  <a href="#why-i-keep-it-running">Overview</a> <span>•</span>
   <a href="#alerts">Alerts</a> <span>•</span>
   <a href="#installation">Installation</a> <span>•</span>
   <a href="#comparison">Comparison</a>
 </p>
 
-## Built for everyday monitoring
+## Why I keep it running
 
-Better Resource Monitor is for people who just want a quick, low-noise way to keep an eye on their Mac.
+I got tired of finding out my Mac was out of space halfway through a build. Old Git worktrees and duplicate builds from my coding agents were piling up. Now I can see what’s left in the menu bar, with an orange warning below **10 GB**.
 
-Better Resource Monitor is a lightweight macOS resource monitor for the menu bar. It keeps CPU, memory, storage, GPU, and network usage in view, so you can catch unusual load without stopping what you're doing or opening Activity Monitor.
+- **Two minutes to your next call.** If your Mac is downloading 24 MB/s, check whether you can pause a background update.
+- **The video just finished exporting.** Still at 94% CPU? Open Activity Monitor to find the process keeping it busy.
+- **A 12 GB video and 9.6 GB free.** Check your external SSD under **Storage disk** before you start copying.
 
-If you're evaluating an iStat Menus alternative, this is the same place to do it: a lightweight monitor for everyday metrics with low overhead and no telemetry.
-
-## Best fit
-
-Choose Better Resource Monitor if you want a lightweight Mac menu bar monitor for a quick daily view of CPU, memory, storage, GPU, and network usage. It is free, open source, sandboxed, works offline, and does not need an admin password or root helper. It runs on Intel and Apple Silicon Macs with macOS 13 or newer.
-
-Choose Stats or iStat Menus instead if you need fan, temperature, battery, deep sensor history, or broader hardware controls. Better Resource Monitor intentionally stays focused on the core metrics people check every day.
-
-## IStat Menus alternative FAQ
-
-### Can Better Resource Monitor replace iStat Menus?
-
-Yes, when your goals are visibility and daily stability. iStat Menus is excellent for deep system control; Better Resource Monitor is for keeping the core numbers easy to read all day with less setup.
+## Frequently asked questions
 
 ### Is it free?
 
-Yes. Better Resource Monitor is free and MIT licensed. Both distributions include the same monitoring features; their update methods differ.
+Yes. Better Resource Monitor is free and open source under the MIT license. The Mac App Store and direct download versions have the same monitoring features. They differ in how they receive updates.
 
 ### Does it send telemetry or collect usage data?
 
-No. Better Resource Monitor has zero network requests. No analytics and no telemetry are sent.
+No. The app works offline and keeps your readings on your Mac.
 
-### Does it run quietly on a battery-powered Mac?
+### How does it affect battery life?
 
-Yes. It is built to sit in the background with very low impact so it stays usable during daily work.
-
-If this is useful, star and share the project so other Mac users can find it.
+The app is designed to use few resources in the background. Battery impact depends on your Mac and what else is running.
 
 ## Alerts
 
@@ -110,37 +102,9 @@ For development and validation, see the [contributor guide](https://github.com/a
 
 ## Comparison
 
-Quick starts:
-
 - [Better Resource Monitor vs iStat Menus](https://better-resource-monitor.alexpedersen.dev/comparison/vs-istat-menus/)
 - [Better Resource Monitor vs Stats](https://better-resource-monitor.alexpedersen.dev/comparison/vs-stats/)
 - [Better Resource Monitor vs Eul](https://better-resource-monitor.alexpedersen.dev/comparison/vs-eul/)
-
-<table>
-  <thead>
-    <tr>
-      <th width="20%">Feature</th>
-      <th width="20%">Better Resource Monitor</th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/comparison/vs-stats/">Stats</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/comparison/vs-eul/">Eul</a></th>
-      <th width="20%"><a href="https://better-resource-monitor.alexpedersen.dev/comparison/vs-istat-menus/">iStat Menus</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Mac App Store</th><td align="center">Yes (full features)</td><td align="center">No</td><td align="center">Limited</td><td align="center">Limited</td></tr>
-    <tr><th scope="row">Admin Password / Privileges</th><td align="center">None (sandboxed)</td><td align="center">Requires root helper</td><td align="center">None</td><td align="center">Requires root helper</td></tr>
-    <tr><th scope="row">GPU API Stability</th><td align="center">Public API</td><td align="center">Private API</td><td align="center">Private API</td><td align="center">Proprietary</td></tr>
-    <tr><th scope="row">Memory Footprint</th><td align="center">~15 MB</td><td align="center">~50 MB</td><td align="center">~40 MB</td><td align="center">~100+ MB</td></tr>
-    <tr><th scope="row">App Size</th><td align="center">&lt; 7 MB</td><td align="center">~25 MB</td><td align="center">~5 MB</td><td align="center">~65 MB</td></tr>
-    <tr><th scope="row">Privacy/Telemetry</th><td align="center">100% offline</td><td align="center">Offline</td><td align="center">Offline</td><td align="center">Analytics</td></tr>
-    <tr><th scope="row">Status</th><td align="center">Active</td><td align="center">Active</td><td align="center">Unmaintained</td><td align="center">Active</td></tr>
-    <tr><th scope="row">Language</th><td align="center">Rust</td><td align="center">Swift / C++</td><td align="center">Swift</td><td align="center">Obj-C / Swift</td></tr>
-    <tr><th scope="row">Price</th><td align="center">Free</td><td align="center">Free</td><td align="center">Free</td><td align="center">$14.99</td></tr>
-    <tr><th scope="row">License</th><td align="center">MIT</td><td align="center">MIT</td><td align="center">MIT</td><td align="center">Proprietary</td></tr>
-  </tbody>
-</table>
-
-> Third-party numbers are rough estimates. Your mileage may vary.
 
 ## Credits
 

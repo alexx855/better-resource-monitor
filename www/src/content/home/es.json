@@ -1,5 +1,5 @@
 {
   "title": "Better Resource Monitor | Monitor ligero de barra de menús para macOS",
-  "description": "Monitor gratuito y de código abierto para la barra de menús de macOS: controla CPU, memoria, almacenamiento, GPU y red en Macs Intel y Apple Silicon.",
+  "description": "Consulta la CPU, la memoria, la GPU, la velocidad de red y el espacio libre en la barra de menús del Mac. Gratis y de código abierto, con avisos visuales.",
   "ogImage": "/images/og-index-es.png"
 }
