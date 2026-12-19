@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -213,7 +213,7 @@ async function main() {
   const timeoutMs = Number(process.env.TESTFLIGHT_PROCESSING_TIMEOUT_SECONDS ?? 1800) * 1000;
   const intervalMs = Number(process.env.TESTFLIGHT_PROCESSING_INTERVAL_SECONDS ?? 30) * 1000;
 
-  await waitForTestFlightBuild({
+  const { buildId } = await waitForTestFlightBuild({
     buildNumber,
     bundleId: process.env.TESTFLIGHT_BUNDLE_ID ?? DEFAULT_BUNDLE_ID,
     timeoutMs,
@@ -221,6 +221,10 @@ async function main() {
     tokenFactory: () =>
       createAppStoreConnectToken({ keyId, issuerId, privateKey, nowMs: Date.now() }),
   });
+  if (process.env.GITHUB_OUTPUT) {
+    if (!/^[a-zA-Z0-9-]+$/.test(buildId ?? '')) throw new Error('Invalid Apple build ID');
+    await appendFile(process.env.GITHUB_OUTPUT, `build_id=${buildId}\n`);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

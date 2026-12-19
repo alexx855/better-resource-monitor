@@ -12,6 +12,7 @@ const workflow = await readFile(
   new URL("../.github/workflows/release.yml", import.meta.url),
   "utf8",
 );
+const gate = await readFile(new URL("merge-release-pr.sh", import.meta.url), "utf8");
 const ciWorkflow = await readFile(
   new URL("../.github/workflows/ci.yml", import.meta.url),
   "utf8",
@@ -23,17 +24,18 @@ test("release version PR passes CI before merge without a TestFlight upload", ()
     workflow.indexOf("  create-github-release:"),
   );
 
-  const ciWatch = versionBumpJob.indexOf(
+  const ciWatch = gate.indexOf(
     'gh run watch "$ci_run_id" --exit-status',
   );
-  const merge = versionBumpJob.indexOf('gh pr merge "$PR_NUMBER"');
+  const merge = gate.indexOf('gh pr merge "$PR_NUMBER"');
 
   assert.match(versionBumpJob, /permissions:\n      actions: write\n/);
-  assert.match(versionBumpJob, /actions\/workflows\/ci\.yml\/dispatches/);
+  assert.match(versionBumpJob, /bash scripts\/merge-release-pr.sh/);
+  assert.match(gate, /actions\/workflows\/ci\.yml\/dispatches/);
   assert.ok(ciWatch > -1, "release must wait for trusted CI");
-  assert.doesNotMatch(workflow, /testflight|TESTFLIGHT|APPSTORE_BUILD_NUMBER/i);
+  assert.doesNotMatch(versionBumpJob, /testflight|TESTFLIGHT|APPSTORE_BUILD_NUMBER/i);
   assert.ok(merge > ciWatch, "release PR must merge only after all gates pass");
-  assert.match(versionBumpJob, /--match-head-commit "\$PR_HEAD_SHA"/);
+  assert.match(gate, /--match-head-commit "\$PR_HEAD_SHA"/);
   assert.match(
     versionBumpJob,
     /if \[ "\$PR_STATE" = "MERGED" \] && \[ -n "\$RELEASE_SHA" \]/,
@@ -62,11 +64,10 @@ if (args[0] === "api") {
   else process.exitCode = Number(process.env.FIXTURE_WATCH_EXIT_CODE);
 } else process.exitCode = 3;
 `, { mode: 0o755 });
-  const start = workflow.indexOf('          ci_run_id="$(gh api');
-  const end = workflow.indexOf('          MERGE_STATE=""', start);
-  assert.ok(start !== -1 && end > start, "premerge dispatch block must be present");
-  const script = workflow.slice(start, end)
-    .split("\n").map((line) => line.slice(10)).join("\n");
+  const start = gate.indexOf('ci_run_id="$(gh api');
+  const end = gate.indexOf('MERGE_STATE=""');
+  assert.ok(start !== -1 && end > start);
+  const script = gate.slice(start, end);
   let result;
   try {
     result = await execFileAsync("bash", ["-c", `set -euo pipefail\n${script}`], {
