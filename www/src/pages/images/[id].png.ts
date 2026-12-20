@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { appIconBase64, renderImage, colors, imageBackgroundStyle, trayIconBase64 } from "../../lib/renderer";
+import { appIconBase64, renderImage, colors, imageBackgroundStyle, trayIconBase64, trayIconDisplaySize } from "../../lib/renderer";
 import { marketingCopy, screenshotKeys, siteMarketingLocales } from "../../lib/translations";
 
 export const prerender = true;
@@ -48,7 +48,10 @@ export const getStaticPaths: GetStaticPaths = () =>
 
 export const GET: APIRoute = async ({ props }) => {
   const { title, width, height, showAppName, lang } = props;
-  const trayIcon = trayIconBase64(showAppName ? "alert" : "full");
+  const trayVariant = showAppName ? "alert" : "full";
+  const trayIcon = trayIconBase64(trayVariant);
+  const ogTraySize = trayIconDisplaySize(trayVariant, 43);
+  const screenshotTraySize = trayIconDisplaySize(trayVariant, 209);
   const appIcon = appIconBase64();
   const maxLine = Math.max(...String(title).split("\n").map(visualLineLength));
   const titleFontSize = showAppName
@@ -72,8 +75,8 @@ export const GET: APIRoute = async ({ props }) => {
             type: "img",
             props: {
               src: trayIcon,
-              width: 1040,
-              height: 43,
+              width: ogTraySize.width,
+              height: ogTraySize.height,
             },
           },
         },
@@ -94,8 +97,8 @@ export const GET: APIRoute = async ({ props }) => {
             type: "img",
             props: {
               src: trayIcon,
-              width: 2520,
-              height: 209,
+              width: screenshotTraySize.width,
+              height: screenshotTraySize.height,
             },
           },
         },

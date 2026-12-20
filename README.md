@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="142" height="43">
 </p>
 
 <p align="center">
@@ -69,6 +69,10 @@ No. Better Resource Monitor has zero network requests. No analytics and no telem
 Yes. It is built to sit in the background with very low impact so it stays usable during daily work.
 
 If this is useful, star and share the project so other Mac users can find it.
+
+## Compact menu bar
+
+With every metric turned on, the full strip is about 440 points wide. On a MacBook with a notch, that can push other apps' menu bar icons out of sight. The full strip remains the default. Turn on **Compact menu bar** in the app menu to save space: the menu bar shows one metric, and clicking it opens the menu with live readings for every metric you turned on. The menu bar shows CPU, or the first of memory, GPU, storage, and network if CPU is off. A shown metric that reaches its warning level takes over that spot until it recovers. Turn off **Compact menu bar** to show every metric side by side.
 
 ## Alerts
 

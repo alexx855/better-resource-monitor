@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="1039" height="43">
+  <img src="https://better-resource-monitor.alexpedersen.dev/better-resource-monitor.gif" alt="Better Resource Monitor" width="142" height="43">
 </p>
 
 <p align="center">
@@ -67,6 +67,10 @@ Nie. Better Resource Monitor nie wykonuje żadnych żądań sieciowych. Nie wysy
 ### Czy nie obciąża baterii?
 
 Nie. Został zaprojektowany tak, by działać w tle przy bardzo niskim wpływie na system i pozostać użyteczny podczas codziennej pracy.
+
+## Kompaktowy pasek menu
+
+Gdy wszystkie wskaźniki są włączone, pełny pasek ma około 440 punktów szerokości. Na MacBooku z notchem może to zasłonić ikony innych aplikacji na pasku menu. Domyślnie wyświetlany jest pełny pasek. Aby zaoszczędzić miejsce, włącz opcję **Kompaktowy pasek menu** w menu aplikacji: na pasku widać jeden wskaźnik, a po kliknięciu menu pokazuje bieżące odczyty wszystkich włączonych wskaźników. Na pasku widać CPU, a gdy CPU jest wyłączone, pierwszy dostępny z wskaźników: pamięć, GPU, dysk, sieć. Wskaźnik, który osiągnie poziom ostrzeżenia, zajmuje to miejsce, dopóki nie wróci do normy. Wyłącz **Kompaktowy pasek menu**, aby zobaczyć wszystkie wskaźniki obok siebie.
 
 ## Alerty
 
