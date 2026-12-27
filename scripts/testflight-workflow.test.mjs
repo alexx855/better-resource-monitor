@@ -25,7 +25,7 @@ async function fixture(t) {
 const fs = require('node:fs');
 fs.appendFileSync(process.env.CALLS, JSON.stringify(process.argv.slice(2)) + '\\n');
 if (process.argv[3].includes('/pulls/')) console.log(process.env.PR_JSON);
-else if (process.argv[3].includes('/commits/')) console.log(process.env.MOCK_SHA);
+else if (process.argv[3].includes('/commits/') || process.argv[3].includes('/compare/')) console.log(process.env.MOCK_SHA);
 `, { mode: 0o755 });
   const env = {
     ...process.env, PATH: `${join(dir, "bin")}:${process.env.PATH}`,
@@ -108,16 +108,27 @@ test("full metadata is validated before build and upload side effects", async (t
   await assert.rejects(readFile(join(dir, "executed")), { code: "ENOENT" });
 });
 
-test("TestFlight is manual, serialized across refs, and detached from PR gates and release dispatches", async () => {
+test("only Release can call TestFlight in addition to standalone manual runs", async () => {
   const triggers = workflow.match(/^on:\n([\s\S]*?)(?=^\S)/m)?.[1];
   assert.ok(triggers);
-  assert.deepEqual([...triggers.matchAll(/^  (\w+):/gm)].map((match) => match[1]), ["workflow_dispatch"]);
+  assert.deepEqual([...triggers.matchAll(/^  (\w+):/gm)].map((match) => match[1]), ["workflow_call", "workflow_dispatch"]);
   assert.match(workflow, /concurrency:\n  group: testflight\n  cancel-in-progress: false/);
   assert.doesNotMatch(workflow, /pr_number:|  pending:|  report:/);
   const workflowsDir = join(root, ".github/workflows");
   const names = await readdir(workflowsDir);
   assert.ok(!names.includes("pre-merge-testflight-gate.yml"));
-  for (const name of names.filter((name) => /\.ya?ml$/.test(name) && name !== "testflight.yml")) {
+  for (const name of names.filter((name) => /\.ya?ml$/.test(name) && !["testflight.yml", "release.yml"].includes(name))) {
     assert.doesNotMatch(await readFile(join(workflowsDir, name), "utf8"), /testflight\.yml|Pre-merge TestFlight/, name);
   }
+});
+
+test("release uses only a full SHA that is already on main", async t => {
+  const { env } = await fixture(t);
+  const resolve = value => exec("bash", ["scripts/resolve-testflight-source.sh"], {
+    cwd: root, env: { ...env, RELEASE_SHA: value }
+  });
+  await resolve(sha);
+  assert.match(await readFile(env.CALLS, "utf8"), new RegExp("compare/" + sha + "\\.\\.\\.main"));
+  await assert.rejects(resolve("a".repeat(40)));
+  await assert.rejects(resolve("main"));
 });

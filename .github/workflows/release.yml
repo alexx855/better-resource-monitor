@@ -1,19 +1,17 @@
 name: Release
 
-# Bumps the marketing version, tags the release, creates the GitHub release,
-# then dispatches Direct Download to attach the signed and notarized DMG/ZIP.
-
 on:
   workflow_dispatch:
     inputs:
       version_type:
-        description: 'Version bump type'
+        description: 'Bump or rebuild the unpublished version from main'
         required: true
         type: choice
         options:
           - patch
           - minor
           - major
+          - rebuild
 
 concurrency:
   group: release
@@ -24,6 +22,7 @@ env:
 
 jobs:
   version-bump:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -31,8 +30,7 @@ jobs:
       pull-requests: write
     outputs:
       new_version: ${{ steps.bump.outputs.new_version }}
-      release_notes: ${{ steps.notes.outputs.release_notes }}
-      release_sha: ${{ steps.commit.outputs.release_sha }}
+      release_sha: ${{ steps.commit.outputs.release_sha || steps.current.outputs.commit }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +38,18 @@ jobs:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check last release and prevent overlapping candidates
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.version_type }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPSTORE_CONNECT_API_KEY_P8: ${{ secrets.APPSTORE_CONNECT_API_KEY_P8 }}
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node scripts/coordinate-release.mjs preflight
 
       - name: Configure git
         run: |
@@ -65,13 +75,16 @@ jobs:
             patch)
               PATCH=$((PATCH + 1))
               ;;
+            rebuild) ;; # Keep the marketing version for a replacement build.
+            *) exit 1 ;;
           esac
 
           NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           echo "Bumping from $CURRENT to $NEW_VERSION"
 
       - name: Update version in all files
+        if: inputs.version_type != 'rebuild'
         run: |
           NEW_VERSION="${{ steps.bump.outputs.new_version }}"
 
@@ -87,47 +100,8 @@ jobs:
           # Update Cargo.lock's local package entry
           cargo update --manifest-path src-tauri/Cargo.toml --workspace
 
-      - name: Generate release notes
-        id: notes
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Use GitHub API to find previous release tag (works across branches)
-          LAST_TAG=$(gh release view --json tagName -q '.tagName' 2>/dev/null || echo "")
-
-          if [ -n "$LAST_TAG" ]; then
-            # merge-base handles tags on different branches correctly:
-            # - tag IS ancestor of HEAD: merge-base = tag itself (normal case)
-            # - tag on side branch: merge-base = divergence point
-            BASE=$(git merge-base "$LAST_TAG" HEAD 2>/dev/null || echo "")
-            if [ -n "$BASE" ]; then
-              COMMITS=$(git log ${BASE}..HEAD --pretty=format:"- %s" --no-merges)
-            else
-              COMMITS=$(git log --pretty=format:"- %s" --no-merges)
-            fi
-          else
-            COMMITS=$(git log --pretty=format:"- %s" --no-merges)
-          fi
-
-          # Write to file for multiline output
-          echo "## What's Changed" > release_notes.md
-          echo "" >> release_notes.md
-          if [ -z "$COMMITS" ]; then
-            echo "- Version bump to ${{ steps.bump.outputs.new_version }}" >> release_notes.md
-          else
-            echo "$COMMITS" >> release_notes.md
-          fi
-          echo "" >> release_notes.md
-          if [ -n "$LAST_TAG" ]; then
-            echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${LAST_TAG}...v${{ steps.bump.outputs.new_version }}" >> release_notes.md
-          fi
-
-          # Output using delimiter for multiline
-          echo "release_notes<<EOF" >> $GITHUB_OUTPUT
-          cat release_notes.md >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Commit version bump, merge release PR, and tag
+      - name: Commit version bump and merge release PR
+        if: inputs.version_type != 'rebuild'
         id: commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,8 +111,7 @@ jobs:
           RELEASE_BRANCH="release/v${NEW_VERSION}-${GITHUB_RUN_ID}"
 
           git switch -c "$RELEASE_BRANCH"
-          rm -f release_notes.md
-          git add -A
+          git add package.json src-tauri/{Cargo.toml,Cargo.lock,tauri.conf.json}
           git commit -m "chore: bump version to $NEW_VERSION"
           git push origin "$RELEASE_BRANCH"
 
@@ -149,43 +122,8 @@ jobs:
             --body "Automated version bump for v$NEW_VERSION.")"
           PR_NUMBER="$(gh pr view "$PR_URL" --json number -q '.number')"
           PR_HEAD_SHA="$(gh pr view "$PR_NUMBER" --json headRefOid -q '.headRefOid')"
-          ci_run_id="$(gh api \
-            --method POST \
-            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2026-03-10" \
-            -f "ref=$RELEASE_BRANCH" \
-            --jq '.workflow_run_id')"
-          case "$ci_run_id" in
-            ''|*[!0-9]*)
-              echo "Error: CI dispatch did not return a numeric run ID" >&2
-              exit 1
-              ;;
-          esac
-
-          gh run watch "$ci_run_id" --exit-status
-
-          MERGE_STATE=""
-          for _ in {1..180}; do
-            MERGE_STATE="$(gh pr view "$PR_NUMBER" --json mergeStateStatus -q '.mergeStateStatus')"
-            if [ "$MERGE_STATE" = "CLEAN" ]; then
-              break
-            fi
-            sleep 5
-          done
-
-          if [ "$MERGE_STATE" != "CLEAN" ]; then
-            echo "Error: release PR #$PR_NUMBER did not become mergeable after CI passed."
-            gh pr checks "$PR_NUMBER" || true
-            exit 1
-          fi
-
-          gh pr merge "$PR_NUMBER" \
-            --match-head-commit "$PR_HEAD_SHA" \
-            --squash \
-            --delete-branch \
-            --subject "chore: bump version to $NEW_VERSION" \
-            --body "Automated version bump for v$NEW_VERSION."
+          bash scripts/merge-release-pr.sh "$RELEASE_BRANCH" "$PR_NUMBER" "$PR_HEAD_SHA" \
+            "chore: bump version to $NEW_VERSION" "Automated version bump for v$NEW_VERSION."
 
           git fetch origin main --tags
           RELEASE_SHA=""
@@ -202,53 +140,64 @@ jobs:
             exit 1
           fi
           echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
-          git tag "v$NEW_VERSION" "$RELEASE_SHA"
-          git push origin "v$NEW_VERSION"
 
   create-github-release:
-    needs:
-      - version-bump
+    needs: version-bump
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: v${{ needs.version-bump.outputs.new_version }}
-
-      - name: Create GitHub release
+          ref: ${{ needs.version-bump.outputs.release_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare unpublished GitHub draft at the exact source SHA
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_BODY: ${{ needs.version-bump.outputs.release_notes }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ needs.version-bump.outputs.release_sha }}
-          RELEASE_TAG: v${{ needs.version-bump.outputs.new_version }}
-          RELEASE_RUN_ID: ${{ github.run_id }}
-        run: |
-          printf '%s\n' "$RELEASE_BODY" > release_notes.md
-          {
-            echo ""
-            echo "## Build Provenance"
-            echo ""
-            echo "- Source commit: [\`$RELEASE_SHA\`](https://github.com/$GITHUB_REPOSITORY/commit/$RELEASE_SHA)"
-            echo "- Tag: [\`$RELEASE_TAG\`](https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG)"
-            echo "- Release workflow run: [\`$RELEASE_RUN_ID\`](https://github.com/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN_ID)"
-          } >> release_notes.md
+          BUMP: ${{ inputs.version_type }}
+        run: node scripts/coordinate-release.mjs draft
 
-          gh release create "v${{ needs.version-bump.outputs.new_version }}" \
-            --title "Better Resource Monitor v${{ needs.version-bump.outputs.new_version }}" \
-            --notes-file release_notes.md
+  direct:
+    needs: [version-bump, create-github-release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/direct-download.yml
+    with:
+      tag: v${{ needs.version-bump.outputs.new_version }}
+      release_sha: ${{ needs.version-bump.outputs.release_sha }}
+    secrets: inherit
 
-      # Direct Download builds, signs, and notarizes the DMG/ZIP and uploads
-      # them to the release created above.
-      - name: Dispatch direct-download artifacts
+  apple:
+    needs: [version-bump, create-github-release]
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/testflight.yml
+    with:
+      release_sha: ${{ needs.version-bump.outputs.release_sha }}
+    secrets: inherit
+
+  submit:
+    needs: [version-bump, direct, apple]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version-bump.outputs.release_sha }}
+          persist-credentials: false
+      - name: Verify both builds and submit the macOS version to App Review
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: v${{ needs.version-bump.outputs.new_version }}
-        run: |
-          set -euo pipefail
-          gh workflow run direct-download.yml --ref main \
-            -f tag="$RELEASE_TAG" \
-            -f upload_to_release=true
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ needs.version-bump.outputs.release_sha }}
+          ZIP_SHA256: ${{ needs.direct.outputs.zip_sha256 }}
+          DMG_SHA256: ${{ needs.direct.outputs.dmg_sha256 }}
+          BUILD_NUMBER: ${{ needs.apple.outputs.build_number }}
+          BUILD_ID: ${{ needs.apple.outputs.build_id }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPSTORE_CONNECT_API_KEY_P8: ${{ secrets.APPSTORE_CONNECT_API_KEY_P8 }}
+        run: node scripts/coordinate-release.mjs submit

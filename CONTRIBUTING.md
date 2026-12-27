@@ -33,15 +33,43 @@ rules is forbidden (enforced by `scripts/knip-policy.test.mjs`) — delete unuse
 scripts, exports, or dependencies instead of suppressing findings.
 [CI](.github/workflows/ci.yml) defines the complete checks.
 
-TestFlight uploads are optional and start only when a maintainer manually runs
-[the workflow](.github/workflows/testflight.yml) from `main`. Set `source_ref`
-to `main`, a `v*` release tag, or `refs/pull/<number>/head` to choose what to test:
+## Coordinated macOS releases
 
-```sh
-gh workflow run testflight.yml --ref main -f source_ref=main
-```
+Starting with 1.1.13, update the localized What’s New text in
+`scripts/whats-new.json` when preparing a release. Run [Release](.github/workflows/release.yml)
+from `main` and select patch, minor or major. The previous version must be
+live in both stores and match the Homebrew cask. CI checks the bump PR before
+merging. Both distributions use the merge commit. Approve the protected
+`testflight` signing job in Actions when prompted.
 
-PRs and releases do not trigger TestFlight or require it before merging.
+Release stages the notarized ZIP and DMG in a GitHub draft, verifies their
+digests and the processed TestFlight build, then submits the macOS version
+to App Review with automatic release. The App Store Connect key needs
+permission to manage versions and submit for review. Existing descriptions,
+screenshots and links carry over. Only What’s New is updated.
+
+[Publish after App Review](.github/workflows/publish.yml) checks every 30 minutes.
+It requires the selected Apple build, automatic release, Ready for Distribution
+and the same public version in Spain and the US. Publishing the draft creates
+the final tag. The workflow verifies the tag, downloads the public ZIP, checks
+its SHA-256, merges the cask PR after CI and verifies the merged cask.
+
+- Run Publish manually with `audit_only` enabled for read-only diagnostics.
+  Disable it to retry the gate immediately. Actions reports failures for
+  rejected builds, mismatches and failed jobs. Enable workflow failure
+  notifications for this repository.
+- For a metadata rejection, correct the listing and resubmit the same build
+  in App Store Connect. Keep the GitHub draft intact.
+- For code changes after rejection, merge the fix and choose `rebuild` in
+  Release. This replaces the unpublished draft’s artifacts and uploads a new
+  Apple build for the same version. Never move a public tag.
+- For a transient failure, rerun failed jobs. If the bump merged but the
+  draft was never prepared, choose `rebuild`. Check App Store Connect
+  before retrying an interrupted submission.
+
+Standalone TestFlight tests still use `gh workflow run testflight.yml --ref main -f source_ref=main`.
+The source may be `main`, a `v*` tag or `refs/pull/<number>/head`.
+Standalone builds never submit to review. Pull requests do not trigger uploads.
 
 ## Pull requests
 

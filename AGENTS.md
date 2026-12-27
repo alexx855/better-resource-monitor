@@ -27,5 +27,5 @@ Dead-code checks run with `pnpm dlx knip` with zero Knip config or exclusions (e
 
 ## Releases
 
-- `.github/workflows/release.yml` owns version-bump PR/merge, tagging, GitHub release, then Direct Download dispatch.
+- `.github/workflows/release.yml` owns the version-bump PR/merge, draft, paired builds and App Review submission. From 1.1.13, only `.github/workflows/publish.yml` publishes the final tag and release after Apple distribution and storefront checks, then updates Homebrew.
 - `.github/workflows/testflight.yml` is the only App Store upload path, using trusted `main` scripts/config and CI provisioning; no local packaging fallback. It owns monotonic `CFBundleVersion` via run number and UTC timestamp floor.

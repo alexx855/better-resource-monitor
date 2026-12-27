@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Called only after Direct Download attaches the signed release artifacts.
+# Called after Apple and the public GitHub release agree.
 set -euo pipefail
 
 cask=Casks/better-resource-monitor.rb
@@ -53,11 +53,21 @@ title="chore(homebrew): update cask to $RELEASE_TAG"
 if ! git diff --quiet -- "$cask"; then
   git commit -m "$title" -- "$cask"
 fi
+git diff --quiet origin/main HEAD -- . ":(exclude)$cask"
+cmp "$next" "$cask"
 git push origin "$branch"
+body="The public ZIP matched the signed artifact and GitHub SHA-256 digest."
 existing="$(gh pr list --head "$branch" --base main --state open --json url --jq '.[0].url // empty')"
 if [[ -z "$existing" ]]; then
-  gh pr create --draft --base main --head "$branch" --title "$title" \
-    --body "Updates the Homebrew cask after publishing $RELEASE_TAG. The downloaded ZIP matched the uploaded artifact and GitHub SHA-256 digest. Review the cask diff and approve CI before merging."
-else
-  echo "Updated $existing"
+  gh pr create --draft --base main --head "$branch" --title "$title" --body "$body"
 fi
+pr="$(gh pr view "$branch" --json number,headRefOid,isDraft)"
+number="$(jq -er .number <<< "$pr")"
+head="$(jq -er .headRefOid <<< "$pr")"
+[[ "$head" == "$(git rev-parse HEAD)" ]]
+if [[ "$(jq -r .isDraft <<< "$pr")" == true ]]; then
+  gh pr ready "$number"
+fi
+bash scripts/merge-release-pr.sh "$branch" "$number" "$head" "$title" "$body"
+git fetch origin main
+git show "origin/main:$cask" | cmp "$next" -

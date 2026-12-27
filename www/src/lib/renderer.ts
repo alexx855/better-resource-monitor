@@ -80,47 +80,23 @@ const PUBLIC_DIR_CANDIDATES = [
 
 const publicAssetCache = new Map<string, string>();
 
-function findPublicPng(filename: string): string {
+function readPublicPngDataUri(filename: string): string {
+  const cached = publicAssetCache.get(filename);
+  if (cached) return cached;
   const imgPath = PUBLIC_DIR_CANDIDATES.map((dir) => join(dir, filename)).find(existsSync);
   if (!imgPath) {
     throw new Error(
       `Missing public image ${filename}; looked in: ${PUBLIC_DIR_CANDIDATES.join(", ")}`
     );
   }
-  return imgPath;
-}
-
-function readPublicPngDataUri(filename: string): string {
-  const cached = publicAssetCache.get(filename);
-  if (cached) return cached;
-  const imgPath = findPublicPng(filename);
   const uri = `data:image/png;base64,${readFileSync(imgPath).toString("base64")}`;
   publicAssetCache.set(filename, uri);
   return uri;
 }
 
-function trayIconFilename(variant: "full" | "alert"): string {
-  return variant === "alert" ? "better-resource-monitor-alert.png" : "better-resource-monitor-storage.png";
-}
-
 export function trayIconBase64(variant: "full" | "alert" = "full"): string {
-  return readPublicPngDataUri(trayIconFilename(variant));
-}
-
-/**
- * Display size of a marketing tray PNG at `height`, keeping its aspect ratio.
- * The compact menu bar art is much narrower than the full strip, so a fixed
- * width would stretch it.
- */
-export function trayIconDisplaySize(
-  variant: "full" | "alert",
-  height: number,
-): { width: number; height: number } {
-  const filename = trayIconFilename(variant);
-  const png = readFileSync(findPublicPng(filename));
-  const pngWidth = png.readUInt32BE(16);
-  const pngHeight = png.readUInt32BE(20);
-  return { width: Math.round((height * pngWidth) / pngHeight), height };
+  const filename = variant === "alert" ? "better-resource-monitor-alert.png" : "better-resource-monitor-storage.png";
+  return readPublicPngDataUri(filename);
 }
 
 export function appIconBase64(): string {
