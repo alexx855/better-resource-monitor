@@ -7,10 +7,12 @@ use image::codecs::png::PngEncoder;
 use image::ColorType;
 use image::ImageEncoder;
 
-use better_resource_monitor_lib::{load_system_font, tray_render};
+use better_resource_monitor_lib::{
+    compact_tray_metric_flags, load_system_font, tray_render, CompactTrayReadings,
+};
 
 fn usage() -> &'static str {
-    "render_tray_icon\n\nUSAGE:\n  cargo run --manifest-path src-tauri/Cargo.toml --example render_tray_icon -- [args]\n\nARGS:\n  --out <path>                     Output PNG path (required)\n  --preset <macos|linux>           Sizing preset (default: host OS)\n  --scale <float>                  Uniform scale factor (default: 1.0)\n\n  --cpu <float>                    CPU percent (default: 45)\n  --mem <float>                    Memory percent (default: 57)\n  --storage <string>               Available storage display (default: 19.5 GB)\n  --storage-available-bytes <u64>  Available storage bytes for alert coloring (default: 19500000000)\n  --gpu <float>                    GPU percent (default: 32)\n  --down <string>                  Download display (default: 1.5 MB)\n  --up <string>                    Upload display (default: 0.2 MB)\n\n  --alert-cpu <float>              Alert row CPU percent (default: 93)\n  --alert-mem <float>              Alert row memory percent (default: 96)\n  --alert-storage-bytes <u64>      Alert row available storage bytes (default: 5000000000)\n  --alert-gpu <float>              Alert row GPU percent (default: 91)\n  --alert-down <string>            Alert row download display (default: 12 MB)\n  --alert-up <string>              Alert row upload display (default: 3.1 MB)\n\n  --show-cpu <true|false>          (default: true)\n  --show-mem <true|false>          (default: true)\n  --show-storage <true|false>      (default: true)\n  --show-gpu <true|false>          (default: true)\n  --show-net <true|false>          (default: true)\n  --show-alerts <true|false>       (default: true)\n  --use-light-icons <true|false>   (default: true)\n  --include-alert-row <true|false> (default: false)\n\n  --bg <transparent|#RRGGBB|#RRGGBBAA> (default: transparent)\n  --help\n"
+    "render_tray_icon\n\nUSAGE:\n  cargo run --manifest-path src-tauri/Cargo.toml --example render_tray_icon -- [args]\n\nARGS:\n  --out <path>                     Output PNG path (required)\n  --preset <macos|linux>           Sizing preset (default: host OS)\n  --scale <float>                  Uniform scale factor (default: 1.0)\n\n  --cpu <float>                    CPU percent (default: 45)\n  --mem <float>                    Memory percent (default: 57)\n  --storage <string>               Available storage display (default: 19.5 GB)\n  --storage-available-bytes <u64>  Available storage bytes for alert coloring (default: 19500000000)\n  --gpu <float>                    GPU percent (default: 32)\n  --down <string>                  Download display (default: 1.5 MB)\n  --up <string>                    Upload display (default: 0.2 MB)\n\n  --alert-cpu <float>              Alert row CPU percent (default: 93)\n  --alert-mem <float>              Alert row memory percent (default: 96)\n  --alert-storage-bytes <u64>      Alert row available storage bytes (default: 5000000000)\n  --alert-gpu <float>              Alert row GPU percent (default: 91)\n  --alert-down <string>            Alert row download display (default: 12 MB)\n  --alert-up <string>              Alert row upload display (default: 3.1 MB)\n\n  --show-cpu <true|false>          (default: true)\n  --show-mem <true|false>          (default: true)\n  --show-storage <true|false>      (default: true)\n  --show-gpu <true|false>          (default: true)\n  --show-net <true|false>          (default: true)\n  --show-alerts <true|false>       (default: true)\n  --use-light-icons <true|false>   (default: true)\n  --include-alert-row <true|false> (default: false)\n  --compact <true|false>           Draw the compact menu bar: one metric, a shown metric in its warning state or else CPU (default: false)\n\n  --bg <transparent|#RRGGBB|#RRGGBBAA> (default: transparent)\n  --help\n"
 }
 
 #[derive(Clone, Copy)]
@@ -214,6 +216,10 @@ fn main() {
         .get("--include-alert-row")
         .map(|v| parse_bool(v, "--include-alert-row"))
         .unwrap_or(false);
+    let compact = args
+        .get("--compact")
+        .map(|v| parse_bool(v, "--compact"))
+        .unwrap_or(false);
 
     let background = match args.get("--bg").map(String::as_str) {
         None => None,
@@ -253,12 +259,44 @@ fn main() {
         background,
     };
 
+    // Compact mode draws one of the shown metrics, chosen the same way as the app.
+    let compact_flags = |cpu_usage: f32,
+                         mem_percent: f32,
+                         storage_available_bytes: Option<u64>,
+                         gpu_usage: f32,
+                         show_alerts: bool| {
+        compact_tray_metric_flags(
+            [show_cpu, show_mem, show_storage, show_gpu, show_net],
+            &CompactTrayReadings {
+                cpu_usage,
+                mem_percent,
+                storage_available_bytes,
+                gpu_usage,
+            },
+            show_alerts,
+        )
+    };
+    let primary_config = if compact {
+        let [show_cpu, show_mem, show_storage, show_gpu, show_net] =
+            compact_flags(cpu, mem, Some(storage_available_bytes), gpu, show_alerts);
+        tray_render::RenderConfig {
+            show_cpu,
+            show_mem,
+            show_storage,
+            show_gpu,
+            show_net,
+            ..primary_config
+        }
+    } else {
+        primary_config
+    };
+
     let (width, height, _has_alert) =
         renderer.render_tray_icon_into(&font, &mut primary_buffer, &primary_config);
 
     let (output_width, output_height, output_buffer) = if include_alert_row {
         let mut alert_buffer = Vec::new();
-        let alert_config = tray_render::RenderConfig {
+        let mut alert_config = tray_render::RenderConfig {
             cpu_usage: alert_cpu,
             mem_percent: alert_mem,
             storage_available_bytes: Some(alert_storage_available_bytes),
@@ -268,6 +306,22 @@ fn main() {
             show_alerts: true,
             ..primary_config
         };
+        if compact {
+            // The alert row picks its metric from its own readings, and the rows
+            // are stacked only when both draw the same single metric.
+            let [show_cpu, show_mem, show_storage, show_gpu, show_net] = compact_flags(
+                alert_cpu,
+                alert_mem,
+                Some(alert_storage_available_bytes),
+                alert_gpu,
+                true,
+            );
+            alert_config.show_cpu = show_cpu;
+            alert_config.show_mem = show_mem;
+            alert_config.show_storage = show_storage;
+            alert_config.show_gpu = show_gpu;
+            alert_config.show_net = show_net;
+        }
         let (alert_width, alert_height, _has_alert) =
             renderer.render_tray_icon_into(&font, &mut alert_buffer, &alert_config);
 
