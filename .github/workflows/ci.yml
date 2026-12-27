@@ -18,10 +18,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Website and tooling checks
+  changes:
+    name: Classify changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
       macos: ${{ steps.changes.outputs.macos }}
 
@@ -51,6 +51,14 @@ jobs:
             # --no-renames includes both paths when a file moves across surfaces.
             git diff --name-only --no-renames "$range" | node scripts/classify-ci-changes.mjs >> "$GITHUB_OUTPUT"
           fi
+
+  checks:
+    name: Website and tooling checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -99,8 +107,8 @@ jobs:
 
   audit:
     name: Rust dependency audit
-    needs: checks
-    if: ${{ needs.checks.outputs.macos == 'true' }}
+    needs: changes
+    if: ${{ needs.changes.outputs.macos == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -117,9 +125,9 @@ jobs:
 
   rust:
     name: macOS app checks
-    needs: checks
-    if: ${{ needs.checks.outputs.macos == 'true' }}
-    runs-on: macos-15-intel
+    needs: changes
+    if: ${{ needs.changes.outputs.macos == 'true' }}
+    runs-on: macos-15
     timeout-minutes: 30
     env:
       # Tests and the PR bundle share this profile. Keep debug assertions.
@@ -147,10 +155,14 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-          cache: 'pnpm'
 
       - name: Install app build dependencies
         run: pnpm install --frozen-lockfile --filter better-resource-monitor
+
+      - name: Match Tauri's deployment target for native dependencies
+        run: |
+          version=$(plutil -extract bundle.macOS.minimumSystemVersion raw src-tauri/tauri.conf.json)
+          echo "MACOSX_DEPLOYMENT_TARGET=$version" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
@@ -185,19 +197,21 @@ jobs:
   result:
     # Keep the existing required check name so branch protection needs no changes.
     name: Rust checks
-    needs: [checks, audit, rust]
+    needs: [changes, checks, audit, rust]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Require all applicable checks
         env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
-          MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
+          MACOS_REQUIRED: ${{ needs.changes.outputs.macos }}
           AUDIT_RESULT: ${{ needs.audit.result }}
           RUST_RESULT: ${{ needs.rust.result }}
         run: |
           set -euo pipefail
+          test "$CHANGES_RESULT" = "success"
           test "$CHECKS_RESULT" = "success"
           if [ "$MACOS_REQUIRED" = "true" ]; then
             test "$AUDIT_RESULT" = "success"

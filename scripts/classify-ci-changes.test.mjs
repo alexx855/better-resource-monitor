@@ -46,7 +46,7 @@ test("the classifier emits workflow outputs and preserves removed app paths", ()
 });
 
 test("manual dispatches and new branches fail open to full macOS checks", () => {
-  const classifier = workflow.match(/- name: Classify macOS checks[\s\S]*?        run: \|\n([\s\S]*?)(?=\n      - name:)/)?.[1]
+  const classifier = workflow.match(/- name: Classify macOS checks[\s\S]*?        run: \|\n([\s\S]*?)(?=\n  [a-z][\w-]*:)/)?.[1]
     .split("\n").map((line) => line.replace(/^          /, "")).join("\n");
   assert.ok(classifier);
   assert.match(classifier, /git diff --name-only --no-renames/);
@@ -75,10 +75,11 @@ test("the existing required check rejects failures, cancellation and unexpected 
   const gate = workflow.match(/- name: Require all applicable checks[\s\S]*?        run: \|\n([\s\S]*?)(?=\n  [a-z][\w-]*:|$)/)?.[1]
     .split("\n").map((line) => line.replace(/^          /, "")).join("\n");
   assert.ok(gate);
-  assert.match(workflow, /name: Rust checks\n    needs: \[checks, audit, rust\]\n    if: \$\{\{ always\(\) \}\}/);
-  for (const [checks, macos, audit, rust, passes] of [
+  assert.match(workflow, /name: Rust checks\n    needs: \[changes, checks, audit, rust\]\n    if: \$\{\{ always\(\) \}\}/);
+  for (const [checks, macos, audit, rust, passes, changes = "success"] of [
     ["success", "true", "success", "success", true],
     ["success", "false", "skipped", "skipped", true],
+    ["success", "false", "skipped", "skipped", false, "failure"],
     ["failure", "false", "skipped", "skipped", false],
     ["success", "", "skipped", "skipped", false],
     ["success", "true", "failure", "success", false],
@@ -90,11 +91,11 @@ test("the existing required check rejects failures, cancellation and unexpected 
     ["success", "false", "skipped", "failure", false],
   ]) {
     const run = () => execFileSync("bash", ["-c", gate], {
-      env: { ...process.env, CHECKS_RESULT: checks, MACOS_REQUIRED: macos, AUDIT_RESULT: audit, RUST_RESULT: rust },
+      env: { ...process.env, CHANGES_RESULT: changes, CHECKS_RESULT: checks, MACOS_REQUIRED: macos, AUDIT_RESULT: audit, RUST_RESULT: rust },
       stdio: "pipe",
     });
     if (passes) assert.doesNotThrow(run);
-    else assert.throws(run, `${checks}/${macos}/${audit}/${rust}`);
+    else assert.throws(run, `${changes}/${checks}/${macos}/${audit}/${rust}`);
   }
 });
 
