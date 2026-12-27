@@ -68,6 +68,7 @@ fn ensure_display_available() -> Result<(), String> {
 }
 
 const SETTINGS_FILE: &str = "settings.json";
+const DEFAULT_COMPACT: bool = false;
 
 mod menu_id {
     pub const AUTOSTART: &str = "autostart";
@@ -161,7 +162,7 @@ fn load_settings_from_store<R: tauri::Runtime>(
     let stored_storage = get_bool_option(menu_id::SHOW_STORAGE);
     let show_storage = migrate_storage_setting(stored_storage, has_legacy_metric_settings);
     // Compact mode is opt-in. Only a manual toggle persists this preference.
-    let compact = get_bool(menu_id::COMPACT, false);
+    let compact = get_bool(menu_id::COMPACT, DEFAULT_COMPACT);
     if stored_storage.is_none() {
         if let Some(store) = store {
             store.set(menu_id::SHOW_STORAGE, json!(show_storage));
@@ -674,7 +675,8 @@ impl ReadingsMenu {
     /// set of shown metrics changed.
     fn sync(&mut self, rows: &[ReadingRow]) -> tauri::Result<()> {
         // A partly built section has items but no rows, so it never matches.
-        let same_layout = rows.len() == self.rows.len()
+        let same_layout = self.separator.is_none() == rows.is_empty()
+            && rows.len() == self.rows.len()
             && self.items.len() == self.rows.len()
             && rows
                 .iter()
@@ -2244,7 +2246,7 @@ pub fn run() {
         show_gpu: Arc::new(AtomicBool::new(true)),
         show_net: Arc::new(AtomicBool::new(true)),
         show_alerts: Arc::new(AtomicBool::new(true)),
-        compact: Arc::new(AtomicBool::new(true)),
+        compact: Arc::new(AtomicBool::new(DEFAULT_COMPACT)),
     };
     let tray_metrics = metrics.clone();
     let second_instance_metrics = metrics.clone();
