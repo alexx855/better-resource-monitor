@@ -160,8 +160,16 @@ jobs:
 
       - name: Verify macOS app bundle layout
         run: |
-          pnpm tauri build --bundles app --target x86_64-apple-darwin
-          APP_PATH="src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Better Resource Monitor.app"
+          # PRs reuse the native test build for layout checks. Keep release
+          # optimization on main and on trusted release dispatches.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm tauri build --debug --bundles app
+            profile=debug
+          else
+            pnpm tauri build --bundles app --target x86_64-apple-darwin
+            profile=x86_64-apple-darwin/release
+          fi
+          APP_PATH="src-tauri/target/$profile/bundle/macos/Better Resource Monitor.app"
           test ! -d "$APP_PATH/Contents/Library/LaunchAgents"
           PRIVACY_MANIFEST="$APP_PATH/Contents/Resources/PrivacyInfo.xcprivacy"
           test -f "$PRIVACY_MANIFEST"
