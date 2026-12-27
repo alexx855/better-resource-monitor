@@ -10,5 +10,33 @@
     "license": "Licencja",
     "support": "Pomoc",
     "github": "GitHub"
+  },
+  "comparisonTable": {
+    "featureLabel": "Funkcja",
+    "productLabel": "Better Resource Monitor",
+    "features": [
+      "Mac App Store",
+      "Hasło administratora / uprawnienia",
+      "Stabilność API GPU",
+      "Zużycie pamięci",
+      "Rozmiar aplikacji",
+      "Prywatność / telemetria",
+      "Status",
+      "Język",
+      "Cena",
+      "Licencja"
+    ],
+    "productValues": [
+      "Pełne funkcje",
+      "Brak (sandbox)",
+      "Publiczne API",
+      "~15 MB",
+      "< 7 MB",
+      "100% offline",
+      "Aktywny",
+      "Rust",
+      "Za darmo",
+      "MIT"
+    ]
   }
 }

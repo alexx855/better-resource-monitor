@@ -37,10 +37,6 @@ pub(crate) fn sample_from_blocks(
         block_size
     };
 
-    if bytes_per_block == 0 {
-        return None;
-    }
-
     sample_from_bytes(
         blocks.saturating_mul(bytes_per_block),
         available_blocks.saturating_mul(bytes_per_block),
@@ -56,11 +52,10 @@ pub(crate) fn home_path_or_root() -> PathBuf {
 
 #[cfg(target_os = "macos")]
 fn platform_sample(path: &Path) -> Option<StorageSample> {
-    use core::ffi::c_void;
     use core_foundation::array::CFArray;
-    use core_foundation::base::TCFType;
-    use core_foundation::dictionary::{CFDictionary, CFDictionaryGetValueIfPresent};
-    use core_foundation::number::{CFNumber, CFNumberRef};
+    use core_foundation::base::{CFType, TCFType};
+    use core_foundation::dictionary::CFDictionary;
+    use core_foundation::number::CFNumber;
     use core_foundation::string::CFStringRef;
     use core_foundation::url::{
         kCFURLVolumeAvailableCapacityKey, kCFURLVolumeTotalCapacityKey,
@@ -68,30 +63,14 @@ fn platform_sample(path: &Path) -> Option<StorageSample> {
     };
     use std::ptr;
 
-    unsafe fn dictionary_capacity(dict: &CFDictionary, key: CFStringRef) -> Option<u64> {
-        let mut value: *const c_void = ptr::null();
-        if CFDictionaryGetValueIfPresent(
-            dict.as_concrete_TypeRef(),
-            key as *const c_void,
-            &mut value,
-        ) == 0
-            || value.is_null()
-        {
-            return None;
-        }
-
-        let number: CFNumber = TCFType::wrap_under_get_rule(value as CFNumberRef);
-        u64::try_from(number.to_i64()?).ok()
-    }
-
     let url = CFURL::from_path(path, true)?;
-    let keys = unsafe {
-        [
+    let (total, available) = unsafe {
+        (
             kCFURLVolumeTotalCapacityKey,
             kCFURLVolumeAvailableCapacityKey,
-        ]
+        )
     };
-    let keys = CFArray::from_copyable(&keys);
+    let keys = CFArray::from_copyable(&[total, available]);
     let dict_ref = unsafe {
         CFURLCopyResourcePropertiesForKeys(
             url.as_concrete_TypeRef(),
@@ -105,10 +84,15 @@ fn platform_sample(path: &Path) -> Option<StorageSample> {
     }
 
     let dict: CFDictionary = unsafe { TCFType::wrap_under_create_rule(dict_ref) };
-    let total_bytes = unsafe { dictionary_capacity(&dict, kCFURLVolumeTotalCapacityKey) }?;
-    let available_bytes = unsafe { dictionary_capacity(&dict, kCFURLVolumeAvailableCapacityKey) }?;
-
-    sample_from_bytes(total_bytes as u128, available_bytes as u128)
+    let capacity = |key: CFStringRef| {
+        let value = *dict.find(key.cast())?;
+        if value.is_null() {
+            return None;
+        }
+        let number = unsafe { CFType::wrap_under_get_rule(value) }.downcast_into::<CFNumber>()?;
+        u64::try_from(number.to_i64()?).ok()
+    };
+    sample_from_bytes(capacity(total)? as u128, capacity(available)? as u128)
 }
 
 #[cfg(target_os = "linux")]
@@ -166,8 +150,6 @@ pub(crate) const CURRENT_MOUNT_LAYOUT: MountLayout = MountLayout::MacOs;
 #[cfg(not(target_os = "macos"))]
 pub(crate) const CURRENT_MOUNT_LAYOUT: MountLayout = MountLayout::Linux;
 
-/// Returns true when a volume mounted at `mount_point` should be offered in
-/// the storage disk menu.
 pub(crate) fn is_selectable_mount_point(mount_point: &Path, layout: MountLayout) -> bool {
     match layout {
         #[cfg(any(test, target_os = "macos"))]
@@ -431,6 +413,7 @@ struct MountFixture {
 /// Keeps the list of mounted volumes up to date. Listing volumes is cheap but
 /// not free, and it can block on a stale mount, so a background thread calls
 /// [`VolumeWatcher::refresh`] every few seconds, never the monitor loop.
+#[derive(Default)]
 pub(crate) struct VolumeWatcher {
     disks: sysinfo::Disks,
     #[cfg(test)]
@@ -438,14 +421,6 @@ pub(crate) struct VolumeWatcher {
 }
 
 impl VolumeWatcher {
-    pub(crate) fn new() -> Self {
-        Self {
-            disks: sysinfo::Disks::new(),
-            #[cfg(test)]
-            fixture: None,
-        }
-    }
-
     /// Re-reads the mounted volumes and returns the ones the menu offers.
     pub(crate) fn refresh(&mut self) -> Vec<Volume> {
         #[cfg(test)]
@@ -490,8 +465,7 @@ impl VolumeWatcher {
 
 #[test]
 fn watcher_offers_only_readable_local_disks() {
-    let mut watcher = VolumeWatcher::new();
-    watcher.fixture = Some(MountFixture {
+    let fixture = MountFixture {
         home: Path::new("/Volumes/Home/adam"),
         mounts: [
             ("Home", "/Volumes/Home", "apfs"),
@@ -506,7 +480,11 @@ fn watcher_offers_only_readable_local_disks() {
             assert_ne!(path, Path::new("/Volumes/Remote"));
             (path == Path::new("/Volumes/Backup")).then_some(StorageSample { available_bytes: 0 })
         },
-    });
+    };
+    let mut watcher = VolumeWatcher {
+        fixture: Some(fixture),
+        ..Default::default()
+    };
     let expected = [Volume {
         label: "Backup".into(),
         mount_point: "/Volumes/Backup".into(),

@@ -362,24 +362,19 @@ impl TrayRenderer {
         let scale = Scale::uniform(sizing.font_size);
         let baseline = self.baseline(font, sizing);
 
+        let percentage = |value| {
+            (
+                format!("{:.0}%", cap_percent(value)),
+                sizing.segment_width,
+                alert_active(value),
+            )
+        };
         let mut segments = Vec::with_capacity(6);
         for icon in METRIC_ICON_ORDER {
             let (value, width, alert) = match icon {
-                IconType::Memory if config.show_mem => (
-                    format!("{:.0}%", cap_percent(config.mem_percent)),
-                    sizing.segment_width,
-                    alert_active(config.mem_percent),
-                ),
-                IconType::Cpu if config.show_cpu => (
-                    format!("{:.0}%", cap_percent(config.cpu_usage)),
-                    sizing.segment_width,
-                    alert_active(config.cpu_usage),
-                ),
-                IconType::Gpu if config.show_gpu => (
-                    format!("{:.0}%", cap_percent(config.gpu_usage)),
-                    sizing.segment_width,
-                    alert_active(config.gpu_usage),
-                ),
+                IconType::Memory if config.show_mem => percentage(config.mem_percent),
+                IconType::Cpu if config.show_cpu => percentage(config.cpu_usage),
+                IconType::Gpu if config.show_gpu => percentage(config.gpu_usage),
                 IconType::Storage if config.show_storage => {
                     let icons = self.icon_cache(sizing.icon_height);
                     let width = storage_segment_width(
@@ -507,9 +502,6 @@ impl TrayRenderer {
                     let row_start = y as usize * stride;
                     for x in 0..size {
                         let src_idx = row_start + (x as usize * 4);
-                        if src_idx + 3 >= icon_pixels.len() {
-                            continue;
-                        }
                         let alpha = icon_pixels[src_idx + 3];
                         if alpha < min_alpha {
                             continue;
@@ -589,10 +581,6 @@ fn blend_over(dst: &mut Rgba<u8>, src_rgb: Color, src_alpha: u8) {
     let da = dst[3] as u32;
 
     let out_a = sa + (da * (255 - sa) + 127) / 255;
-    if out_a == 0 {
-        *dst = Rgba([0, 0, 0, 0]);
-        return;
-    }
 
     let src_r_p = (sr as u32 * sa + 127) / 255;
     let src_g_p = (sg as u32 * sa + 127) / 255;

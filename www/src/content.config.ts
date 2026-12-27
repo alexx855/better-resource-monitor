@@ -139,7 +139,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
-  // Section 0: Why
   const whySection = sections[0];
   const whyFirstParagraph = whySection.content.match(/^<p>[\s\S]*?<\/p>/);
   const whyLeadHtml = whyFirstParagraph ? whyFirstParagraph[0] : "";
@@ -150,7 +149,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   // Section 3: Alerts (absorbed into unified FAQ accordion)
   const alertsSection = sections[3];
 
-  // Section 4: Installation
   const installSection = sections[4];
   const installSplit = splitByHeading(installSection.content, "h3");
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
@@ -168,7 +166,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     };
   });
 
-  // Section 5: Comparison
   const comparisonSection = sections[5];
   const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
   const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
@@ -176,7 +173,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     throw new Error(`${filename}: failed to parse Comparison section structure`);
   }
 
-  // Section 6: Credits
   const creditsSection = sections[6];
 
   const labels = homeReadmeLabels[locale];
@@ -231,7 +227,12 @@ const ui = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/ui" }),
   schema: z.object({
     backToHome: z.string(),
-
+    comparisonTable: z.object({
+      featureLabel: z.string(),
+      productLabel: z.string(),
+      features: z.array(z.string()),
+      productValues: z.array(z.string()),
+    }),
     footer: z.object({
       internalNavigation: z.string(),
       externalNavigation: z.string(),
@@ -251,7 +252,6 @@ const home = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
   }),
 });
 
@@ -372,24 +372,17 @@ const faq = defineCollection({
   }),
 });
 
-const comparisonTable = z.object({
-  featureLabel: z.string(),
-  productLabel: z.string(),
-  competitorLabel: z.string(),
-  features: z.array(z.string()),
-  productValues: z.array(z.string()),
-  competitorValues: z.array(z.string()),
-});
-
 const comparisons = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./src/content/comparisons" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
     heading: z.string(),
     intro: z.string(),
-    table: comparisonTable,
+    table: z.object({
+      competitorLabel: z.string(),
+      competitorValues: z.array(z.string()),
+    }),
     sections: z.array(
       z.object({
         heading: z.string(),
@@ -406,7 +399,6 @@ const legal = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
   }),
 });
 

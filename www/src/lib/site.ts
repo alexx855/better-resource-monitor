@@ -3,22 +3,10 @@ import { marketingCopy, siteMarketingLocales, type SiteMarketingLocale } from ".
 const locales = siteMarketingLocales;
 export type SupportedLocale = SiteMarketingLocale;
 export const localizedLocales = locales.filter((locale) => locale !== "en");
-export const comparisonPageKeys = ["vs-stats", "vs-eul", "vs-istat-menus"] as const;
+export const comparisonPageKeys = ["vs-stats", "vs-istat-menus", "vs-eul"] as const;
 export type ComparisonPageKey = (typeof comparisonPageKeys)[number];
 
 export const internalSlugs = ["comparison", "privacy-policy", "terms"] as const;
-
-export type InternalSlug = (typeof internalSlugs)[number];
-
-type LocalizedPageDescriptor =
-  | { kind: "comparison-index" }
-  | { kind: "legal"; slug: "privacy-policy" | "terms" };
-
-const localizedPageMap: Record<InternalSlug, LocalizedPageDescriptor> = {
-  comparison: { kind: "comparison-index" },
-  "privacy-policy": { kind: "legal", slug: "privacy-policy" },
-  terms: { kind: "legal", slug: "terms" },
-};
 
 const tokenMap = {
   appStoreUrl: "https://apps.apple.com/app/better-resource-monitor/id6758237306",
@@ -73,22 +61,6 @@ export function replaceContentTokens(value: string, locale: SupportedLocale) {
   return result;
 }
 
-export function isSupportedLocale(value: string): value is SupportedLocale {
-  return locales.includes(value as SupportedLocale);
-}
-
-export function isInternalSlug(value: string): value is InternalSlug {
-  return internalSlugs.includes(value as InternalSlug);
-}
-
-export function isComparisonPageKey(value: string): value is ComparisonPageKey {
-  return comparisonPageKeys.includes(value as ComparisonPageKey);
-}
-
-export function getLocalizedPageDescriptor(slug: InternalSlug) {
-  return localizedPageMap[slug];
-}
-
 const markdownLink = /\[([^\]]+)\]\(([^)]+)\)/g;
 
 function escapeHtmlChar(char: string) {
@@ -123,10 +95,6 @@ export function renderInlineLinks(value: string) {
 
   for (const match of value.matchAll(markdownLink)) {
     const [raw, text, href] = match;
-    if (text === undefined || href === undefined) {
-      throw new Error(`Invalid markdown link: ${raw}`);
-    }
-
     const index = match.index ?? 0;
     assertSafeHref(href);
     html += escapeHtml(value.slice(lastIndex, index));

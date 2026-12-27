@@ -26,7 +26,6 @@ const githubIcon = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://
 const ubuntuIcon = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60.45 57.87"><circle fill="#fff" cx="9.66" cy="27.41" r="8.12"/><circle fill="#fff" cx="43.48" cy="9.61" r="8.12"/><path fill="#fff" d="M7.34,38.71A26.67,26.67,0,0,0,32.58,55.55a11.47,11.47,0,0,1-2.49-7Q29,48.4,28,48.19A19.62,19.62,0,0,1,14.55,37.83,11.49,11.49,0,0,1,7.34,38.71Z"/><circle fill="#fff" cx="41.65" cy="48.35" r="8.12"/><path fill="#fff" d="M48.9,39.31a11.58,11.58,0,0,1,4,6.25,26.64,26.64,0,0,0,1.36-31.63,11.47,11.47,0,0,1-4.7,5.54A19.73,19.73,0,0,1,48.9,39.31Z"/><path fill="#fff" d="M9.68,15.85a11.44,11.44,0,0,1,2.4.25,11.72,11.72,0,0,1,3.77,1.54,19.73,19.73,0,0,1,16-8.56,12.15,12.15,0,0,1,.22-1.9h0a11.75,11.75,0,0,1,2.34-4.89A26.9,26.9,0,0,0,8.82,15.88C9.11,15.86,9.39,15.85,9.68,15.85Z"/></svg>`).toString("base64")}`;
 
 const marketingCopy = JSON.parse(readFileSync(MARKETING_COPY_PATH, "utf8"));
-const localeBadges = Object.fromEntries(Object.entries(marketingCopy).map(([locale, copy]) => [locale, copy.badges]));
 
 const badgeIcons = {
   appstore: appleIcon,
@@ -50,14 +49,6 @@ const FONT_DIR = join(ROOT, "src", "assets", "fonts");
 
 function readFontAsset(filename) {
   return readFileSync(join(FONT_DIR, filename));
-}
-
-async function loadFonts() {
-  return [
-    { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Regular.ttf"), weight: 400, style: "normal" },
-    { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Bold.ttf"), weight: 700, style: "normal" },
-    { name: "Noto Sans SC", data: readFontAsset("NotoSansSC-Bold.ttf"), weight: 700, style: "normal", lang: "zh-CN" },
-  ];
 }
 
 function buildElement(badge, locale) {
@@ -123,16 +114,9 @@ const BADGE_SRC_RE = new RegExp(
   "g",
 );
 
-const README_BY_LOCALE = {
-  en: join(REPO_ROOT, "README.md"),
-  es: join(REPO_ROOT, "README.es.md"),
-  pl: join(REPO_ROOT, "README.pl.md"),
-  "pt-br": join(REPO_ROOT, "README.pt-br.md"),
-  "zh-cn": join(REPO_ROOT, "README.zh-cn.md"),
-};
-
 function patchReadmes() {
-  for (const [locale, readmePath] of Object.entries(README_BY_LOCALE)) {
+  for (const locale of Object.keys(marketingCopy)) {
+    const readmePath = join(REPO_ROOT, locale === "en" ? "README.md" : `README.${locale}.md`);
     const content = readOptionalReadme(readmePath);
     if (content === undefined) continue;
 
@@ -147,11 +131,15 @@ function patchReadmes() {
 }
 
 async function main() {
-  const fonts = await loadFonts();
+  const fonts = [
+    { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Regular.ttf"), weight: 400, style: "normal" },
+    { name: "JetBrains Mono", data: readFontAsset("JetBrainsMono-Bold.ttf"), weight: 700, style: "normal" },
+    { name: "Noto Sans SC", data: readFontAsset("NotoSansSC-Bold.ttf"), weight: 700, style: "normal", lang: "zh-CN" },
+  ];
   mkdirSync(OUT_DIR, { recursive: true });
 
-  for (const [locale, localizedBadges] of Object.entries(localeBadges)) {
-    for (const [name, copy] of Object.entries(localizedBadges)) {
+  for (const [locale, { badges }] of Object.entries(marketingCopy)) {
+    for (const [name, copy] of Object.entries(badges)) {
       const badge = { name, icon: badgeIcons[name], ...copy };
       const svg = await satori(buildElement(badge, locale), { width: WIDTH, height: HEIGHT, fonts });
       const png = new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } }).render().asPng();

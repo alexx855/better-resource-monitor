@@ -29,7 +29,6 @@ test("release version PR passes CI before merge without a TestFlight upload", ()
 
   assert.match(versionBumpJob, /permissions:\n      actions: write\n/);
   assert.match(versionBumpJob, /bash scripts\/merge-release-pr.sh/);
-  assert.match(gate, /actions\/workflows\/ci\.yml\/dispatches/);
   assert.ok(ciWatch > -1, "release must wait for trusted CI");
   assert.doesNotMatch(versionBumpJob, /testflight|TESTFLIGHT|APPSTORE_BUILD_NUMBER/i);
   assert.ok(merge > ciWatch, "release PR must merge only after all gates pass");

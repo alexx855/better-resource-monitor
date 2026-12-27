@@ -119,7 +119,6 @@ jobs:
           bash -n scripts/build-appstore-bundle.sh
           bash -n scripts/setup-appstore-signing.sh
           bash -n scripts/upload-appstore-package.sh
-          node --check scripts/verify-testflight-build.mjs
           node --test scripts/verify-testflight-build.test.mjs
 
       - name: Run Rust tests

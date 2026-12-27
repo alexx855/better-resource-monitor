@@ -79,8 +79,7 @@ async function requestJson({
       const body = await response.json().catch(() => undefined);
       const error = new Error(appleErrorMessage(response.status, body));
       error.status = response.status;
-      if (response.status !== 429 && response.status < 500) throw error;
-      lastError = error;
+      throw error;
     } catch (error) {
       if (error?.status && error.status !== 429 && error.status < 500) throw error;
       lastError = error;
@@ -222,8 +221,7 @@ async function main() {
     bundleId: process.env.TESTFLIGHT_BUNDLE_ID ?? DEFAULT_BUNDLE_ID,
     timeoutMs,
     intervalMs,
-    tokenFactory: () =>
-      createAppStoreConnectToken({ keyId, issuerId, privateKey, nowMs: Date.now() }),
+    tokenFactory: () => createAppStoreConnectToken({ keyId, issuerId, privateKey }),
   });
   if (process.env.GITHUB_OUTPUT) {
     if (!/^[a-zA-Z0-9-]+$/.test(buildId ?? '')) throw new Error('Invalid Apple build ID');

@@ -4,21 +4,14 @@
 //! - macOS: Uses IOAccelerator via public IOKit APIs for Apple Silicon device utilization
 //! - Linux: Uses NVML (NVIDIA Management Library) for NVIDIA GPU utilization
 
-// ============================================================================
-// macOS Implementation (Apple Silicon via IOAccelerator)
-// ============================================================================
-
 #[cfg(target_os = "macos")]
 mod macos {
     use std::ffi::c_void;
 
-    use core_foundation::base::{kCFAllocatorDefault, CFRelease, CFTypeRef};
-    use core_foundation::dictionary::{
-        CFDictionaryGetValue, CFDictionaryRef, CFMutableDictionaryRef,
-    };
-    use core_foundation::string::{
-        kCFStringEncodingUTF8, CFStringCreateWithBytesNoCopy, CFStringRef,
-    };
+    use core_foundation::base::{kCFAllocatorDefault, CFType, TCFType};
+    use core_foundation::dictionary::{CFDictionary, CFDictionaryRef, CFMutableDictionaryRef};
+    use core_foundation::number::CFNumber;
+    use core_foundation::string::CFString;
 
     #[allow(non_camel_case_types)]
     type io_object_t = u32;
@@ -31,7 +24,6 @@ mod macos {
 
     const KERN_SUCCESS: kern_return_t = 0;
     const IO_OBJECT_NULL: io_object_t = 0;
-    const CF_NUMBER_SINT64_TYPE: isize = 4;
 
     #[link(name = "IOKit", kind = "framework")]
     unsafe extern "C" {
@@ -51,38 +43,6 @@ mod macos {
         fn IOObjectRelease(object: io_object_t) -> kern_return_t;
     }
 
-    #[link(name = "CoreFoundation", kind = "framework")]
-    unsafe extern "C" {
-        fn CFNumberGetValue(number: CFTypeRef, the_type: isize, value_ptr: *mut c_void) -> u8;
-    }
-
-    fn cfstr(val: &str) -> CFStringRef {
-        unsafe {
-            CFStringCreateWithBytesNoCopy(
-                kCFAllocatorDefault,
-                val.as_ptr(),
-                val.len() as isize,
-                kCFStringEncodingUTF8,
-                0,
-                core_foundation::base::kCFAllocatorNull,
-            )
-        }
-    }
-
-    fn cfdict_get_val(dict: CFDictionaryRef, key: &str) -> Option<CFTypeRef> {
-        unsafe {
-            let key = cfstr(key);
-            let val = CFDictionaryGetValue(dict, key as _);
-            CFRelease(key as _);
-
-            if val.is_null() {
-                None
-            } else {
-                Some(val)
-            }
-        }
-    }
-
     fn read_gpu_utilization(service: io_registry_entry_t) -> Option<f32> {
         unsafe {
             let mut props: CFMutableDictionaryRef = std::ptr::null_mut();
@@ -92,25 +52,19 @@ mod macos {
                 return None;
             }
 
-            let result = cfdict_get_val(props as CFDictionaryRef, "PerformanceStatistics")
-                .and_then(|stats_ptr| {
-                    let util_ref =
-                        cfdict_get_val(stats_ptr as CFDictionaryRef, "Device Utilization %")?;
-                    let mut value: i64 = 0;
-                    let ok = CFNumberGetValue(
-                        util_ref,
-                        CF_NUMBER_SINT64_TYPE,
-                        &mut value as *mut i64 as *mut c_void,
-                    );
-                    if ok != 0 {
-                        Some(value.clamp(0, 100) as f32)
-                    } else {
-                        None
-                    }
-                });
-
-            CFRelease(props as CFTypeRef);
-            result
+            let props: CFDictionary = TCFType::wrap_under_create_rule(props.cast_const());
+            let property = |dict: &CFDictionary, key| {
+                let key = CFString::from_static_string(key);
+                let value = *dict.find(key.as_CFTypeRef())?;
+                if value.is_null() {
+                    return None;
+                }
+                Some(CFType::wrap_under_get_rule(value))
+            };
+            let stats =
+                property(&props, "PerformanceStatistics")?.downcast_into::<CFDictionary>()?;
+            let usage = property(&stats, "Device Utilization %")?.downcast_into::<CFNumber>()?;
+            Some(usage.to_i64()?.clamp(0, 100) as f32)
         }
     }
 
@@ -162,8 +116,6 @@ mod macos {
             }
         }
     }
-
-    unsafe impl Send for GpuSampler {}
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
@@ -179,13 +131,7 @@ mod unavailable {
             None
         }
     }
-
-    unsafe impl Send for GpuSampler {}
 }
-
-// ============================================================================
-// Linux Implementation (NVIDIA via NVML)
-// ============================================================================
 
 #[cfg(target_os = "linux")]
 mod linux {
@@ -222,13 +168,7 @@ mod linux {
                 .reduce(f32::max)
         }
     }
-
-    unsafe impl Send for GpuSampler {}
 }
-
-// ============================================================================
-// Re-export platform-specific implementation
-// ============================================================================
 
 #[cfg(target_os = "macos")]
 pub use macos::GpuSampler;

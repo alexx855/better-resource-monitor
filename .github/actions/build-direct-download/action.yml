@@ -121,10 +121,8 @@ runs:
 
         {
           echo "BRM_DIRECT_SOURCE_DIR=$PWD"
-          echo "BRM_DIRECT_VERSION=$VERSION"
           echo "BRM_DIRECT_APP_NAME=$APP_NAME"
           echo "BRM_DIRECT_APP_PATH=$APP_PATH"
-          echo "BRM_DIRECT_ARTIFACT_DIR=$ARTIFACT_DIR"
           echo "BRM_DIRECT_DMG_STAGING=$DMG_STAGING"
           echo "BRM_DIRECT_NOTARY_ZIP=$NOTARY_ZIP"
           echo "BRM_DIRECT_ZIP_PATH=$ZIP_PATH"
@@ -168,7 +166,6 @@ runs:
         APP_NAME="$BRM_DIRECT_APP_NAME"
         APP_PATH="$BRM_DIRECT_APP_PATH"
         APP_EXECUTABLE="$APP_PATH/Contents/MacOS/better-resource-monitor"
-        ARTIFACT_DIR="$BRM_DIRECT_ARTIFACT_DIR"
         DMG_STAGING="$BRM_DIRECT_DMG_STAGING"
         NOTARY_ZIP="$BRM_DIRECT_NOTARY_ZIP"
         ZIP_PATH="$BRM_DIRECT_ZIP_PATH"

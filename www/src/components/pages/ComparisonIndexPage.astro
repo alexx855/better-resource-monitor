@@ -2,7 +2,7 @@
 import { getEntry } from "astro:content";
 import FaqSection from "../FaqSection.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getComparisonPath, type ComparisonPageKey, type SupportedLocale } from "../../lib/site";
+import { comparisonPageKeys, getComparisonPath, type SupportedLocale } from "../../lib/site";
 import { embeddedFaqHeadings, getComparisonIndexFaqItems, pickFaqItems } from "../../lib/embedded-faqs";
 
 interface Props {
@@ -62,9 +62,8 @@ const pageCopy = {
   cardLabel: string;
 }>;
 
-const comparisonKeys = ["vs-stats", "vs-istat-menus", "vs-eul"] satisfies ComparisonPageKey[];
 const comparisons = await Promise.all(
-  comparisonKeys.map(async (key) => {
+  comparisonPageKeys.map(async (key) => {
     const entry = await getEntry("comparisons", `${key}/${locale}`);
     if (!entry) throw new Error(`Missing comparison content for ${key}/${locale}`);
 
@@ -107,13 +106,6 @@ const faqItems = [
 </Layout>
 
 <style>
-  .comparison-index h1 {
-    margin-block-end: var(--space-4);
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    min-width: 0;
-  }
-
   .comparison-grid {
     display: grid;
     gap: var(--gutter);
@@ -121,9 +113,6 @@ const faqItems = [
   }
 
   .comparison-card {
-    color: var(--c-text);
-    background: var(--c-surface);
-    border: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -143,18 +132,11 @@ const faqItems = [
       display: grid;
       grid-template-rows: auto 1fr auto;
       grid-template-rows: subgrid;
-      row-gap: var(--space-3);
     }
 
     .card-link {
-      align-self: end;
       justify-self: start;
     }
-  }
-
-  .comparison-card:focus-visible {
-    outline: var(--border-width-thick) solid var(--c-brand);
-    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -179,12 +161,7 @@ const faqItems = [
   .card-title {
     margin: 0;
     padding: 0;
-    font-size: var(--fs-lg);
-    font-weight: 700;
     line-height: 1.2;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    min-width: 0;
   }
 
   .card-description {
@@ -197,8 +174,6 @@ const faqItems = [
   .card-link {
     color: var(--c-on-brand);
     background-color: var(--c-brand);
-    background-image: none;
-    box-shadow: none;
     font-weight: 700;
     font-size: var(--fs-sm);
     margin-block-start: auto;

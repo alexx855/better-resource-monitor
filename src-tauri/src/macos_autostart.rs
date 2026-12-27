@@ -1,14 +1,9 @@
-use objc2_foundation::NSBundle;
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
-
-const BUNDLE_ID: &str = "dev.alexpedersen.better-resource-monitor";
 
 /// Returns false if not running as the proper app bundle (e.g. `tauri dev` raw binary).
 /// SMAppService.mainApp would register the wrong process in that case.
 fn is_bundled() -> bool {
-    NSBundle::mainBundle()
-        .bundleIdentifier()
-        .is_some_and(|id| id.to_string() == BUNDLE_ID)
+    crate::current_macos_bundle_id().as_deref() == Some(crate::MACOS_BUNDLE_ID)
 }
 
 fn service_status_label(service: &SMAppService) -> &'static str {
@@ -85,10 +80,6 @@ fn enable_for_status(
     }
 }
 
-fn remove_main_app_login_item() -> Result<(), String> {
-    with_main_app_service(unregister_if_registered)
-}
-
 pub fn enable() -> Result<(), String> {
     if !is_bundled() {
         return Ok(());
@@ -102,7 +93,7 @@ pub fn disable() -> Result<(), String> {
         return Ok(());
     }
 
-    remove_main_app_login_item()
+    with_main_app_service(unregister_if_registered)
 }
 
 pub fn is_enabled() -> bool {

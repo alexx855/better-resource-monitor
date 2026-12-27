@@ -1,7 +1,6 @@
 ---
 title: "Regulamin | Better Resource Monitor"
 description: "Zapoznaj się z regulaminem Better Resource Monitor, warunkami licencji open source MIT, wyłączeniem gwarancji i obowiązkami użytkownika."
-ogImage: "/images/og-terms-pl.png"
 ---
 
 # Regulamin

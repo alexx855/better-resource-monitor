@@ -1,7 +1,6 @@
 ---
 title: "Política de privacidad | Better Resource Monitor"
 description: "Lee cómo Better Resource Monitor gestiona la privacidad: sin recopilación de datos personales, analíticas ni telemetría."
-ogImage: "/images/og-privacy-es.png"
 ---
 
 # Política de privacidad

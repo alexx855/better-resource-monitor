@@ -5,13 +5,13 @@ set -euo pipefail
 # from trusted workflow tooling after PR-controlled build/test code has finished.
 
 SOURCE_DIR="${1:?source directory is required}"
-BUILD_NUMBER_INPUT="${2:?build number is required}"
+BUILD_NUMBER="${2:?build number is required}"
 BRM_BUILD_COMMIT_INPUT="${3:?build commit is required}"
 PROVISION_PROFILE_PATH="${4:?provisioning profile path is required}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/validate-appstore-metadata.sh"
-validate_appstore_metadata "$BRM_BUILD_COMMIT_INPUT" "$BUILD_NUMBER_INPUT"
+validate_appstore_metadata "$BRM_BUILD_COMMIT_INPUT" "$BUILD_NUMBER"
 BRM_BUILD_COMMIT="${BRM_BUILD_COMMIT_INPUT:0:12}"
 
 required_vars=(
@@ -39,7 +39,6 @@ fi
 
 cd "$SOURCE_DIR"
 
-BUILD_NUMBER="$BUILD_NUMBER_INPUT"
 APP_NAME="Better Resource Monitor"
 ENTITLEMENTS_PATH="src-tauri/Entitlements.appstore.plist"
 TARGET_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos"

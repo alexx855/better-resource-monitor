@@ -1694,8 +1694,6 @@ fn test_render_with_all_segments_disabled() {
             gpu_usage: 50.0,
             show_cpu: false,
             show_mem: false,
-            show_gpu: false,
-            show_net: false,
             ..base_render_config()
         },
     );
@@ -1818,8 +1816,6 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
                 sizing,
                 show_cpu: false,
                 show_mem: false,
-                show_storage: false,
-                show_gpu: false,
                 show_net: true,
                 show_alerts: false,
                 down_str: "0.0 KB",
@@ -1848,8 +1844,6 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
                     show_cpu: false,
                     show_mem: false,
                     show_storage: true,
-                    show_gpu: false,
-                    show_net: false,
                     show_alerts: false,
                     ..base_render_config()
                 },
@@ -1911,8 +1905,6 @@ fn test_rendered_metric_order_is_memory_cpu_gpu_storage() {
         cpu_usage: 45.0,
         gpu_usage: 67.0,
         storage_available_str: "19.5 GB",
-        show_mem: true,
-        show_cpu: true,
         show_gpu: true,
         show_storage: true,
         ..base_render_config()

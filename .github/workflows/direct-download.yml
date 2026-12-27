@@ -75,12 +75,8 @@ jobs:
         working-directory: source
         run: pnpm install --frozen-lockfile
 
-      - name: Validate scripts
-        run: |
-          set -euo pipefail
-          for script in scripts/setup-appstore-signing.sh scripts/setup-developer-id-signing.sh; do
-            bash -n "$script"
-          done
+      - name: Validate Developer ID signing script
+        run: bash -n scripts/setup-developer-id-signing.sh
 
       - name: Resolve build metadata
         id: metadata

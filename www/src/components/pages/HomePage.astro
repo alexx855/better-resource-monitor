@@ -25,22 +25,14 @@ const {
   credits,
   copyLabels,
 } = bodyEntry.data;
-const baseFaqItems = pickFaqItems(faqEntry.data.items, "home");
-const notBestFitIndex = baseFaqItems.findIndex((item) => item.id === "not-best-fit");
-const alertFaqItem = {
+const faqItems = pickFaqItems(faqEntry.data.items, "home");
+const notBestFitIndex = faqItems.findIndex((item) => item.id === "not-best-fit");
+faqItems.splice(notBestFitIndex + 1, 0, {
   answerId: alerts.id,
   question: alerts.question,
   answer: alerts.answer,
   answerHtml: alerts.bodyHtml,
-};
-const faqItems =
-  notBestFitIndex >= 0
-    ? [
-        ...baseFaqItems.slice(0, notBestFitIndex + 1),
-        alertFaqItem,
-        ...baseFaqItems.slice(notBestFitIndex + 1),
-      ]
-    : [...baseFaqItems, alertFaqItem];
+});
 ---
 
 <Layout
@@ -48,18 +40,9 @@ const faqItems =
   description={home.description}
   locale={locale}
   slug=""
-  ogImage={home.ogImage}
 >
   <style is:global>
     /* Hallmark · v2.0.0 · genre: modern-minimal · redesign: polish · copy: verbatim · theme: Anodized Slate (locked DESIGN.md) · hero: Stage (/) · nav: none · footer: tonal · signature: persistent #1b2124 topbar live GIF over borderless 3-color tonal spec sheet */
-    .home-sheet h1,
-    .home-sheet h2,
-    .home-sheet h3 {
-      text-wrap: balance;
-      overflow-wrap: break-word;
-      min-width: 0;
-    }
-
     /* ── Hero Band ──────────────────────────────────────────────────────── */
     .hero-stage {
       display: grid;
@@ -105,9 +88,6 @@ const faqItems =
       margin: 0;
       width: fit-content;
       max-inline-size: 100%;
-      text-wrap: balance;
-      overflow-wrap: break-word;
-      min-inline-size: 0;
       text-box: trim-both cap alphabetic;
       view-transition-name: brand-title;
     }
@@ -123,9 +103,6 @@ const faqItems =
     }
 
     .hero-actions {
-      padding: 0;
-      background: transparent;
-      border: 0;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -138,7 +115,6 @@ const faqItems =
       line-height: 1.5;
       color: var(--c-text-muted);
       text-align: start;
-      text-wrap: pretty;
     }
 
     .hero-badges {
@@ -156,8 +132,6 @@ const faqItems =
     .hero-badges img[src^="/badges/"] {
       display: block;
       inline-size: 248px;
-      max-inline-size: 100%;
-      block-size: auto;
       aspect-ratio: 270 / 65;
     }
 
@@ -168,8 +142,6 @@ const faqItems =
           "primary badges"
           "note badges";
         row-gap: var(--space-3);
-        column-gap: var(--gutter);
-        align-items: center;
       }
 
       .hero-primary {
@@ -193,8 +165,6 @@ const faqItems =
       .hero-star-note {
         grid-area: note;
         inline-size: 100%;
-        text-align: start;
-        text-wrap: pretty;
       }
 
       .hero-badges img[src^="/badges/"] {
@@ -217,7 +187,6 @@ const faqItems =
 
     .comparison-footnote blockquote {
       margin: 0;
-      border-top: 0;
     }
 
     /* ── Installation Workbench ─────────────────────────────────────────── */
@@ -231,8 +200,6 @@ const faqItems =
 
     .code-panel {
       min-inline-size: 0;
-      background: transparent;
-      border: 0;
     }
 
     .code-panel__bar {
@@ -242,9 +209,6 @@ const faqItems =
       justify-content: space-between;
       gap: var(--space-3);
       padding: 0 0 var(--space-3);
-      background: transparent;
-      color: var(--c-text);
-      border: 0;
     }
 
     .code-panel__bar h3 {
@@ -253,15 +217,8 @@ const faqItems =
       letter-spacing: 0;
     }
 
-    .code-panel__body {
-      padding: 0;
-    }
-
     .code-panel__body pre {
       margin-block: var(--space-3);
-      border: 0;
-      background: var(--c-surface);
-      color: var(--c-text);
     }
 
     .code-panel__body pre:first-child {
@@ -301,16 +258,6 @@ const faqItems =
       transition:
         background-color 160ms ease,
         color 160ms ease;
-    }
-
-    .copy-button:focus-visible {
-      outline: var(--border-width-thick) solid var(--c-brand);
-      outline-offset: 2px;
-    }
-
-    .copy-button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
     }
 
     @media (pointer: coarse) {
@@ -375,16 +322,11 @@ const faqItems =
           background: var(--c-surface-alt);
         }
       }
-
-      .copy-button:active {
-        transform: scale(0.97);
-      }
     }
 
   </style>
 
   <main class="container spec-sheet home-sheet">
-    <!-- Band 00: Brand Lockup & Hero Stage -->
       <section id="page-top" class="spec-band spec-band--first hero-band">
         <div class="hero-stage">
           <div class="hero-primary">
@@ -404,7 +346,6 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 01: Built for everyday monitoring -->
       <section class="spec-band band-thesis" aria-labelledby={why.id}>
         <h2 id={why.id}>{why.title}</h2>
         <div class="lead-copy">
@@ -413,7 +354,6 @@ const faqItems =
         <Fragment set:html={why.bodyHtml} />
       </section>
 
-      <!-- Band 02: Comparison & Proof Matrix -->
       <section class="spec-band band-comparison" aria-labelledby={comparison.id}>
         <h2 id={comparison.id}>{comparison.title}</h2>
         <Fragment set:html={comparison.tableHtml} />
@@ -422,7 +362,6 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 03: Installation & Build Workbench -->
       <section class="spec-band band-install" aria-labelledby={installation.id}>
         <h2 id={installation.id}>{installation.title}</h2>
         <Fragment set:html={installation.introHtml} />
@@ -465,10 +404,8 @@ const faqItems =
         </div>
       </section>
 
-      <!-- Band 04: Common Questions (Unified FAQ: iStat Alternative + Alerts + Compatibility + Core FAQ) -->
       <FaqSection locale={locale} heading={embeddedFaqHeadings.home[locale]} items={faqItems} />
 
-      <!-- Band 05: Credits Ledger -->
       <section class="spec-band band-credits" aria-labelledby={credits.id}>
         <h2 id={credits.id}>{credits.title}</h2>
         <Fragment set:html={credits.bodyHtml} />
@@ -493,15 +430,9 @@ const faqItems =
       function report(button, ok) {
         const live = button.nextElementSibling;
         clearTimeout(timers.get(button));
-        if (ok) {
-          button.removeAttribute("data-failed");
-          button.setAttribute("data-copied", "");
-          setState(button, "copied");
-        } else {
-          button.removeAttribute("data-copied");
-          button.setAttribute("data-failed", "");
-          setState(button, "failed");
-        }
+        button.toggleAttribute("data-copied", ok);
+        button.toggleAttribute("data-failed", !ok);
+        setState(button, ok ? "copied" : "failed");
         if (live) {
           let message = ok
             ? button.getAttribute("data-copied-label") || "Copied"
