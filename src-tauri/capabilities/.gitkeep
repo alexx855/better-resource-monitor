@@ -1,0 +1,1 @@
+# Tauri watches this directory. If absent, every Cargo test rebuilds the app.

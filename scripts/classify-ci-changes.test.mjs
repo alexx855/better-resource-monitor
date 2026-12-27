@@ -83,6 +83,7 @@ test("the existing required check rejects failures, cancellation and unexpected 
     ["success", "", "skipped", "skipped", false],
     ["success", "true", "failure", "success", false],
     ["success", "true", "skipped", "success", false],
+    ["success", "true", "success", "failure", false],
     ["success", "true", "success", "cancelled", false],
     ["success", "true", "success", "skipped", false],
     ["success", "false", "success", "skipped", false],

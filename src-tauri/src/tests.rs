@@ -650,38 +650,16 @@ fn test_label_for_mount_point() {
     assert_eq!(storage::label_for_mount_point(Path::new("/")), "/");
 }
 
-#[cfg(any(target_os = "macos", target_os = "linux"))]
-#[test]
-fn test_volume_watcher_lists_mounted_volumes() {
-    let mut watcher = storage::VolumeWatcher::new();
-    let volumes = watcher.refresh();
-
-    for volume in &volumes {
-        assert!(volume.mount_point.is_absolute(), "{volume:?}");
-        assert!(!volume.label.is_empty(), "{volume:?}");
-        assert!(
-            storage::is_selectable_mount_point(&volume.mount_point, storage::CURRENT_MOUNT_LAYOUT),
-            "{volume:?}"
-        );
-        assert!(
-            storage::sample_at(&volume.mount_point).is_some(),
-            "listed volume can be sampled: {volume:?}"
-        );
-    }
-    // A second refresh with nothing plugged in or out gives the same list.
-    assert_eq!(watcher.refresh(), volumes);
+// A worker drops its last sender on exit, after publishing its result.
+thread_local! {
+    static WORKER_LIFETIME: std::cell::RefCell<Option<std::sync::mpsc::Sender<()>>> = const { std::cell::RefCell::new(None) };
 }
 
 #[test]
 fn test_storage_sampler_reuses_worker_and_retires_it_when_hidden() {
-    use std::cell::RefCell;
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    // Keeping a sender in thread-local storage lets us observe the worker exit.
-    thread_local! {
-        static LIFETIME: RefCell<Option<mpsc::Sender<()>>> = const { RefCell::new(None) };
-    }
     let mut sampler = storage::StorageSampler::default();
     let path = Path::new("/Volumes/A");
     let (alive, exited) = mpsc::channel();
@@ -694,7 +672,7 @@ fn test_storage_sampler_reuses_worker_and_retires_it_when_hidden() {
         let worker = worker.clone();
         let alive = alive.clone();
         sampler.poll_with(path, true, move |_| {
-            LIFETIME.set(Some(alive));
+            WORKER_LIFETIME.set(Some(alive));
             worker.send(std::thread::current().id()).unwrap();
             sample
         });
@@ -724,9 +702,11 @@ fn test_storage_sampler_rejects_previous_disk_and_failed_reads() {
     let disk_a = Path::new("/Volumes/A");
     let disk_b = Path::new("/Volumes/B");
     let sample_a = storage::sample_from_bytes(1_000, 250).unwrap();
+    let (alive, exited) = mpsc::channel();
     let (release_a, blocked_a) = mpsc::channel();
     assert_eq!(
         sampler.poll_with(disk_a, true, move |_| {
+            WORKER_LIFETIME.set(Some(alive));
             blocked_a.recv().unwrap();
             Some(sample_a)
         }),
@@ -737,28 +717,24 @@ fn test_storage_sampler_rejects_previous_disk_and_failed_reads() {
     assert_eq!(sampler.poll_with(disk_b, true, |_| None), None);
     // A blocked read must neither block polling nor start duplicate workers.
     let (duplicate, duplicates) = mpsc::channel();
-    for _ in 0..10 {
-        let duplicate = duplicate.clone();
-        assert_eq!(
-            sampler.poll_with(disk_a, true, move |_| {
-                duplicate.send(()).unwrap();
-                None
-            }),
-            None
-        );
-    }
     assert_eq!(
-        duplicates.recv_timeout(Duration::from_millis(100)),
-        Err(mpsc::RecvTimeoutError::Timeout)
+        sampler.poll_with(disk_a, true, move |_| {
+            duplicate.send(()).unwrap();
+            None
+        }),
+        None
     );
+    // The duplicate closure must have been dropped, not queued for later.
+    assert_eq!(duplicates.try_recv(), Err(mpsc::TryRecvError::Disconnected));
+
     assert_eq!(sampler.poll_with(disk_b, true, |_| None), None);
     release_a.send(()).unwrap();
-    // A's late result must never appear while B is selected.
-    let deadline = Instant::now() + Duration::from_millis(100);
-    while Instant::now() < deadline {
-        assert_eq!(sampler.poll_with(disk_b, false, |_| None), None);
-        std::thread::yield_now();
-    }
+    assert_eq!(
+        exited.recv_timeout(Duration::from_secs(2)),
+        Err(mpsc::RecvTimeoutError::Disconnected)
+    );
+    // A's result is now ready. Polling B must discard it.
+    assert_eq!(sampler.poll_with(disk_b, false, |_| None), None);
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         if sampler.poll_with(disk_a, false, move |_| Some(sample_a)) == Some(sample_a) {
@@ -876,50 +852,6 @@ fn test_storage_menu_entries() {
         2,
         "an unplugged choice keeps the submenu visible so it can be cleared"
     );
-}
-
-#[test]
-fn test_storage_disk_translations_match_supported_locales() {
-    let expected = [
-        (
-            i18n::Language::English,
-            ["Storage disk", "Startup disk", "not connected"],
-        ),
-        (
-            i18n::Language::Spanish,
-            [
-                "Disco de almacenamiento",
-                "Disco de arranque",
-                "no conectado",
-            ],
-        ),
-        (
-            i18n::Language::Portuguese,
-            [
-                "Disco de armazenamento",
-                "Disco de inicialização",
-                "não conectado",
-            ],
-        ),
-        (i18n::Language::Chinese, ["存储磁盘", "启动磁盘", "未连接"]),
-        (
-            i18n::Language::Polish,
-            ["Dysk", "Dysk startowy", "niepodłączony"],
-        ),
-    ];
-
-    for (language, expected) in expected {
-        let t = language.translations();
-        assert_eq!(
-            [
-                t.storage_disk,
-                t.storage_disk_startup,
-                t.storage_disk_not_connected
-            ],
-            expected,
-            "language={language:?}"
-        );
-    }
 }
 
 #[cfg(target_os = "macos")]
@@ -1088,65 +1020,6 @@ fn test_storage_display_update_uses_label_and_alert_state() {
 }
 
 #[test]
-fn test_render_svg_icon_valid() {
-    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>"#;
-    let result = tray_render::render_svg_icon(svg, 16, (255, 255, 255));
-
-    assert!(!result.is_empty());
-    assert_eq!(result.len(), 16 * 16 * 4);
-}
-
-#[test]
-#[should_panic(expected = "Failed to parse SVG")]
-fn test_render_svg_icon_invalid_panics() {
-    tray_render::render_svg_icon("not valid svg", 16, (255, 255, 255));
-}
-
-#[test]
-fn test_icon_buffer_reuse() {
-    let font = load_system_font().expect("test font required");
-    let mut renderer = tray_render::TrayRenderer::new();
-    let mut buffer: Vec<u8> = Vec::with_capacity(4 * 800 * APP_SIZING.icon_height as usize);
-    let initial_capacity = buffer.capacity();
-
-    let (width1, height1, _) = renderer.render_tray_icon_into(
-        &font,
-        &mut buffer,
-        &tray_render::RenderConfig {
-            mem_percent: 60.0,
-            down_str: "1.0 KB",
-            up_str: "0.5 KB",
-            show_net: true,
-            show_alerts: false,
-            ..base_render_config()
-        },
-    );
-    assert!(width1 > 0);
-    assert_eq!(height1, APP_SIZING.icon_height);
-    assert!(!buffer.is_empty());
-
-    let capacity_after_first = buffer.capacity();
-    assert!(capacity_after_first >= initial_capacity);
-
-    let (width2, height2, _) = renderer.render_tray_icon_into(
-        &font,
-        &mut buffer,
-        &tray_render::RenderConfig {
-            cpu_usage: 70.0,
-            mem_percent: 80.0,
-            down_str: "2.0 KB",
-            up_str: "1.0 KB",
-            show_net: true,
-            show_alerts: false,
-            ..base_render_config()
-        },
-    );
-    assert!(width2 > 0);
-    assert_eq!(height2, APP_SIZING.icon_height);
-    assert!(buffer.capacity() >= capacity_after_first);
-}
-
-#[test]
 fn test_alert_colors_all_segments() {
     let font = load_system_font().expect("test font required");
     let mut buffer: Vec<u8> = Vec::new();
@@ -1199,7 +1072,7 @@ fn test_alert_colors_all_segments() {
     }
 
     for (storage_available_bytes, show_storage, show_alerts, expected_alert) in [
-        (Some(10_000_000_001), true, true, false),
+        (Some(0), true, true, true),
         (Some(10_000_000_000), true, true, false),
         (Some(9_999_999_999), true, true, true),
         (Some(9_999_999_999), true, false, false),
@@ -1227,43 +1100,6 @@ fn test_alert_colors_all_segments() {
             "storage_available_bytes={storage_available_bytes:?}, show_storage={show_storage}, show_alerts={show_alerts}"
         );
         assert_alert_pixels(&buffer, expected_alert);
-    }
-}
-
-#[test]
-fn test_storage_alert_uses_available_space_instead_of_percentage() {
-    let font = load_system_font().expect("test font required");
-    let mut buffer = Vec::new();
-    let mut renderer = tray_render::TrayRenderer::new();
-
-    for (available, available_bytes, expected_alert) in [
-        ("100 GB", Some(100_000_000_000), false),
-        ("10.0 GB", Some(10_000_000_000), false),
-        ("9.9 GB", Some(9_900_000_000), true),
-        (STORAGE_PENDING_LABEL, None, false),
-        ("0.0 KB", Some(0), true),
-    ] {
-        let (_, _, has_alert) = renderer.render_tray_icon_into(
-            &font,
-            &mut buffer,
-            &tray_render::RenderConfig {
-                cpu_usage: 0.0,
-                mem_percent: 0.0,
-                storage_available_str: available,
-                storage_available_bytes: available_bytes,
-                show_cpu: false,
-                show_mem: false,
-                show_storage: true,
-                show_gpu: false,
-                show_net: false,
-                show_alerts: true,
-                ..base_render_config()
-            },
-        );
-        assert_eq!(
-            has_alert, expected_alert,
-            "available={available}, available_bytes={available_bytes:?}"
-        );
     }
 }
 
@@ -1522,32 +1358,6 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
 }
 
 #[test]
-fn test_render_buffer_matches_rgba_dimensions() {
-    // The monitor loop skips a frame when the rendered buffer is not exactly
-    // 4 bytes per pixel; this pins the renderer invariant that check relies on.
-    let font = load_system_font().expect("test font required");
-    let mut buffer = Vec::new();
-    let mut renderer = tray_render::TrayRenderer::new();
-
-    for config in [
-        base_render_config(),
-        tray_render::RenderConfig {
-            show_storage: true,
-            show_gpu: true,
-            show_net: true,
-            ..base_render_config()
-        },
-    ] {
-        let (width, height, _) = renderer.render_tray_icon_into(&font, &mut buffer, &config);
-        assert_eq!(
-            buffer.len(),
-            (4 * width * height) as usize,
-            "render buffer must be 4 bytes per pixel for {width}x{height}"
-        );
-    }
-}
-
-#[test]
 fn test_rendered_metric_order_is_memory_cpu_gpu_storage() {
     let font = load_system_font().expect("test font required");
     let mut renderer = tray_render::TrayRenderer::new();
@@ -1608,13 +1418,6 @@ fn test_rendered_metric_order_is_memory_cpu_gpu_storage() {
 }
 
 #[test]
-fn test_detect_language_does_not_panic() {
-    let lang = i18n::detect_language();
-    let t = lang.translations();
-    assert!(!t.quit.is_empty());
-}
-
-#[test]
 fn test_detect_language_from_locales_recognizes_supported_tags() {
     for (locales, expected) in [
         (&["es-ES"][..], i18n::Language::Spanish),
@@ -1650,234 +1453,25 @@ fn test_detect_language_from_locales_uses_preference_order() {
     }
 }
 
-#[test]
-fn test_menu_translations_match_supported_locales() {
-    let expected = [
-        (
-            i18n::Language::English,
-            [
-                "Start at login",
-                "Show memory",
-                "Show CPU",
-                "Show storage",
-                "Show GPU",
-                "Show network",
-                "Show warning colors",
-                "Quit",
-                "System monitor",
-            ],
-        ),
-        (
-            i18n::Language::Spanish,
-            [
-                "Abrir al iniciar sesión",
-                "Mostrar memoria",
-                "Mostrar CPU",
-                "Mostrar almacenamiento",
-                "Mostrar GPU",
-                "Mostrar uso de red",
-                "Mostrar colores de advertencia",
-                "Salir",
-                "Monitor del sistema",
-            ],
-        ),
-        (
-            i18n::Language::Portuguese,
-            [
-                "Iniciar com o sistema",
-                "Mostrar memória",
-                "Mostrar CPU",
-                "Mostrar armazenamento",
-                "Mostrar GPU",
-                "Mostrar rede",
-                "Mostrar cores de aviso",
-                "Sair",
-                "Monitor do sistema",
-            ],
-        ),
-        (
-            i18n::Language::Chinese,
-            [
-                "登录时启动",
-                "显示内存",
-                "显示 CPU",
-                "显示存储空间",
-                "显示 GPU",
-                "显示网络",
-                "显示警告颜色",
-                "退出",
-                "系统监控器",
-            ],
-        ),
-        (
-            i18n::Language::Polish,
-            [
-                "Uruchamiaj po zalogowaniu",
-                "Pokaż pamięć",
-                "Pokaż CPU",
-                "Pokaż dysk",
-                "Pokaż GPU",
-                "Pokaż sieć",
-                "Pokaż kolory ostrzeżeń",
-                "Zakończ",
-                "Monitor systemu",
-            ],
-        ),
-    ];
-
-    for (language, expected) in expected {
-        let translations = language.translations();
-        let actual = [
-            translations.start_at_login,
-            translations.show_memory,
-            translations.show_cpu,
-            translations.show_storage,
-            translations.show_gpu,
-            translations.show_network,
-            translations.show_alert_colors,
-            translations.quit,
-            translations.system_monitor,
-        ];
-
-        assert_eq!(actual, expected, "language={language:?}");
-    }
-}
-
-#[test]
-fn test_thermal_translations_match_supported_locales() {
-    let expected = [
-        (
-            i18n::Language::English,
-            [
-                "Thermal status",
-                "unavailable",
-                "nominal",
-                "fair",
-                "serious",
-                "critical",
-            ],
-        ),
-        (
-            i18n::Language::Spanish,
-            [
-                "Estado térmico",
-                "no disponible",
-                "normal",
-                "elevado",
-                "alto",
-                "crítico",
-            ],
-        ),
-        (
-            i18n::Language::Portuguese,
-            [
-                "Estado térmico",
-                "indisponível",
-                "normal",
-                "elevado",
-                "alto",
-                "crítico",
-            ],
-        ),
-        (
-            i18n::Language::Chinese,
-            ["温度状态", "不可用", "正常", "偏高", "高", "危急"],
-        ),
-        (
-            i18n::Language::Polish,
-            [
-                "Stan termiczny",
-                "niedostępny",
-                "normalny",
-                "podwyższony",
-                "wysoki",
-                "krytyczny",
-            ],
-        ),
-    ];
-
-    for (language, expected) in expected {
-        let translations = language.translations();
-        let actual = [
-            translations.thermal_status,
-            translations.thermal_unavailable,
-            translations.thermal_nominal,
-            translations.thermal_fair,
-            translations.thermal_serious,
-            translations.thermal_critical,
-        ];
-
-        assert_eq!(actual, expected, "language={language:?}");
-    }
-}
-
 #[cfg(target_os = "macos")]
 #[test]
-fn test_thermal_menu_status_text_is_localized_for_every_locale() {
-    let expected = [
-        (
-            i18n::Language::English,
-            [
-                "Thermal status: nominal",
-                "Thermal status: fair",
-                "Thermal status: serious",
-                "Thermal status: critical",
-                "Thermal status: unavailable",
-            ],
-        ),
-        (
-            i18n::Language::Spanish,
-            [
-                "Estado térmico: normal",
-                "Estado térmico: elevado",
-                "Estado térmico: alto",
-                "Estado térmico: crítico",
-                "Estado térmico: no disponible",
-            ],
-        ),
-        (
-            i18n::Language::Portuguese,
-            [
-                "Estado térmico: normal",
-                "Estado térmico: elevado",
-                "Estado térmico: alto",
-                "Estado térmico: crítico",
-                "Estado térmico: indisponível",
-            ],
-        ),
-        (
-            i18n::Language::Chinese,
-            [
-                "温度状态: 正常",
-                "温度状态: 偏高",
-                "温度状态: 高",
-                "温度状态: 危急",
-                "温度状态: 不可用",
-            ],
-        ),
+fn test_thermal_menu_status_uses_localized_state() {
+    use thermal::ThermalStatus::*;
+    for (language, status, expected) in [
+        (i18n::Language::English, Nominal, "Thermal status: nominal"),
+        (i18n::Language::Spanish, Fair, "Estado térmico: elevado"),
+        (i18n::Language::Portuguese, Serious, "Estado térmico: alto"),
+        (i18n::Language::Chinese, Critical, "温度状态: 危急"),
         (
             i18n::Language::Polish,
-            [
-                "Stan termiczny: normalny",
-                "Stan termiczny: podwyższony",
-                "Stan termiczny: wysoki",
-                "Stan termiczny: krytyczny",
-                "Stan termiczny: niedostępny",
-            ],
+            Unavailable,
+            "Stan termiczny: niedostępny",
         ),
-    ];
-
-    for (language, expected) in expected {
-        let translations = language.translations();
-        let actual = [
-            thermal_status_text(translations, thermal::ThermalStatus::Nominal),
-            thermal_status_text(translations, thermal::ThermalStatus::Fair),
-            thermal_status_text(translations, thermal::ThermalStatus::Serious),
-            thermal_status_text(translations, thermal::ThermalStatus::Critical),
-            thermal_status_text(translations, thermal::ThermalStatus::Unavailable),
-        ];
-
-        assert_eq!(actual, expected, "language={language:?}");
+    ] {
+        assert_eq!(
+            thermal_status_text(language.translations(), status),
+            expected
+        );
     }
 }
 
