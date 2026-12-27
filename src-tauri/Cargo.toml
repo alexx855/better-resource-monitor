@@ -60,6 +60,8 @@ gtk = "0.18"
 tauri-plugin-autostart = "2.5.1"
 libc = "0.2"
 nvml-wrapper = "0.13"
+# Keep the plugin on patched zbus and preserve support for Linux D-Bus bridges.
+zbus = { version = "6.9.0", default-features = false, features = ["unixexec"] }
 
 [profile.release]
 opt-level = "z"
@@ -72,3 +74,6 @@ incremental = false
 
 [patch.crates-io]
 plist = { git = "https://github.com/ebarnard/rust-plist", rev = "0a2f9e79fe4b" }
+# Remove this pin when Tauri releases the zbus 6 migration (plugins-workspace#3759).
+# The published 2.5.5 still requires zbus 5, affected by RUSTSEC-2026-0724.
+tauri-plugin-single-instance = { git = "https://github.com/tauri-apps/plugins-workspace", rev = "6ec1da4909b1ee17fdd52afbfeb518051419485b" }

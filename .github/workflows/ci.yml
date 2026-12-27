@@ -97,12 +97,33 @@ jobs:
       - name: Test CI and release tooling
         run: node --test scripts/*.test.mjs
 
+  audit:
+    name: Rust dependency audit
+    needs: checks
+    if: ${{ needs.checks.outputs.macos == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        with:
+          tool: cargo-audit@0.22.2
+
+      - name: Audit Rust dependencies
+        run: cargo audit --file src-tauri/Cargo.lock
+
   rust:
     name: macOS app checks
     needs: checks
     if: ${{ needs.checks.outputs.macos == 'true' }}
     runs-on: macos-15-intel
     timeout-minutes: 30
+    env:
+      # Tests and the PR bundle share this profile. Keep debug assertions.
+      CARGO_PROFILE_DEV_DEBUG: "0"
 
     steps:
       - name: Checkout repository
@@ -112,14 +133,6 @@ jobs:
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
           targets: x86_64-apple-darwin
-
-      - name: Install cargo-audit
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
-        with:
-          tool: cargo-audit@0.22.2
-
-      - name: Audit Rust dependencies
-        run: cargo audit --file src-tauri/Cargo.lock
 
       - name: Rust cache
         uses: swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926 # v2
@@ -150,8 +163,16 @@ jobs:
 
       - name: Verify macOS app bundle layout
         run: |
-          pnpm tauri build --bundles app --target x86_64-apple-darwin
-          APP_PATH="src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Better Resource Monitor.app"
+          # PRs reuse the native test build for layout checks. Keep release
+          # optimization on main and on trusted release dispatches.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm tauri build --debug --bundles app
+            profile=debug
+          else
+            pnpm tauri build --bundles app --target x86_64-apple-darwin
+            profile=x86_64-apple-darwin/release
+          fi
+          APP_PATH="src-tauri/target/$profile/bundle/macos/Better Resource Monitor.app"
           test ! -d "$APP_PATH/Contents/Library/LaunchAgents"
           PRIVACY_MANIFEST="$APP_PATH/Contents/Resources/PrivacyInfo.xcprivacy"
           test -f "$PRIVACY_MANIFEST"
@@ -164,7 +185,7 @@ jobs:
   result:
     # Keep the existing required check name so branch protection needs no changes.
     name: Rust checks
-    needs: [checks, rust]
+    needs: [checks, audit, rust]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -173,13 +194,16 @@ jobs:
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
           RUST_RESULT: ${{ needs.rust.result }}
         run: |
           set -euo pipefail
           test "$CHECKS_RESULT" = "success"
           if [ "$MACOS_REQUIRED" = "true" ]; then
+            test "$AUDIT_RESULT" = "success"
             test "$RUST_RESULT" = "success"
           else
             test "$MACOS_REQUIRED" = "false"
+            test "$AUDIT_RESULT" = "skipped"
             test "$RUST_RESULT" = "skipped"
           fi

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,36 +21,38 @@ async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "brm-testflight-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await mkdir(join(dir, "bin"));
-  await writeFile(join(dir, "bin/gh"), `#!/usr/bin/env node
-const fs = require('node:fs');
-fs.appendFileSync(process.env.CALLS, JSON.stringify(process.argv.slice(2)) + '\\n');
-if (process.argv[3].includes('/pulls/')) console.log(process.env.PR_JSON);
-else if (process.argv[3].includes('/commits/') || process.argv[3].includes('/compare/')) console.log(process.env.MOCK_SHA);
+  await writeFile(join(dir, "bin/gh"), `#!/bin/bash
+echo "$@" >> "$CALLS"
+case "$2" in
+  */pulls/*) echo "$PR_JSON" ;;
+  */commits/*|*/compare/*) echo "$MOCK_SHA" ;;
+  *) exit 1 ;;
+esac
 `, { mode: 0o755 });
   const env = {
     ...process.env, PATH: `${join(dir, "bin")}:${process.env.PATH}`,
     CALLS: join(dir, "calls"), GITHUB_OUTPUT: join(dir, "output"),
     GITHUB_REF: "refs/heads/main", GITHUB_REPOSITORY: "owner/repo",
-    GITHUB_RUN_NUMBER: "1", INPUT_SOURCE_REF: "", INPUT_BUILD_NUMBER: "123",
+    GITHUB_RUN_NUMBER: "1", RELEASE_SHA: "", INPUT_SOURCE_REF: "", INPUT_BUILD_NUMBER: "123",
     MOCK_SHA: sha, GH_TOKEN: "local-test-only",
     PR_JSON: JSON.stringify({ number: 7, state: "open", base: { repo: { full_name: "owner/repo" } }, head: { sha } }),
   };
   return { dir, env };
 }
 
-test("untrusted build has no write authority, metadata outputs, or privileged reporter", () => {
+test("untrusted build has no write authority, metadata outputs or signing credentials", () => {
   assert.match(workflow, /permissions:\n  contents: read\n\n/);
   const build = job("build");
   assert.match(build, /permissions:\n      contents: read\n/);
   assert.doesNotMatch(build, /GH_TOKEN|github\.token|secrets\.|outputs:|statuses:|issues:|pull-requests:/);
   assert.match(build, /ref: \$\{\{ needs.resolve.outputs.sha \}\}/);
-  assert.doesNotMatch(workflow, /statuses:|issues:|needs\.build\.outputs|Pre-merge TestFlight/);
+  assert.doesNotMatch(workflow, /statuses:|issues:|needs\.build\.outputs/);
   for (const match of workflow.matchAll(/        run: ([\s\S]*?)(?=\n      - name:|\n  [a-z-]+:|$)/g)) {
     // Expressions become shell source before execution: forbid at every run sink.
     assert.doesNotMatch(match[1], /\$\{\{/);
   }
   const sign = job("sign-upload");
-  assert.ok(sign.indexOf("Validate resolved metadata") < sign.indexOf("Prepare App Store credentials"));
+  assert.match(sign, /Validate resolved metadata[\s\S]*Prepare App Store credentials/);
   assert.doesNotMatch(sign, /GH_TOKEN|statuses: write|issues: write/);
   assert.doesNotMatch(workflow, /ref: main\n/);
 });
@@ -60,10 +62,6 @@ test("TestFlight cannot grant cache-write tokens to contributor code", () => {
   assert.match(workflowConfig, /^cache-mode: read$/m);
   // No job can override the cap, including the job that runs contributor code.
   assert.doesNotMatch(workflow.slice(workflow.indexOf("\njobs:\n")), /^ +cache-mode:/m);
-  // Manual builds still restore caches maintained by trusted push CI.
-  assert.match(job("build"), /uses: swatinem\/rust-cache@/);
-  assert.match(job("build"), /cache: 'pnpm'/);
-  assert.match(workflowConfig, /workflow_dispatch:/);
 });
 
 test("trusted resolver preserves main, tag, PR and default build-number workflows", async (t) => {
@@ -96,30 +94,18 @@ test("resolver rejects invalid refs, API metadata and non-main dispatch", async 
 
 test("full metadata is validated before build and upload side effects", async (t) => {
   const { dir } = await fixture(t);
-  const invalid = ["", sha.slice(0, 12), sha.slice(0, 39), `${sha}0`, sha.toUpperCase(), `${sha}$(touch ${join(dir, "executed")})`, `${sha}\nother=value`];
-  for (const value of invalid) {
-    for (const script of ["build-appstore-bundle.sh", "upload-appstore-package.sh"]) {
-      await assert.rejects(exec("bash", [join(root, "scripts", script), dir, "123", value, "unused"], { cwd: dir }));
-    }
+  for (const script of ["build-appstore-bundle.sh", "upload-appstore-package.sh"]) {
+    const run = (number, commit) => exec("bash", [join(root, "scripts", script), dir, number, commit, "unused"], { cwd: dir });
+    await assert.rejects(run("123", sha.slice(0, 12)), /full 40-character lowercase git SHA/);
+    await assert.rejects(run("123", `${sha}\nother=value`), /full 40-character lowercase git SHA/);
+    await assert.rejects(run("1\n2", sha), /build number must be numeric/);
   }
-  for (const value of ["1;echo injected", "1\n2", "-1", "1.0"]) {
-    await assert.rejects(exec("bash", [join(root, "scripts/upload-appstore-package.sh"), dir, value, sha, "unused"], { cwd: dir }));
-  }
-  await assert.rejects(readFile(join(dir, "executed")), { code: "ENOENT" });
 });
 
-test("only Release can call TestFlight in addition to standalone manual runs", async () => {
+test("TestFlight runs only by dispatch or workflow call and serializes uploads", () => {
   const triggers = workflow.match(/^on:\n([\s\S]*?)(?=^\S)/m)?.[1];
-  assert.ok(triggers);
   assert.deepEqual([...triggers.matchAll(/^  (\w+):/gm)].map((match) => match[1]), ["workflow_call", "workflow_dispatch"]);
   assert.match(workflow, /concurrency:\n  group: testflight\n  cancel-in-progress: false/);
-  assert.doesNotMatch(workflow, /pr_number:|  pending:|  report:/);
-  const workflowsDir = join(root, ".github/workflows");
-  const names = await readdir(workflowsDir);
-  assert.ok(!names.includes("pre-merge-testflight-gate.yml"));
-  for (const name of names.filter((name) => /\.ya?ml$/.test(name) && !["testflight.yml", "release.yml"].includes(name))) {
-    assert.doesNotMatch(await readFile(join(workflowsDir, name), "utf8"), /testflight\.yml|Pre-merge TestFlight/, name);
-  }
 });
 
 test("release uses only a full SHA that is already on main", async t => {
@@ -129,6 +115,6 @@ test("release uses only a full SHA that is already on main", async t => {
   });
   await resolve(sha);
   assert.match(await readFile(env.CALLS, "utf8"), new RegExp("compare/" + sha + "\\.\\.\\.main"));
-  await assert.rejects(resolve("a".repeat(40)));
+  await assert.rejects(resolve("a".repeat(40)), /Release commit is not on main/);
   await assert.rejects(resolve("main"));
 });

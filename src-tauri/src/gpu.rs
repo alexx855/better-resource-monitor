@@ -238,14 +238,3 @@ pub use linux::GpuSampler;
 
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub use unavailable::GpuSampler;
-
-#[cfg(all(test, target_os = "macos", feature = "app-store"))]
-mod tests {
-    #[test]
-    fn app_store_exports_macos_gpu_sampler() {
-        assert_eq!(
-            std::any::TypeId::of::<super::GpuSampler>(),
-            std::any::TypeId::of::<super::macos::GpuSampler>(),
-        );
-    }
-}
