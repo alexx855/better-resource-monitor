@@ -1,44 +1,5 @@
 use super::*;
 use crate::i18n;
-use std::sync::{Mutex, OnceLock};
-
-const UPDATE_INTERVAL_ENV: &str = "SILICON_UPDATE_INTERVAL";
-
-fn env_lock() -> &'static Mutex<()> {
-    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-    LOCK.get_or_init(|| Mutex::new(()))
-}
-
-struct EnvVarRestore {
-    key: &'static str,
-    previous: Option<std::ffi::OsString>,
-}
-
-impl Drop for EnvVarRestore {
-    fn drop(&mut self) {
-        if let Some(value) = &self.previous {
-            std::env::set_var(self.key, value);
-        } else {
-            std::env::remove_var(self.key);
-        }
-    }
-}
-
-fn with_update_interval_env<R>(value: Option<&str>, assertion: impl FnOnce() -> R) -> R {
-    let _guard = env_lock().lock().expect("env lock poisoned");
-    let _restore = EnvVarRestore {
-        key: UPDATE_INTERVAL_ENV,
-        previous: std::env::var_os(UPDATE_INTERVAL_ENV),
-    };
-
-    if let Some(value) = value {
-        std::env::set_var(UPDATE_INTERVAL_ENV, value);
-    } else {
-        std::env::remove_var(UPDATE_INTERVAL_ENV);
-    }
-
-    assertion()
-}
 
 fn base_render_config<'a>() -> tray_render::RenderConfig<'a> {
     tray_render::RenderConfig {
@@ -74,8 +35,19 @@ fn icon_text_gaps(
     image_height: u32,
     segment_left: u32,
     segment_width: u32,
-    icon_width: u32,
+    icon_only: &[u8],
 ) -> (u32, u32) {
+    let icon_width = image_height;
+    for y in 0..image_height {
+        let row = ((y * image_width + segment_left) * 4) as usize;
+        let bytes = (icon_width * 4) as usize;
+        let start = y as usize * bytes;
+        assert_eq!(
+            &buffer[row..row + bytes],
+            &icon_only[start..start + bytes],
+            "label changed icon pixels on row {y}"
+        );
+    }
     let icon_right = (segment_left..segment_left + icon_width)
         .rev()
         .find(|&x| (0..image_height).any(|y| buffer[((y * image_width + x) * 4 + 3) as usize] > 0))
@@ -84,9 +56,7 @@ fn icon_text_gaps(
         .find(|&x| (0..image_height).any(|y| buffer[((y * image_width + x) * 4 + 3) as usize] > 0))
         .expect("rendered label must contain visible pixels");
 
-    let visible = text_left
-        .checked_sub(icon_right + 1)
-        .expect("rendered label must not overlap its icon");
+    let visible = text_left - (icon_right + 1);
     let minimum = segment_left + icon_width - (icon_right + 1);
     (visible, minimum)
 }
@@ -116,6 +86,8 @@ fn test_cap_percent() {
     for (input, expected) in [
         (0.0, 0.0),
         (50.0, 50.0),
+        (80.75, 80.0),
+        (81.0, 81.0),
         (99.0, 99.0),
         (100.0, 99.0),
         (150.0, 99.0),
@@ -295,7 +267,10 @@ fn test_explicit_storage_setting_is_preserved_without_rewriting_store() {
                     store.set(menu_id::SHOW_CPU, json!(false));
                 }
                 store.save().unwrap();
-                let before = std::fs::read(path).unwrap();
+                // A redundant save would drop this trailing whitespace.
+                let mut before = std::fs::read(path).unwrap();
+                before.push(b'\n');
+                std::fs::write(path, &before).unwrap();
                 store.reload_ignore_defaults().unwrap();
                 let settings = load_settings_from_store(Some(store));
                 assert_eq!(settings.show_storage, value);
@@ -307,7 +282,10 @@ fn test_explicit_storage_setting_is_preserved_without_rewriting_store() {
 }
 
 #[test]
-fn test_storage_migration_preserves_file_after_deserialization_failure() {
+fn test_failed_settings_load_survives_toggles_and_exit_until_repaired() {
+    use tauri::plugin::Plugin;
+    use tauri::utils::config::AppDirectoriesOverride;
+
     for contents in [
         r#"{"show_storage":false,"show_cpu":false,"autostart":true} trailing"#,
         "[]",
@@ -315,22 +293,31 @@ fn test_storage_migration_preserves_file_after_deserialization_failure() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(SETTINGS_FILE);
         std::fs::write(&path, contents).unwrap();
-        let app = settings_test_app();
-        let store = tauri_plugin_store::StoreBuilder::new(&app, &path)
-            .disable_auto_save()
-            .build()
-            .expect("the plugin suppresses its initial load error");
-        assert!(store.is_empty());
-        assert!(store.reload().is_err());
+        let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+        context.config_mut().app.app_directories_override =
+            Some(AppDirectoriesOverride::Root(directory.path().to_owned()));
+        let app = tauri::test::mock_builder().build(context).unwrap();
+        let mut plugin = tauri_plugin_store::Builder::default().build();
+        plugin.initialize(app.handle(), json!(null)).unwrap();
 
         for _ in 0..2 {
-            assert!(load_settings_from_store(Some(&store)).show_storage);
-            assert!(
-                store.is_empty(),
-                "failed loads must not queue migration writes"
-            );
+            assert!(load_settings(app.handle()).show_storage);
+            assert!(app.get_store(SETTINGS_FILE).is_none());
+            save_setting(app.handle(), menu_id::SHOW_CPU, false);
+            save_storage_volume(app.handle(), Some(Path::new("/Volumes/External")));
             assert_eq!(std::fs::read(&path).unwrap(), contents.as_bytes());
         }
+
+        // Confirm the real plugin exit hook runs and flushes other registered stores.
+        let control = app
+            .store_builder("control.json")
+            .disable_auto_save()
+            .build()
+            .unwrap();
+        control.set("flush", true);
+        plugin.on_event(app.handle(), &tauri::RunEvent::Exit);
+        assert!(directory.path().join("control.json").exists());
+        assert_eq!(std::fs::read(&path).unwrap(), contents.as_bytes());
 
         // A later successful load must recover the actual explicit choices.
         std::fs::write(
@@ -338,10 +325,17 @@ fn test_storage_migration_preserves_file_after_deserialization_failure() {
             r#"{"show_storage":false,"show_cpu":false,"autostart":true}"#,
         )
         .unwrap();
-        let settings = load_settings_from_store(Some(&store));
+        let settings = load_settings(app.handle());
         assert!(!settings.show_storage);
         assert!(!settings.show_cpu);
         assert!(settings.autostart);
+        save_setting(app.handle(), menu_id::SHOW_CPU, true);
+        save_storage_volume(app.handle(), Some(Path::new("/Volumes/External")));
+        let saved: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved[menu_id::SHOW_CPU], true);
+        assert_eq!(saved[menu_id::STORAGE_VOLUME], "/Volumes/External");
+        assert_eq!(saved[menu_id::SHOW_STORAGE], false);
     }
 }
 
@@ -371,8 +365,10 @@ fn test_storage_migration_preserves_write_only_settings_file() {
     assert!(store.is_empty());
     assert!(load_settings_from_store(Some(&store)).show_storage);
     assert!(store.is_empty());
+    assert!(app.get_store(&path).is_none());
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
     assert_eq!(std::fs::read_to_string(&path).unwrap(), contents);
+    let store = app.store(&path).unwrap();
     let settings = load_settings_from_store(Some(&store));
     assert!(!settings.show_storage);
     assert!(!settings.show_cpu);
@@ -899,13 +895,36 @@ fn test_selectable_volumes_on_linux() {
         storage::MountLayout::Linux,
     );
 
-    // /home holds the home folder, so "Startup disk" already covers it.
+    // /home holds the home folder, so "Home folder disk" already covers it.
     assert_eq!(
         volumes,
         vec![
             volume("/", "/"),
             volume("scratch", "/mnt/scratch"),
             volume("USB", "/media/adam/USB"),
+        ]
+    );
+}
+
+#[test]
+fn test_same_named_mount_points_show_distinct_paths() {
+    let usb = selectable(
+        &[
+            ("/dev/sdb1", "/mnt/USB"),
+            ("/dev/sdc1", "/media/adam/USB"),
+            ("/mnt/USB", "/mnt/other"),
+            ("", "/mnt/scratch"),
+        ],
+        "/home/adam",
+        storage::MountLayout::Linux,
+    );
+    assert_eq!(
+        usb,
+        vec![
+            volume("/media/adam/USB", "/media/adam/USB"),
+            volume("/mnt/USB", "/mnt/USB"),
+            volume("other", "/mnt/other"),
+            volume("scratch", "/mnt/scratch"),
         ]
     );
 }
@@ -1033,6 +1052,53 @@ fn test_storage_sampler_reuses_worker_and_retires_it_when_hidden() {
 }
 
 #[test]
+fn test_storage_sampler_discards_cached_and_pending_reads_after_pause() {
+    use std::sync::mpsc;
+
+    let mut sampler = storage::StorageSampler::default();
+    let path = Path::new("/Volumes/Backup");
+    let cached = storage::sample_from_bytes(1_000, 250);
+    let stale = storage::sample_from_bytes(1_000, 500);
+    let fresh = storage::sample_from_bytes(1_000, 750);
+    let deadline = Instant::now() + Duration::from_secs(2);
+    assert_eq!(sampler.poll_with(path, true, move |_| cached), None);
+    while sampler.poll_with(path, false, |_| panic!("unexpected read")) != cached {
+        assert!(Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+
+    let (release, blocked) = mpsc::channel();
+    assert_eq!(
+        sampler.poll_with(path, true, move |_| {
+            blocked.recv().unwrap();
+            stale
+        }),
+        cached
+    );
+    sampler.pause();
+    let (duplicate, attempted) = mpsc::channel();
+    assert_eq!(
+        sampler.poll_with(path, true, move |_| {
+            duplicate.send(()).unwrap();
+            stale
+        }),
+        None
+    );
+    // The unused job must have dropped its sender without being queued.
+    assert_eq!(attempted.try_recv(), Err(mpsc::TryRecvError::Disconnected));
+    release.send(()).unwrap();
+    loop {
+        let result = sampler.poll_with(path, false, move |_| fresh);
+        if result == fresh {
+            break;
+        }
+        assert_eq!(result, None, "a pre-pause read appeared after resuming");
+        assert!(Instant::now() < deadline, "fresh read did not complete");
+        std::thread::yield_now();
+    }
+}
+
+#[test]
 fn test_storage_sampler_rejects_previous_disk_and_failed_reads() {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
@@ -1149,14 +1215,14 @@ fn test_storage_menu_entries() {
         enabled,
     };
 
-    // Hidden while storage is off, and when the startup disk is the only choice.
+    // Hidden while storage is off, and when the default disk is the only choice.
     assert!(storage_menu_entries(false, &volumes, None, t).is_empty());
     assert!(storage_menu_entries(true, &[], None, t).is_empty());
 
     assert_eq!(
         storage_menu_entries(true, &volumes, None, t),
         vec![
-            entry(STORAGE_VOLUME_STARTUP_ID, "Startup disk", true, true),
+            entry(STORAGE_VOLUME_STARTUP_ID, "Home folder disk", true, true),
             entry("storage_volume:/Volumes/Backup", "Backup", false, true),
             entry("storage_volume:/Volumes/Photos", "Photos", false, true),
         ]
@@ -1165,18 +1231,18 @@ fn test_storage_menu_entries() {
     assert_eq!(
         storage_menu_entries(true, &volumes, Some(Path::new("/Volumes/Photos")), t),
         vec![
-            entry(STORAGE_VOLUME_STARTUP_ID, "Startup disk", false, true),
+            entry(STORAGE_VOLUME_STARTUP_ID, "Home folder disk", false, true),
             entry("storage_volume:/Volumes/Backup", "Backup", false, true),
             entry("storage_volume:/Volumes/Photos", "Photos", true, true),
         ]
     );
 
     // An unplugged choice stays listed and greyed out, and the check mark
-    // moves to the startup disk the tray falls back to.
+    // moves to the home folder’s disk until the selected disk returns.
     assert_eq!(
         storage_menu_entries(true, &volumes[..1], Some(Path::new("/Volumes/Photos")), t),
         vec![
-            entry(STORAGE_VOLUME_STARTUP_ID, "Startup disk", true, true),
+            entry(STORAGE_VOLUME_STARTUP_ID, "Home folder disk", true, true),
             entry("storage_volume:/Volumes/Backup", "Backup", false, true),
             entry(
                 "storage_volume:/Volumes/Photos",
@@ -1191,6 +1257,53 @@ fn test_storage_menu_entries() {
         2,
         "an unplugged choice keeps the submenu visible so it can be cleared"
     );
+}
+
+#[test]
+fn test_storage_disk_translations_match_supported_locales() {
+    let expected = [
+        (
+            i18n::Language::English,
+            ["Storage disk", "Home folder disk", "not connected"],
+        ),
+        (
+            i18n::Language::Spanish,
+            [
+                "Disco de almacenamiento",
+                "Disco de la carpeta de usuario",
+                "no conectado",
+            ],
+        ),
+        (
+            i18n::Language::Portuguese,
+            [
+                "Disco de armazenamento",
+                "Disco da pasta de usuário",
+                "não conectado",
+            ],
+        ),
+        (
+            i18n::Language::Chinese,
+            ["存储磁盘", "主文件夹所在磁盘", "未连接"],
+        ),
+        (
+            i18n::Language::Polish,
+            ["Dysk", "Dysk z folderem domowym", "niepodłączony"],
+        ),
+    ];
+
+    for (language, expected) in expected {
+        let t = language.translations();
+        assert_eq!(
+            [
+                t.storage_disk,
+                t.storage_disk_startup,
+                t.storage_disk_not_connected
+            ],
+            expected,
+            "language={language:?}"
+        );
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -1359,6 +1472,86 @@ fn test_storage_display_update_uses_label_and_alert_state() {
 }
 
 #[test]
+fn test_render_svg_icon_valid() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>"#;
+    let result = tray_render::render_svg_icon(svg, 16, (23, 45, 67));
+
+    assert_eq!(result.len(), 16 * 16 * 4);
+    let pixels = result.as_chunks::<4>().0;
+    assert_eq!(pixels[8 * 16 + 8], [23, 45, 67, 255]);
+    assert_eq!(pixels[0][3], 0);
+}
+
+#[test]
+fn test_icon_buffer_reuse() {
+    let font = load_system_font().expect("test font required");
+    let mut renderer = tray_render::TrayRenderer::new();
+    let mut buffer = Vec::new();
+
+    let (width1, height1, _) = renderer.render_tray_icon_into(
+        &font,
+        &mut buffer,
+        &tray_render::RenderConfig {
+            mem_percent: 60.0,
+            down_str: "1.0 KB",
+            up_str: "0.5 KB",
+            show_net: true,
+            show_alerts: false,
+            ..base_render_config()
+        },
+    );
+    assert!(width1 > 0);
+    assert_eq!(height1, APP_SIZING.icon_height);
+    assert!(!buffer.is_empty());
+
+    // Spare capacity distinguishes reuse from replacement by an exact-size vector.
+    buffer.reserve_exact(1);
+    let allocation = (buffer.as_ptr(), buffer.capacity());
+
+    let (width2, height2, _) = renderer.render_tray_icon_into(
+        &font,
+        &mut buffer,
+        &tray_render::RenderConfig {
+            cpu_usage: 70.0,
+            mem_percent: 80.0,
+            down_str: "2.0 KB",
+            up_str: "1.0 KB",
+            show_net: true,
+            show_alerts: false,
+            ..base_render_config()
+        },
+    );
+    assert_eq!((width2, height2), (width1, height1));
+    assert_eq!((buffer.as_ptr(), buffer.capacity()), allocation);
+}
+
+#[test]
+fn test_percent_labels_do_not_round_up_to_the_warning_threshold() {
+    let font = load_system_font().expect("test font required");
+    let mut renderer = tray_render::TrayRenderer::new();
+    let mut render = |usage| {
+        let mut pixels = Vec::new();
+        renderer.render_tray_icon_into(
+            &font,
+            &mut pixels,
+            &tray_render::RenderConfig {
+                cpu_usage: usage,
+                mem_percent: usage,
+                gpu_usage: usage,
+                show_gpu: true,
+                show_alerts: false,
+                ..base_render_config()
+            },
+        );
+        pixels
+    };
+    // Disable the alert background so only the label pixels differ.
+    let below = render(80.75);
+    assert!(below == render(80.0));
+    assert!(below != render(81.0));
+}
+
+#[test]
 fn test_alert_colors_all_segments() {
     let font = load_system_font().expect("test font required");
     let mut buffer: Vec<u8> = Vec::new();
@@ -1382,6 +1575,7 @@ fn test_alert_colors_all_segments() {
         for (usage, visible, show_alerts, expected_alert) in [
             (50.0, true, true, false),
             (80.0, true, true, false),
+            (80.75, true, true, false),
             (81.0, true, true, true),
             (81.0, true, false, false),
             (81.0, false, true, false),
@@ -1479,9 +1673,11 @@ fn test_get_update_interval_ms() {
         (Some("abc"), UPDATE_INTERVAL_MS),
         (Some("0"), UPDATE_INTERVAL_MS),
     ] {
-        with_update_interval_env(value, || {
-            assert_eq!(get_update_interval_ms(), expected, "value={value:?}");
+        let actual = update_interval_with(|key| {
+            assert_eq!(key, "SILICON_UPDATE_INTERVAL");
+            value.map(str::to_owned)
         });
+        assert_eq!(actual, expected, "value={value:?}");
     }
 }
 
@@ -1604,6 +1800,16 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
     for sizing in [tray_render::SIZING_MACOS, tray_render::SIZING_LINUX] {
         let mut renderer = tray_render::TrayRenderer::new();
         let mut buffer = Vec::new();
+        let arrow = tray_render::render_svg_icon(
+            include_str!("../assets/icons/svg/fill/cloud-arrow-down-fill.svg"),
+            sizing.icon_height,
+            (255, 255, 255),
+        );
+        let disk = tray_render::render_svg_icon(
+            include_str!("../assets/icons/svg/fill/disc-fill.svg"),
+            sizing.icon_height,
+            (255, 255, 255),
+        );
 
         let (network_width, network_height, _) = renderer.render_tray_icon_into(
             &font,
@@ -1630,7 +1836,7 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
             network_height,
             sizing.edge_padding,
             rendered_network_segment_width,
-            sizing.icon_height,
+            &arrow,
         );
         for label in labels {
             let (width, height, has_alert) = renderer.render_tray_icon_into(
@@ -1672,7 +1878,7 @@ fn test_storage_visual_geometry_matches_network_and_fits_extremes() {
                 height,
                 sizing.edge_padding,
                 rendered_storage_segment_width,
-                sizing.icon_height,
+                &disk,
             );
             // Text cannot move into the icon box. At 22 px the disk artwork
             // ends two pixels before that boundary, unlike the network arrow.
@@ -1878,6 +2084,42 @@ fn network_speed_keeps_physical_and_peer_to_peer_links() {
             "{name} should be counted"
         );
     }
+}
+
+#[test]
+fn network_display_updates_idle_transitions_and_bounds_small_changes() {
+    let tick = Duration::from_secs(2);
+    assert!(network_display_needs_update(0.0, 45_000.0, tick));
+    assert!(network_display_needs_update(45_000.0, 0.0, tick));
+    assert!(network_display_needs_update(60_000.0, 110_000.0, tick));
+    assert!(!network_display_needs_update(60_000.0, 105_000.0, tick));
+
+    let stale = Duration::from_secs(10);
+    assert!(network_display_needs_update(60_000.0, 105_000.0, stale));
+    assert!(!network_display_needs_update(60_000.0, 60_001.0, stale));
+    assert!(!network_display_needs_update(0.0, 1.0, stale));
+}
+
+#[test]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn network_first_refresh_excludes_historical_bytes() {
+    let mut networks = Networks::new();
+    networks.refresh(true);
+    assert_eq!(network_rates(&networks, Duration::from_secs(2)), (0.0, 0.0));
+}
+
+#[test]
+fn network_rates_use_only_this_intervals_interface_deltas() {
+    let tick = Duration::from_secs(2);
+    // sysinfo reports zero for a reset counter and for a newly seen link.
+    let deltas = [
+        ("en0", 2_000_000, 10_000),
+        ("en1", 0, 30_000),
+        ("en2", 0, 0),
+        ("utun1", 2_000_000, 10_000),
+    ];
+    assert_eq!(interface_rates(deltas, tick), (1_000_000.0, 20_000.0));
+    assert_eq!(interface_rates([("en0", 1_000, 0)], tick), (500.0, 0.0));
 }
 
 #[test]

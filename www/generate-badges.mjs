@@ -9,7 +9,7 @@ import sharp from "sharp";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { escapeRegExp } from "./badge-readme.mjs";
+import { escapeRegExp, readOptionalReadme } from "./badge-readme.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(ROOT, "..");
@@ -133,12 +133,8 @@ const README_BY_LOCALE = {
 
 function patchReadmes() {
   for (const [locale, readmePath] of Object.entries(README_BY_LOCALE)) {
-    let content;
-    try {
-      content = readFileSync(readmePath, "utf8");
-    } catch {
-      continue;
-    }
+    const content = readOptionalReadme(readmePath);
+    if (content === undefined) continue;
 
     const suffix = locale === "en" ? "" : `-${locale}`;
     const patched = content.replace(BADGE_SRC_RE, (_, name) => `${BADGE_URL_BASE}${name}${suffix}.webp`);

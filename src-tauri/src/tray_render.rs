@@ -94,7 +94,13 @@ pub(crate) fn storage_alert_active(available_bytes: Option<u64>) -> bool {
 }
 
 pub(crate) fn cap_percent(value: f32) -> f32 {
-    value.clamp(0.0, 99.0)
+    // Rounding must not show the warning threshold before the raw reading reaches it.
+    let maximum = if value < ALERT_THRESHOLD {
+        ALERT_THRESHOLD - 1.0
+    } else {
+        99.0
+    };
+    value.clamp(0.0, maximum)
 }
 
 fn calculate_font_baseline(font: &Font, icon_height: u32, scale: Scale) -> f32 {

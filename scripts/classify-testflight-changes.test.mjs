@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 
@@ -12,7 +13,7 @@ test("finds the first app change after unrelated paths and generated schemas", (
 
 test("NUL-delimited classification preserves Unicode, newline, and quoted paths", () => {
   const path = 'src-tauri/ñ\n"quoted".rs';
-  const classifier = new URL("./classify-testflight-changes.mjs", import.meta.url).pathname;
+  const classifier = fileURLToPath(new URL("./classify-testflight-changes.mjs", import.meta.url));
   const classify = input => execFileSync(process.execPath, [classifier, "--null"], { input, encoding: "utf8" });
   assert.equal(classify(`www/docs\0${path}\0`), path);
   assert.equal(classify("www/line\nsrc-tauri/fake\0"), "");

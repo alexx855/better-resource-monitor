@@ -59,8 +59,8 @@ export async function storefronts(bundleId, fetchImpl = fetch) {
     assert(response.ok, "Storefront lookup failed for " + country);
     const { results } = await response.json();
     assert.equal(results.length, 1);
-    assert.equal(results[0].trackId, Number(appId));
-    assert.equal(results[0].bundleId, bundleId);
+    assert.equal(results[0].trackId, Number(appId), "Wrong storefront app ID");
+    assert.equal(results[0].bundleId, bundleId, "Wrong storefront bundle ID");
     console.log(country, results[0].version);
     return results[0].version;
   }));
@@ -81,7 +81,7 @@ export async function submitReview(version, candidate, notes, api = connect) {
   const builds = await api(`builds?filter[app]=${appId}&filter[preReleaseVersion.platform]=MAC_OS&filter[preReleaseVersion.version]=${version}&filter[version]=${number}`);
   assert.equal(builds.data.length, 1);
   const build = builds.data[0];
-  assert.equal(build.id, buildId);
+  assert.equal(build.id, buildId, "Wrong processed build ID");
   assert.equal(build.attributes.processingState, "VALID");
   assert.equal(build.attributes.expired, false);
 

@@ -123,7 +123,7 @@ jobs:
           node --test scripts/verify-testflight-build.test.mjs
 
       - name: Run Rust tests
-        run: cargo test --manifest-path source/src-tauri/Cargo.toml
+        run: cargo test --manifest-path source/src-tauri/Cargo.toml --features app-store
 
       - name: Build App Store app bundle
         env:

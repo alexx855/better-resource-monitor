@@ -233,6 +233,28 @@ test('rejects Apple authentication errors immediately and reports their details'
   assert.equal(requests, 1);
 });
 
+test('preserves Apple HTTP status and retry policy for malformed error bodies', async () => {
+  for (const [status, attempts, body] of [
+    [401, 1, 'Unexpected gateway response'],
+    [401, 1, 'null'],
+    [401, 1, '{"errors":[null]}'],
+    [429, 5, 'Too many requests'],
+    [503, 5, 'Service unavailable'],
+  ]) {
+    let requests = 0;
+    await assert.rejects(
+      waitForTestFlightBuild(testOptions({
+        fetchImpl: async () => {
+          requests += 1;
+          return new Response(body, { status });
+        },
+      })),
+      { status, message: `App Store Connect request failed with HTTP ${status}` },
+    );
+    assert.equal(requests, attempts);
+  }
+});
+
 test('times out when the uploaded build never appears', async () => {
   await assert.rejects(
     waitForTestFlightBuild(

@@ -64,15 +64,15 @@ Sí. Better Resource Monitor es gratuito y de licencia MIT. Ambas versiones incl
 
 No. Better Resource Monitor no hace solicitudes de red. No hay analíticas ni telemetría enviadas.
 
-### ¿Funciona sin consumir batería?
+### ¿Cómo afecta a la duración de la batería?
 
-Sí. Está diseñado para permanecer en segundo plano con bajo impacto y resultar útil durante el trabajo diario.
+Better Resource Monitor está diseñado para consumir pocos recursos en segundo plano. El impacto en la batería depende de tu Mac y de la carga de trabajo.
 
 ## Alertas
 
 Con **Mostrar colores de advertencia** activado, la barra se vuelve naranja cuando el uso visible de CPU, memoria o GPU llega al **81%**, o cuando el almacenamiento disponible baja de **10 GB**. Recupera su aspecto normal cuando los porcentajes están por debajo del 81% y hay al menos 10 GB disponibles.
 
-Las alertas son solo visuales. La velocidad de red y las métricas ocultas no las activan. El umbral es fijo, pero los colores se pueden desactivar desde el menú de la barra. La alerta de almacenamiento sigue al disco que muestra la barra: el disco de arranque u otro disco conectado elegido en **Disco de almacenamiento**.
+Las alertas son solo visuales. La velocidad de red y las métricas ocultas no las activan. El umbral es fijo, pero los colores se pueden desactivar desde el menú de la barra. La alerta de almacenamiento se aplica al disco que muestra la barra. Por defecto, es el disco que contiene tu carpeta de usuario. Puedes elegir otro disco conectado en **Disco de almacenamiento**.
 
 
 ## Instalación

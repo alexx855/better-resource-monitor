@@ -9,7 +9,7 @@ pub(crate) struct StorageSample {
 }
 
 /// Samples the volume that contains `path`. Passing [`home_path_or_root`]
-/// gives the "Startup disk" choice in the tray menu, which is the default.
+/// gives the "Home folder disk" choice in the tray menu, which is the default.
 pub(crate) fn sample_at(path: &Path) -> Option<StorageSample> {
     platform_sample(path)
 }
@@ -152,8 +152,7 @@ pub(crate) struct Volume {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MountLayout {
     /// Extra volumes live under `/Volumes`. `/` and `/System/Volumes/*` share
-    /// the startup disk's APFS container, so they would only repeat the
-    /// "Startup disk" numbers.
+    /// the startup disk's APFS container and would repeat its numbers.
     #[cfg(any(test, target_os = "macos"))]
     MacOs,
     /// Volumes can be mounted almost anywhere, so everything sysinfo reports
@@ -268,11 +267,9 @@ pub(crate) fn label_for_mount_point(mount_point: &Path) -> String {
 /// Turns a raw list of `(volume name, mount point)` pairs into the volumes the
 /// menu offers, sorted by label.
 ///
-/// The volume holding `home` is left out, because the "Startup disk" choice
-/// already covers it. Volumes without a usable name fall back to their mount
-/// point's last part, and two volumes with the same name (two drives both
-/// called "Untitled") are told apart the same way, because macOS gives each
-/// one its own mount point.
+/// The "Home folder disk" choice already covers the volume holding `home`.
+/// Missing or duplicate names fall back to the mount point's last part.
+/// If those collide too, show the full mount paths.
 pub(crate) fn selectable_volumes<'a>(
     raw: impl IntoIterator<Item = (&'a OsStr, &'a Path)>,
     home: &Path,
@@ -289,8 +286,9 @@ pub(crate) fn selectable_volumes<'a>(
         .filter(|(_, mount)| seen.insert(mount.to_path_buf()))
         .map(|(name, mount)| {
             let name = name.to_string_lossy();
-            // Linux reports device paths such as /dev/sdb1 as names.
-            let label = if name.trim().is_empty() || name.starts_with("/dev/") {
+            // Linux reports device and other source paths as names. Reserve
+            // absolute labels for actual mount points when names collide.
+            let label = if name.trim().is_empty() || name.starts_with('/') {
                 label_for_mount_point(mount)
             } else {
                 name.into_owned()
@@ -302,15 +300,20 @@ pub(crate) fn selectable_volumes<'a>(
         })
         .collect();
 
-    let labels: Vec<String> = volumes.iter().map(|volume| volume.label.clone()).collect();
-    for volume in &mut volumes {
-        if labels
-            .iter()
-            .filter(|label| **label == volume.label)
-            .count()
-            > 1
-        {
-            volume.label = label_for_mount_point(&volume.mount_point);
+    for fallback in [label_for_mount_point, |path: &Path| {
+        path.display().to_string()
+    }] {
+        let mut counts = HashMap::new();
+        for volume in &volumes {
+            *counts.entry(volume.label.clone()).or_insert(0) += 1;
+        }
+        if counts.len() == volumes.len() {
+            break;
+        }
+        for volume in &mut volumes {
+            if counts[&volume.label] > 1 {
+                volume.label = fallback(&volume.mount_point);
+            }
         }
     }
 
@@ -360,6 +363,7 @@ impl StorageSampler {
     /// read. Keep tracking the result so reselecting a stuck disk cannot queue
     /// another read for the same path.
     pub(crate) fn pause(&mut self) {
+        self.sample = None;
         self.worker = None;
     }
 
@@ -373,16 +377,17 @@ impl StorageSampler {
         refresh: bool,
         sample: impl FnOnce(&Path) -> Option<StorageSample> + Send + 'static,
     ) -> Option<StorageSample> {
-        let changed = self.path.as_deref() != Some(path);
-        if changed {
+        if self.path.as_deref() != Some(path) {
             self.pause();
             self.path = Some(path.to_path_buf());
-            self.sample = None;
         }
         self.pending
             .retain(|pending_path, receiver| match receiver.try_recv() {
                 Ok(result) => {
-                    if pending_path == path {
+                    // A retired worker can finish after the same disk is
+                    // reselected. Its pending entry blocks a replacement
+                    // worker for this path until we discard that result.
+                    if pending_path == path && self.worker.is_some() {
                         self.sample = result;
                     }
                     false
@@ -395,7 +400,7 @@ impl StorageSampler {
                     false
                 }
             });
-        if (refresh || changed) && !self.pending.contains_key(path) {
+        if (refresh || self.worker.is_none()) && !self.pending.contains_key(path) {
             let (sender, receiver) = mpsc::channel();
             let sample_path = path.to_path_buf();
             let worker = self.worker.get_or_insert_with(|| {
@@ -416,38 +421,98 @@ impl StorageSampler {
     }
 }
 
+#[cfg(test)]
+struct MountFixture {
+    mounts: Vec<(&'static OsStr, &'static Path, &'static OsStr)>,
+    home: &'static Path,
+    sample: fn(&Path) -> Option<StorageSample>,
+}
+
 /// Keeps the list of mounted volumes up to date. Listing volumes is cheap but
 /// not free, and it can block on a stale mount, so a background thread calls
 /// [`VolumeWatcher::refresh`] every few seconds, never the monitor loop.
 pub(crate) struct VolumeWatcher {
     disks: sysinfo::Disks,
+    #[cfg(test)]
+    fixture: Option<MountFixture>,
 }
 
 impl VolumeWatcher {
     pub(crate) fn new() -> Self {
         Self {
             disks: sysinfo::Disks::new(),
+            #[cfg(test)]
+            fixture: None,
         }
     }
 
     /// Re-reads the mounted volumes and returns the ones the menu offers.
     pub(crate) fn refresh(&mut self) -> Vec<Volume> {
-        // Only names and mount points are needed; capacity comes from
-        // `sample_at` so every choice is measured the same way.
+        #[cfg(test)]
+        if let Some(fixture) = &self.fixture {
+            return Self::readable_volumes(
+                fixture.mounts.iter().copied(),
+                fixture.home,
+                fixture.sample,
+            );
+        }
+        // Capacity comes from sample_at so every choice is measured the same way.
         self.disks
             .refresh_specifics(true, sysinfo::DiskRefreshKind::nothing());
-        let mut volumes = selectable_volumes(
+        Self::readable_volumes(
             self.disks
                 .list()
                 .iter()
-                .filter(|disk| !is_network_file_system(disk.file_system()))
-                .map(|disk| (disk.name(), disk.mount_point())),
+                .map(|disk| (disk.name(), disk.mount_point(), disk.file_system())),
             &home_path_or_root(),
+            sample_at,
+        )
+    }
+
+    fn readable_volumes<'a>(
+        mounts: impl Iterator<Item = (&'a OsStr, &'a Path, &'a OsStr)>,
+        home: &Path,
+        sample: impl Fn(&Path) -> Option<StorageSample>,
+    ) -> Vec<Volume> {
+        let mut volumes = selectable_volumes(
+            mounts
+                .filter(|(_, _, fs)| !is_network_file_system(fs))
+                .map(|(name, mount, _)| (name, mount)),
+            home,
             CURRENT_MOUNT_LAYOUT,
         );
         // Leave out volumes that will not report their capacity, such as an
         // unreadable FUSE mount, so every choice in the menu works.
-        volumes.retain(|volume| sample_at(&volume.mount_point).is_some());
+        volumes.retain(|volume| sample(&volume.mount_point).is_some());
         volumes
     }
+}
+
+#[test]
+fn watcher_offers_only_readable_local_disks() {
+    let mut watcher = VolumeWatcher::new();
+    watcher.fixture = Some(MountFixture {
+        home: Path::new("/Volumes/Home/adam"),
+        mounts: [
+            ("Home", "/Volumes/Home", "apfs"),
+            ("Backup", "/Volumes/Backup", "apfs"),
+            ("Offline", "/Volumes/Offline", "fuseblk"),
+            ("Remote", "/Volumes/Remote", "nfs"),
+        ]
+        .map(|(name, mount, fs)| (OsStr::new(name), Path::new(mount), OsStr::new(fs)))
+        .into(),
+        sample: |path| {
+            assert_ne!(path, Path::new("/Volumes/Home"));
+            assert_ne!(path, Path::new("/Volumes/Remote"));
+            (path == Path::new("/Volumes/Backup")).then_some(StorageSample { available_bytes: 0 })
+        },
+    });
+    let expected = [Volume {
+        label: "Backup".into(),
+        mount_point: "/Volumes/Backup".into(),
+    }];
+    assert_eq!(watcher.refresh(), expected);
+    assert_eq!(watcher.refresh(), expected);
+    watcher.fixture.as_mut().unwrap().mounts.clear();
+    assert!(watcher.refresh().is_empty());
 }

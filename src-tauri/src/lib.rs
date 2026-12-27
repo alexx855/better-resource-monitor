@@ -112,7 +112,7 @@ struct LoadedSettings {
     storage_volume: Option<PathBuf>,
 }
 
-fn load_settings(app: &AppHandle) -> LoadedSettings {
+fn load_settings<R: tauri::Runtime>(app: &AppHandle<R>) -> LoadedSettings {
     let store = match app.store(SETTINGS_FILE) {
         Ok(s) => Some(s),
         Err(e) => {
@@ -139,6 +139,9 @@ fn load_settings_from_store<R: tauri::Runtime>(
                 Err(tauri_plugin_store::Error::Io(error))
                     if error.kind() == std::io::ErrorKind::NotFound => {}
                 Err(error) => {
+                    // The plugin saves every registered store on exit, even with autosave off.
+                    // Unregister the failed load. Only load_settings may reopen it.
+                    store.close_resource();
                     eprintln!("Failed to load settings before migration: {error}");
                     return None;
                 }
@@ -193,8 +196,8 @@ fn migrate_storage_setting(stored_storage: Option<bool>, has_legacy_metric_setti
     stored_storage.unwrap_or(!has_legacy_metric_settings)
 }
 
-fn save_setting(app: &AppHandle, key: &str, value: bool) {
-    if let Ok(store) = app.store(SETTINGS_FILE) {
+fn save_setting<R: tauri::Runtime>(app: &AppHandle<R>, key: &str, value: bool) {
+    if let Some(store) = app.get_store(SETTINGS_FILE) {
         store.set(key, json!(value));
         if let Err(e) = store.save() {
             eprintln!("Failed to save setting {key}: {e}");
@@ -202,10 +205,10 @@ fn save_setting(app: &AppHandle, key: &str, value: bool) {
     }
 }
 
-/// Saves the chosen storage disk, or removes the setting when the startup
+/// Saves the chosen storage disk, or removes the setting when the default
 /// disk is chosen so new defaults keep applying.
-fn save_storage_volume(app: &AppHandle, mount_point: Option<&Path>) {
-    if let Ok(store) = app.store(SETTINGS_FILE) {
+fn save_storage_volume<R: tauri::Runtime>(app: &AppHandle<R>, mount_point: Option<&Path>) {
+    if let Some(store) = app.get_store(SETTINGS_FILE) {
         match mount_point {
             Some(mount_point) => store.set(
                 menu_id::STORAGE_VOLUME,
@@ -251,9 +254,17 @@ const MACOS_DIRECT_DISTRIBUTION: bool = option_env!("BRM_DIRECT_DISTRIBUTION").i
 /// Minimum change threshold to trigger icon update (prevents compositor leak on Linux)
 const HYSTERESIS_THRESHOLD: f32 = 2.0;
 
-/// Minimum network speed change (bytes/sec) to trigger an update.
-/// Reduces tray icon churn that can accumulate compositor resources on Linux.
+/// Throttle small fluctuations on Linux compositors, but don't leave a
+/// steady, visibly different rate on screen indefinitely.
 const NET_HYSTERESIS_BPS: f64 = 50_000.0;
+const NET_MAX_DISPLAY_AGE: Duration = Duration::from_secs(10);
+
+fn network_display_needs_update(previous: f64, current: f64, age: Duration) -> bool {
+    (current - previous).abs() >= NET_HYSTERESIS_BPS
+        || (current != previous
+            && (previous == 0.0 || current == 0.0 || age >= NET_MAX_DISPLAY_AGE)
+            && format_speed(previous) != format_speed(current))
+}
 
 fn metric_display_needs_update(
     visible: bool,
@@ -286,8 +297,11 @@ impl TrayUpdateTracker {
 /// Get update interval from environment variable or use default.
 /// Set SILICON_UPDATE_INTERVAL to override the default cadence.
 fn get_update_interval_ms() -> u64 {
-    std::env::var("SILICON_UPDATE_INTERVAL")
-        .ok()
+    update_interval_with(|key| std::env::var(key).ok())
+}
+
+fn update_interval_with(read: impl FnOnce(&str) -> Option<String>) -> u64 {
+    read("SILICON_UPDATE_INTERVAL")
         .and_then(|s| s.parse().ok())
         .filter(|interval| *interval > 0)
         .unwrap_or(UPDATE_INTERVAL_MS)
@@ -386,14 +400,21 @@ fn storage_display_needs_update(
             != tray_render::storage_alert_active(current_available_bytes)
 }
 
-fn sum_network_totals(networks: &Networks) -> (u64, u64) {
-    sum_interface_totals(networks.iter().map(|(name, data)| {
-        (
-            name.as_str(),
-            data.total_received(),
-            data.total_transmitted(),
-        )
-    }))
+fn network_rates(networks: &Networks, elapsed: Duration) -> (f64, f64) {
+    // sysinfo baselines new interfaces and saturates resets per counter.
+    let deltas = networks
+        .iter()
+        .map(|(name, data)| (name.as_str(), data.received(), data.transmitted()));
+    interface_rates(deltas, elapsed)
+}
+
+fn interface_rates<'a>(
+    deltas: impl IntoIterator<Item = (&'a str, u64, u64)>,
+    elapsed: Duration,
+) -> (f64, f64) {
+    let (rx, tx) = sum_interface_totals(deltas);
+    let seconds = elapsed.as_secs_f64();
+    (rx as f64 / seconds, tx as f64 / seconds)
 }
 
 fn sum_interface_totals<'a>(
@@ -997,13 +1018,13 @@ const STORAGE_VOLUME_STARTUP_ID: &str = "storage_volume:startup";
 const STORAGE_VOLUME_ID_PREFIX: &str = "storage_volume:";
 
 /// The submenu item id for a volume. Mount points are absolute paths, so they
-/// never collide with the startup disk's id.
+/// never collide with the default disk's id.
 fn storage_volume_menu_id(mount_point: &Path) -> String {
     format!("{STORAGE_VOLUME_ID_PREFIX}{}", mount_point.display())
 }
 
 /// Reads a storage disk submenu item id. Returns `None` for ids that belong
-/// to other menu items, `Some(None)` for the startup disk, and
+/// to other menu items, `Some(None)` for the default disk, and
 /// `Some(Some(mount_point))` for any other volume.
 fn storage_volume_from_menu_id(id: &str) -> Option<Option<PathBuf>> {
     if id == STORAGE_VOLUME_STARTUP_ID {
@@ -1025,12 +1046,12 @@ struct StorageMenuEntry {
 }
 
 /// Describes the storage disk submenu. An empty list means the submenu is
-/// hidden, which happens when storage is not shown or when the startup disk
+/// hidden, which happens when storage is not shown or when the default disk
 /// is the only choice.
 ///
 /// The check mark always sits on the disk the tray is showing. A chosen disk
 /// that is unplugged stays listed, greyed out and marked "not connected", so
-/// the user can see it is remembered; the tray shows the startup disk until
+/// the user can see it is remembered. The tray shows the default disk until
 /// it comes back.
 fn storage_menu_entries(
     show_storage: bool,
@@ -1084,7 +1105,7 @@ struct StorageDiskState {
 }
 
 struct StorageDiskInner {
-    /// The chosen volume's mount point, or `None` for the startup disk.
+    /// The chosen volume's mount point, or `None` for the default disk.
     selected: Option<PathBuf>,
     /// Volumes offered in the menu, as last read by the volume watcher thread.
     volumes: Vec<storage::Volume>,
@@ -1555,7 +1576,10 @@ fn setup_tray(
                                 ));
                             }
                         }
-                        if let Err(e) = macos_autostart::sync_menu(&autostart_menu_item) {
+                        if let Err(e) = macos_autostart::sync_menu(
+                            &autostart_menu_item,
+                            macos_autostart::is_enabled(),
+                        ) {
                             eprintln!("Failed to sync autostart menu: {e}");
                         }
                     }
@@ -1839,10 +1863,7 @@ fn start_monitoring(
         sys.refresh_cpu_usage();
         thread::sleep(Duration::from_millis(CPU_STABILIZE_MS));
 
-        let mut networks = Networks::new_with_refreshed_list();
-
-        // Initialize network counters from current values to avoid spike on first iteration
-        let (mut prev_rx, mut prev_tx) = sum_network_totals(&networks);
+        let mut networks = Networks::new();
         let mut gpu_usage: f32 = 0.0;
         let mut last_update = Instant::now();
         let mut network_speeds = (0.0, 0.0);
@@ -1855,8 +1876,9 @@ fn start_monitoring(
         let mut prev_storage_available_bytes: Option<u64> = None;
         let mut storage_sampler = storage::StorageSampler::default();
         let mut prev_gpu: f32 = -100.0;
-        let mut prev_down_speed: f64 = -1.0;
-        let mut prev_up_speed: f64 = -1.0;
+        let mut prev_down_speed = 0.0;
+        let mut prev_up_speed = 0.0;
+        let mut last_network_render = last_update;
         let mut prev_flags: (bool, bool, bool, bool, bool, bool, bool) =
             (false, false, false, false, false, false, false);
         let mut prev_reading_rows: Option<Vec<ReadingRow>> = None;
@@ -1909,14 +1931,17 @@ fn start_monitoring(
             #[cfg(target_os = "macos")]
             if regular_tick {
                 let ui = thermal_runtime.ui.clone();
-                if let Err(e) = app.run_on_main_thread(move || {
-                    let guard = ui.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-                    if let Some(ui) = guard.as_ref() {
-                        if let Err(e) = macos_autostart::sync_menu(&ui.autostart_item) {
-                            eprintln!("Failed to sync autostart menu: {e}");
+                let refresh =
+                    macos_autostart::menu_refresh(macos_autostart::is_enabled, move |enabled| {
+                        let guard = ui.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                        if let Some(ui) = guard.as_ref() {
+                            if let Err(e) = macos_autostart::sync_menu(&ui.autostart_item, enabled)
+                            {
+                                eprintln!("Failed to sync autostart menu: {e}");
+                            }
                         }
-                    }
-                }) {
+                    });
+                if let Err(e) = app.run_on_main_thread(refresh) {
                     eprintln!("Failed to dispatch autostart menu sync: {e}");
                 }
             }
@@ -1953,9 +1978,6 @@ fn start_monitoring(
             }
             if full_tick && sm {
                 sys.refresh_memory();
-            }
-            if regular_tick && sn {
-                networks.refresh(false);
             }
 
             let cpu_usage = if sc { sys.global_cpu_usage() } else { 0.0 };
@@ -1995,27 +2017,19 @@ fn start_monitoring(
                 .unwrap_or_else(|| STORAGE_PENDING_LABEL.to_string());
             let storage_available_bytes = storage_sample.map(|sample| sample.available_bytes);
 
-            if regular_tick {
-                network_speeds = if sn {
-                    let (total_rx, total_tx) = sum_network_totals(&networks);
-                    let dt = now.duration_since(last_update).as_secs_f64();
-                    let speeds = if net_was_enabled {
-                        (
-                            total_rx.saturating_sub(prev_rx) as f64 / dt,
-                            total_tx.saturating_sub(prev_tx) as f64 / dt,
-                        )
-                    } else {
-                        (0.0, 0.0)
-                    };
-                    (prev_rx, prev_tx) = (total_rx, total_tx);
-                    speeds
-                } else {
-                    (0.0, 0.0)
-                };
-                net_was_enabled = sn;
+            if !sn {
+                net_was_enabled = false;
+                network_speeds = (0.0, 0.0);
+            } else if regular_tick {
+                // Drop vanished interfaces so their last delta is never replayed.
+                networks.refresh(true);
+                if net_was_enabled {
+                    network_speeds = network_rates(&networks, now.duration_since(last_update));
+                }
+                net_was_enabled = true;
                 last_update = now;
             }
-            let (down_speed, up_speed) = if sn { network_speeds } else { (0.0, 0.0) };
+            let (down_speed, up_speed) = network_speeds;
 
             if sg && full_tick {
                 if let Some(ref mut sampler) = gpu_sampler {
@@ -2088,11 +2102,10 @@ fn start_monitoring(
                     storage_available_bytes,
                 );
             let gpu_changed = metric_display_needs_update(tg, prev_gpu, gpu_usage, sa);
-            let down_diff = (down_speed - prev_down_speed).abs();
-            let up_diff = (up_speed - prev_up_speed).abs();
-            let net_value_changed =
-                down_diff >= NET_HYSTERESIS_BPS || up_diff >= NET_HYSTERESIS_BPS;
-            let net_changed = tn && net_value_changed;
+            let age = now.duration_since(last_network_render);
+            let net_changed = tn
+                && (network_display_needs_update(prev_down_speed, down_speed, age)
+                    || network_display_needs_update(prev_up_speed, up_speed, age));
 
             if tray_updates.begin_if_needed(
                 cpu_changed
@@ -2102,7 +2115,6 @@ fn start_monitoring(
                     || net_changed
                     || flags_changed,
             ) {
-                // Defer string formatting to render time only
                 let down_str = format_speed(down_speed);
                 let up_str = format_speed(up_speed);
 
@@ -2122,6 +2134,7 @@ fn start_monitoring(
                 if tn {
                     prev_down_speed = down_speed;
                     prev_up_speed = up_speed;
+                    last_network_render = now;
                 }
                 prev_flags = current_flags;
                 let (width, height, _has_active_alert) = renderer.render_tray_icon_into(

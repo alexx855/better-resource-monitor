@@ -436,7 +436,7 @@ const footerPages = [
         vertical-align: baseline;
       }
 
-      a:not(:has(img)):not(.comparison-card)[aria-current="page"] {
+      a:not(:has(img)):not(.comparison-card)[aria-current="page"]:not(:focus-visible) {
         outline: 1px solid var(--c-on-brand);
         outline-offset: -3px;
       }

@@ -205,11 +205,18 @@ mod tests {
 
     #[test]
     fn tracker_resets_recovery_after_same_or_higher_reading() {
-        let mut tracker = ThermalTracker::new(ThermalStatus::Critical);
-        assert!(!tracker.observe(ThermalStatus::Fair));
-        assert!(!tracker.observe(ThermalStatus::Critical));
-        assert!(!tracker.observe(ThermalStatus::Fair));
-        assert!(tracker.observe(ThermalStatus::Fair));
+        for initial in [ThermalStatus::Critical, ThermalStatus::Serious] {
+            let mut tracker = ThermalTracker::new(initial);
+            assert!(!tracker.observe(ThermalStatus::Fair));
+            assert_eq!(
+                tracker.observe(ThermalStatus::Critical),
+                initial != ThermalStatus::Critical
+            );
+            assert!(!tracker.observe(ThermalStatus::Fair));
+            assert_eq!(tracker.displayed(), ThermalStatus::Critical);
+            assert!(tracker.observe(ThermalStatus::Fair));
+            assert_eq!(tracker.displayed(), ThermalStatus::Fair);
+        }
     }
 
     #[test]

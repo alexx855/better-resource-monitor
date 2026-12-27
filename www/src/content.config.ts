@@ -89,7 +89,8 @@ const homeReadmeLabels = {
 
 function stripHtmlToText(html: string): string {
   return html
-    .replace(/<[^>]+>/g, " ")
+    .replace(/<\/?(?:p|br|li|blockquote|h[1-6]|pre)\b[^>]*>/gi, " ")
+    .replace(/<[^>]+>/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -308,13 +309,14 @@ const homeBody = defineCollection({
   }),
   loader: {
     name: "readme-loader",
-    load: async ({ store, renderMarkdown }) => {
+    load: async ({ store, renderMarkdown, parseData }) => {
       const rootDir = resolve(import.meta.dirname, "../..");
       store.clear();
 
       for (const locale of siteMarketingLocales) {
         const filename = locale === "en" ? "README.md" : `README.${locale}.md`;
-        const raw = await readFile(resolve(rootDir, filename), "utf-8");
+        const filePath = resolve(rootDir, filename);
+        const raw = await readFile(filePath, "utf-8");
         const labels = homeReadmeLabels[locale];
         const body = raw
           .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->\s*/u, "")
@@ -348,8 +350,8 @@ const homeBody = defineCollection({
             return headingId ? `<pre role="region" aria-labelledby="${headingId}"` : tag;
           });
         assertNoExecutableHtml(html, filename);
-        const parsed = parseHomeHtml(html, locale, filename);
-        store.set({ id: locale, data: parsed, rendered: { html } });
+        const data = await parseData({ id: locale, filePath, data: parseHomeHtml(html, locale, filename) });
+        store.set({ id: locale, data, rendered: { html } });
       }
     },
   },

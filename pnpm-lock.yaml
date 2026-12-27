@@ -31,6 +31,9 @@ importers:
       '@tauri-apps/cli':
         specifier: ^2.12.4
         version: 2.12.4
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   www:
     dependencies:
