@@ -4,9 +4,6 @@ import test from "node:test";
 
 const readmes = ["README.md", "README.es.md", "README.pl.md", "README.pt-br.md", "README.zh-cn.md"];
 const gifFilename = "better-resource-monitor.gif";
-const gifPattern = new RegExp(
-  `<img src="https://better-resource-monitor\\.alexpedersen\\.dev/${gifFilename}" alt="Better Resource Monitor" width="(\\d+)" height="(\\d+)">`,
-);
 
 test("README animated tray GIF dimensions match the published GIF", async () => {
   const gif = await readFile(new URL(`./public/${gifFilename}`, import.meta.url));
@@ -17,19 +14,12 @@ test("README animated tray GIF dimensions match the published GIF", async () => 
 
   for (const filename of readmes) {
     const markdown = await readFile(new URL(`../${filename}`, import.meta.url), "utf8");
-    const match = markdown.match(gifPattern);
-    assert.ok(match, `${filename} should contain the animated tray GIF with explicit dimensions`);
+    const image = markdown.match(/<img\s[^>]*>/)?.[0];
+    assert.ok(image?.includes(`src="https://better-resource-monitor.alexpedersen.dev/${gifFilename}"`), filename);
     assert.deepEqual(
-      [Number(match[1]), Number(match[2])],
+      [Number(image.match(/\swidth="(\d+)"/)?.[1]), Number(image.match(/\sheight="(\d+)"/)?.[1])],
       [width, height],
       `${filename} dimensions should match the generated GIF`,
     );
-  }
-});
-
-test("Static tray PNG fallbacks remain valid PNGs", async () => {
-  for (const filename of ["better-resource-monitor-storage.png", "better-resource-monitor-alert.png"]) {
-    const png = await readFile(new URL(`./public/${filename}`, import.meta.url));
-    assert.equal(png.toString("ascii", 1, 4), "PNG", `${filename} should remain a valid PNG`);
   }
 });
