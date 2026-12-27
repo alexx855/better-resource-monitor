@@ -119,8 +119,11 @@ jobs:
     name: macOS app checks
     needs: checks
     if: ${{ needs.checks.outputs.macos == 'true' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
+    env:
+      # Tests and the PR bundle share this profile. Keep debug assertions.
+      CARGO_PROFILE_DEV_DEBUG: "0"
 
     steps:
       - name: Checkout repository
