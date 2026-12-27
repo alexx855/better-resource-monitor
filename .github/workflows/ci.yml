@@ -97,6 +97,24 @@ jobs:
       - name: Test CI and release tooling
         run: node --test scripts/*.test.mjs
 
+  audit:
+    name: Rust dependency audit
+    needs: checks
+    if: ${{ needs.checks.outputs.macos == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        with:
+          tool: cargo-audit@0.22.2
+
+      - name: Audit Rust dependencies
+        run: cargo audit --file src-tauri/Cargo.lock
+
   rust:
     name: macOS app checks
     needs: checks
@@ -112,14 +130,6 @@ jobs:
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
           targets: x86_64-apple-darwin
-
-      - name: Install cargo-audit
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
-        with:
-          tool: cargo-audit@0.22.2
-
-      - name: Audit Rust dependencies
-        run: cargo audit --file src-tauri/Cargo.lock
 
       - name: Rust cache
         uses: swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31 # v2
@@ -164,7 +174,7 @@ jobs:
   result:
     # Keep the existing required check name so branch protection needs no changes.
     name: Rust checks
-    needs: [checks, rust]
+    needs: [checks, audit, rust]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -173,13 +183,16 @@ jobs:
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
           RUST_RESULT: ${{ needs.rust.result }}
         run: |
           set -euo pipefail
           test "$CHECKS_RESULT" = "success"
           if [ "$MACOS_REQUIRED" = "true" ]; then
+            test "$AUDIT_RESULT" = "success"
             test "$RUST_RESULT" = "success"
           else
             test "$MACOS_REQUIRED" = "false"
+            test "$AUDIT_RESULT" = "skipped"
             test "$RUST_RESULT" = "skipped"
           fi

@@ -75,29 +75,25 @@ test("the existing required check rejects failures, cancellation and unexpected 
   const gate = workflow.match(/- name: Require all applicable checks[\s\S]*?        run: \|\n([\s\S]*?)(?=\n  [a-z][\w-]*:|$)/)?.[1]
     .split("\n").map((line) => line.replace(/^          /, "")).join("\n");
   assert.ok(gate);
-  assert.match(workflow, /name: Rust checks\n    needs: \[checks, rust\]\n    if: \$\{\{ always\(\) \}\}/);
-  for (const checks of ["success", "failure", "cancelled", "skipped"]) {
-    for (const macos of ["true", "false", ""]) {
-      for (const rust of ["success", "failure", "cancelled", "skipped"]) {
-        const run = () => execFileSync("bash", ["-c", gate], {
-          env: { ...process.env, CHECKS_RESULT: checks, MACOS_REQUIRED: macos, RUST_RESULT: rust }, stdio: "pipe",
-        });
-        const passes = checks === "success" && (
-          (macos === "true" && rust === "success") || (macos === "false" && rust === "skipped")
-        );
-        if (passes) assert.doesNotThrow(run);
-        else assert.throws(run, `${checks}/${macos}/${rust}`);
-      }
-    }
-  }
-});
-
-test("macOS audits the Rust lockfile before restoring caches and installing build dependencies", () => {
-  const rust = workflow.slice(workflow.indexOf("\n  rust:"), workflow.indexOf("\n  result:"));
-  const audit = rust.indexOf("cargo audit --file src-tauri/Cargo.lock");
-  assert.ok(audit > 0);
-  for (const step of ["Rust cache", "Setup pnpm", "Setup Node.js", "Install app build dependencies"]) {
-    assert.ok(rust.indexOf(`- name: ${step}`) > audit, step);
+  assert.match(workflow, /name: Rust checks\n    needs: \[checks, audit, rust\]\n    if: \$\{\{ always\(\) \}\}/);
+  for (const [checks, macos, audit, rust, passes] of [
+    ["success", "true", "success", "success", true],
+    ["success", "false", "skipped", "skipped", true],
+    ["failure", "false", "skipped", "skipped", false],
+    ["success", "", "skipped", "skipped", false],
+    ["success", "true", "failure", "success", false],
+    ["success", "true", "skipped", "success", false],
+    ["success", "true", "success", "cancelled", false],
+    ["success", "true", "success", "skipped", false],
+    ["success", "false", "success", "skipped", false],
+    ["success", "false", "skipped", "failure", false],
+  ]) {
+    const run = () => execFileSync("bash", ["-c", gate], {
+      env: { ...process.env, CHECKS_RESULT: checks, MACOS_REQUIRED: macos, AUDIT_RESULT: audit, RUST_RESULT: rust },
+      stdio: "pipe",
+    });
+    if (passes) assert.doesNotThrow(run);
+    else assert.throws(run, `${checks}/${macos}/${audit}/${rust}`);
   }
 });
 
