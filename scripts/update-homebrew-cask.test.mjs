@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { workflows } from "./workflow-fixtures.mjs";
 
 const script = fileURLToPath(new URL("update-homebrew-cask.sh", import.meta.url));
 const cask = "Casks/better-resource-monitor.rb";
@@ -13,13 +14,31 @@ const branch = "chore/homebrew-v1.1.11";
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 
 test("only the post-Apple gate supplies Homebrew with the verified ZIP digest", () => {
-  const workflow = readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8");
-  assert.match(workflow, /needs: verify\s+if: needs.verify.outputs.tag != ''/);
-  assert.match(workflow, /needs\.verify\.outputs\.zip_sha256/);
-  assert.match(workflow, /run: bash scripts\/update-homebrew-cask.sh/);
-  const direct = readFileSync(new URL("../.github/workflows/direct-download.yml", import.meta.url), "utf8");
-  assert.match(direct, /\.isDraft and \.targetCommitish == \$sha/);
-  assert.doesNotMatch(direct, /update-homebrew/);
+  const { verify, homebrew } = workflows["publish.yml"].jobs;
+  assert.equal(verify.if, "github.ref == 'refs/heads/main'");
+  const gate = verify.steps.find(step => step.id === "gate");
+  assert.equal(gate.run, 'node scripts/coordinate-release.mjs "$MODE"');
+  assert.equal(gate.if, undefined);
+  assert.equal(gate.env.MODE, "${{ inputs.audit_only && 'audit' || 'monitor' }}");
+  assert.equal(verify.outputs.tag, "${{ steps.gate.outputs.tag }}");
+  assert.equal(verify.outputs.zip_sha256, "${{ steps.gate.outputs.zip_sha256 }}");
+  assert.equal(homebrew.needs, "verify");
+  assert.equal(homebrew.if, "needs.verify.outputs.tag != ''");
+  const update = homebrew.steps.find(step => step.run === "bash scripts/update-homebrew-cask.sh");
+  assert.ok(update, "missing Homebrew update step");
+  assert.equal(update.if, undefined);
+  assert.equal(update.env.RELEASE_TAG, "${{ needs.verify.outputs.tag }}");
+  assert.equal(update.env.ZIP_SHA256, "${{ needs.verify.outputs.zip_sha256 }}");
+
+  for (const [file, workflow] of Object.entries(workflows)) {
+    for (const job of Object.values(workflow.jobs)) {
+      for (const step of job.steps ?? []) {
+        if (step !== update && step.run) assert.doesNotMatch(step.run, /update-homebrew-cask\.sh/, file);
+      }
+    }
+  }
+  const upload = workflows["direct-download.yml"].jobs["upload-direct-download-release"];
+  assert.ok(upload.steps.some(step => /^\s*jq .*\.isDraft and \.targetCommitish == \$sha/m.test(step.run)));
 });
 
 // Use a real local bare origin and a stub gh. Every attempt gets a fresh checkout.

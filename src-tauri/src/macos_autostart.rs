@@ -1,14 +1,9 @@
-use objc2_foundation::NSBundle;
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
-
-const BUNDLE_ID: &str = "dev.alexpedersen.better-resource-monitor";
 
 /// Returns false if not running as the proper app bundle (e.g. `tauri dev` raw binary).
 /// SMAppService.mainApp would register the wrong process in that case.
 fn is_bundled() -> bool {
-    NSBundle::mainBundle()
-        .bundleIdentifier()
-        .is_some_and(|id| id.to_string() == BUNDLE_ID)
+    crate::current_macos_bundle_id().as_deref() == Some(crate::MACOS_BUNDLE_ID)
 }
 
 fn service_status_label(service: &SMAppService) -> &'static str {
@@ -85,10 +80,6 @@ fn enable_for_status(
     }
 }
 
-fn remove_main_app_login_item() -> Result<(), String> {
-    with_main_app_service(unregister_if_registered)
-}
-
 pub fn enable() -> Result<(), String> {
     if !is_bundled() {
         return Ok(());
@@ -102,7 +93,7 @@ pub fn disable() -> Result<(), String> {
         return Ok(());
     }
 
-    remove_main_app_login_item()
+    with_main_app_service(unregister_if_registered)
 }
 
 pub fn is_enabled() -> bool {
@@ -135,22 +126,31 @@ fn toggle_with(
     Ok(requested)
 }
 
-/// Read and apply status together on the UI thread, so queued work cannot
-/// overwrite a newer click with a status sampled on the monitoring thread.
-pub fn sync_menu(item: &tauri::menu::CheckMenuItem<tauri::Wry>) -> tauri::Result<()> {
+/// Defer both operations to the UI thread so queued work cannot overwrite
+/// a newer click with a status sampled on the monitoring thread.
+pub fn menu_refresh(
+    read_enabled: impl FnOnce() -> bool,
+    apply: impl FnOnce(bool),
+) -> impl FnOnce() {
+    move || apply(read_enabled())
+}
+
+pub fn sync_menu(
+    item: &tauri::menu::CheckMenuItem<tauri::Wry>,
+    enabled: bool,
+) -> tauri::Result<()> {
     sync_menu_with(
-        is_enabled,
+        enabled,
         || item.is_checked(),
         |value| item.set_checked(value),
     )
 }
 
 fn sync_menu_with<E>(
-    is_enabled: impl FnOnce() -> bool,
+    enabled: bool,
     is_checked: impl FnOnce() -> Result<bool, E>,
     set_checked: impl FnOnce(bool) -> Result<(), E>,
 ) -> Result<(), E> {
-    let enabled = is_enabled();
     if is_checked()? != enabled {
         set_checked(enabled)?;
     }
@@ -203,7 +203,7 @@ mod tests {
 
     fn sync(enabled: &Cell<bool>, checked: &Cell<bool>) {
         sync_menu_with(
-            || enabled.get(),
+            enabled.get(),
             || Ok::<_, ()>(checked.get()),
             |value| {
                 checked.set(value);
@@ -271,32 +271,37 @@ mod tests {
 
     #[test]
     fn queued_refresh_reads_status_when_executed() {
-        let enabled = Cell::new(true);
-        let checked = Cell::new(true);
-        let queued_refresh = || sync(&enabled, &checked);
-        toggle_with(
-            || enabled.get(),
-            |value| {
-                enabled.set(value);
-                Ok(())
-            },
-        )
-        .unwrap();
-        queued_refresh();
-        assert!(!checked.get());
+        for initial in [true, false] {
+            let enabled = Cell::new(initial);
+            let checked = Cell::new(initial);
+            let queued_refresh = menu_refresh(
+                || {
+                    assert_ne!(
+                        enabled.get(),
+                        initial,
+                        "status read before the pending click"
+                    );
+                    enabled.get()
+                },
+                |value| checked.set(value),
+            );
+            enabled.set(!initial);
+            queued_refresh();
+            assert_eq!(checked.get(), !initial);
+        }
     }
 
     #[test]
     fn refresh_retries_failed_updates_and_skips_unchanged_items() {
         let checked = Cell::new(false);
         assert_eq!(
-            sync_menu_with(|| true, || Ok(checked.get()), |_| Err("UI unavailable")),
+            sync_menu_with(true, || Ok(checked.get()), |_| Err("UI unavailable")),
             Err("UI unavailable")
         );
         sync(&Cell::new(true), &checked);
         assert!(checked.get());
         sync_menu_with::<()>(
-            || true,
+            true,
             || Ok(checked.get()),
             |_| panic!("unchanged menu should not be rewritten"),
         )

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -39,7 +40,7 @@ test("the classifier emits workflow outputs and preserves removed app paths", ()
     ["www/archived-lib.rs\nsrc-tauri/src/lib.rs\n", "macos=true\n"],
     ["README.md\n", "macos=false\n"],
   ]) {
-    assert.equal(execFileSync(process.execPath, [new URL("./classify-ci-changes.mjs", import.meta.url).pathname], {
+    assert.equal(execFileSync(process.execPath, [fileURLToPath(new URL("./classify-ci-changes.mjs", import.meta.url))], {
       input: paths, encoding: "utf8",
     }), expected);
   }

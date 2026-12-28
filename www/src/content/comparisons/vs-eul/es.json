@@ -1,37 +1,10 @@
 {
   "title": "Alternativa a Eul para macOS | Better Resource Monitor",
   "description": "Compara Eul con Better Resource Monitor, un monitor de barra de menús para macOS con mantenimiento activo. Revisa privacidad, consumo y soporte para Mac.",
-  "ogImage": "/images/og-vs-eul-es.png",
   "heading": "Better Resource Monitor vs Eul",
   "intro": "Si usabas Eul en Mac o buscas una alternativa a Eul para macOS, esta es la comparación. Eul era pequeño, simple y fácil de dejar en la barra de menús. Better Resource Monitor busca esa misma utilidad cotidiana, pero con mantenimiento activo, soporte para Mac actuales y menor consumo en Apple Silicon.",
   "table": {
-    "featureLabel": "Característica",
-    "productLabel": "Better Resource Monitor",
     "competitorLabel": "Eul",
-    "features": [
-      "Mac App Store",
-      "Contraseña de administrador / privilegios",
-      "Estabilidad de API de GPU",
-      "Uso de memoria",
-      "Tamaño de la app",
-      "Privacidad / telemetría",
-      "Estado",
-      "Lenguaje",
-      "Precio",
-      "Licencia"
-    ],
-    "productValues": [
-      "Funciones completas",
-      "Ninguno (sandbox)",
-      "API pública",
-      "~15 MB",
-      "< 7 MB",
-      "100% sin conexión",
-      "Activo",
-      "Rust",
-      "Gratis",
-      "MIT"
-    ],
     "competitorValues": [
       "Limitado",
       "Ninguno",

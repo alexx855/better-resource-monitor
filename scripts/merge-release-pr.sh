@@ -6,7 +6,10 @@ PR_NUMBER="$2"
 PR_HEAD_SHA="$3"
 TITLE="$4"
 BODY="$5"
-[[ "$(git rev-parse HEAD)" == "$PR_HEAD_SHA" ]]
+if [[ "$(git rev-parse HEAD)" != "$PR_HEAD_SHA" ]]; then
+  echo "Error: checkout does not match the release PR head." >&2
+  exit 1
+fi
 ci_run_id="$(gh api \
   --method POST \
   "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" \

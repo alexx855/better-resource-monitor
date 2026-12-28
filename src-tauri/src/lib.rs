@@ -112,7 +112,33 @@ struct LoadedSettings {
     storage_volume: Option<PathBuf>,
 }
 
-fn load_settings(app: &AppHandle) -> LoadedSettings {
+impl MetricToggles {
+    fn apply_settings(
+        &self,
+        settings: &LoadedSettings,
+        gpu_available: bool,
+    ) -> (bool, bool, bool, bool, bool) {
+        let flags = normalize_metric_flags(
+            settings.show_cpu,
+            settings.show_mem,
+            settings.show_storage,
+            settings.show_gpu,
+            settings.show_net,
+            gpu_available,
+        );
+        let (cpu, mem, storage, gpu, net) = flags;
+        self.show_cpu.store(cpu, Relaxed);
+        self.show_mem.store(mem, Relaxed);
+        self.show_storage.store(storage, Relaxed);
+        self.show_gpu.store(gpu, Relaxed);
+        self.show_net.store(net, Relaxed);
+        self.show_alerts.store(settings.show_alerts, Relaxed);
+        self.compact.store(settings.compact, Relaxed);
+        flags
+    }
+}
+
+fn load_settings<R: tauri::Runtime>(app: &AppHandle<R>) -> LoadedSettings {
     let store = match app.store(SETTINGS_FILE) {
         Ok(s) => Some(s),
         Err(e) => {
@@ -139,6 +165,9 @@ fn load_settings_from_store<R: tauri::Runtime>(
                 Err(tauri_plugin_store::Error::Io(error))
                     if error.kind() == std::io::ErrorKind::NotFound => {}
                 Err(error) => {
+                    // The plugin saves every registered store on exit, even with autosave off.
+                    // Unregister the failed load. Only load_settings may reopen it.
+                    store.close_resource();
                     eprintln!("Failed to load settings before migration: {error}");
                     return None;
                 }
@@ -160,7 +189,7 @@ fn load_settings_from_store<R: tauri::Runtime>(
     .iter()
     .any(|key| get_bool_option(key).is_some());
     let stored_storage = get_bool_option(menu_id::SHOW_STORAGE);
-    let show_storage = migrate_storage_setting(stored_storage, has_legacy_metric_settings);
+    let show_storage = stored_storage.unwrap_or(!has_legacy_metric_settings);
     // Compact mode is opt-in. Only a manual toggle persists this preference.
     let compact = get_bool(menu_id::COMPACT, DEFAULT_COMPACT);
     if stored_storage.is_none() {
@@ -189,12 +218,8 @@ fn load_settings_from_store<R: tauri::Runtime>(
     }
 }
 
-fn migrate_storage_setting(stored_storage: Option<bool>, has_legacy_metric_settings: bool) -> bool {
-    stored_storage.unwrap_or(!has_legacy_metric_settings)
-}
-
-fn save_setting(app: &AppHandle, key: &str, value: bool) {
-    if let Ok(store) = app.store(SETTINGS_FILE) {
+fn save_setting<R: tauri::Runtime>(app: &AppHandle<R>, key: &str, value: bool) {
+    if let Some(store) = app.get_store(SETTINGS_FILE) {
         store.set(key, json!(value));
         if let Err(e) = store.save() {
             eprintln!("Failed to save setting {key}: {e}");
@@ -202,10 +227,10 @@ fn save_setting(app: &AppHandle, key: &str, value: bool) {
     }
 }
 
-/// Saves the chosen storage disk, or removes the setting when the startup
+/// Saves the chosen storage disk, or removes the setting when the default
 /// disk is chosen so new defaults keep applying.
-fn save_storage_volume(app: &AppHandle, mount_point: Option<&Path>) {
-    if let Ok(store) = app.store(SETTINGS_FILE) {
+fn save_storage_volume<R: tauri::Runtime>(app: &AppHandle<R>, mount_point: Option<&Path>) {
+    if let Some(store) = app.get_store(SETTINGS_FILE) {
         match mount_point {
             Some(mount_point) => store.set(
                 menu_id::STORAGE_VOLUME,
@@ -251,9 +276,17 @@ const MACOS_DIRECT_DISTRIBUTION: bool = option_env!("BRM_DIRECT_DISTRIBUTION").i
 /// Minimum change threshold to trigger icon update (prevents compositor leak on Linux)
 const HYSTERESIS_THRESHOLD: f32 = 2.0;
 
-/// Minimum network speed change (bytes/sec) to trigger an update.
-/// Reduces tray icon churn that can accumulate compositor resources on Linux.
+/// Throttle small fluctuations on Linux compositors, but don't leave a
+/// steady, visibly different rate on screen indefinitely.
 const NET_HYSTERESIS_BPS: f64 = 50_000.0;
+const NET_MAX_DISPLAY_AGE: Duration = Duration::from_secs(10);
+
+fn network_display_needs_update(previous: f64, current: f64, age: Duration) -> bool {
+    (current - previous).abs() >= NET_HYSTERESIS_BPS
+        || (current != previous
+            && (previous == 0.0 || current == 0.0 || age >= NET_MAX_DISPLAY_AGE)
+            && format_speed(previous) != format_speed(current))
+}
 
 fn metric_display_needs_update(
     visible: bool,
@@ -283,11 +316,13 @@ impl TrayUpdateTracker {
     }
 }
 
-/// Get update interval from environment variable or use default.
 /// Set SILICON_UPDATE_INTERVAL to override the default cadence.
 fn get_update_interval_ms() -> u64 {
-    std::env::var("SILICON_UPDATE_INTERVAL")
-        .ok()
+    update_interval_with(|key| std::env::var(key).ok())
+}
+
+fn update_interval_with(read: impl FnOnce(&str) -> Option<String>) -> u64 {
+    read("SILICON_UPDATE_INTERVAL")
         .and_then(|s| s.parse().ok())
         .filter(|interval| *interval > 0)
         .unwrap_or(UPDATE_INTERVAL_MS)
@@ -320,14 +355,6 @@ fn format_compact_bytes(bytes: f64, decimal_cutoff: f64) -> String {
     const THRESHOLD_GB: f64 = 999_500_000_000.0;
     const THRESHOLD_TB: f64 = 999_500_000_000_000.0;
     const MAX_DISPLAYED_PB: f64 = 99_999.0;
-
-    if !bytes.is_finite() {
-        return if bytes.is_sign_negative() {
-            "<-99999 PB".to_string()
-        } else {
-            ">99999 PB".to_string()
-        };
-    }
 
     let (value, unit) = if bytes >= THRESHOLD_TB {
         (bytes / 1_000_000_000_000_000.0, "PB")
@@ -386,14 +413,21 @@ fn storage_display_needs_update(
             != tray_render::storage_alert_active(current_available_bytes)
 }
 
-fn sum_network_totals(networks: &Networks) -> (u64, u64) {
-    sum_interface_totals(networks.iter().map(|(name, data)| {
-        (
-            name.as_str(),
-            data.total_received(),
-            data.total_transmitted(),
-        )
-    }))
+fn network_rates(networks: &Networks, elapsed: Duration) -> (f64, f64) {
+    // sysinfo baselines new interfaces and saturates resets per counter.
+    let deltas = networks
+        .iter()
+        .map(|(name, data)| (name.as_str(), data.received(), data.transmitted()));
+    interface_rates(deltas, elapsed)
+}
+
+fn interface_rates<'a>(
+    deltas: impl IntoIterator<Item = (&'a str, u64, u64)>,
+    elapsed: Duration,
+) -> (f64, f64) {
+    let (rx, tx) = sum_interface_totals(deltas);
+    let seconds = elapsed.as_secs_f64();
+    (rx as f64 / seconds, tx as f64 / seconds)
 }
 
 fn sum_interface_totals<'a>(
@@ -997,13 +1031,13 @@ const STORAGE_VOLUME_STARTUP_ID: &str = "storage_volume:startup";
 const STORAGE_VOLUME_ID_PREFIX: &str = "storage_volume:";
 
 /// The submenu item id for a volume. Mount points are absolute paths, so they
-/// never collide with the startup disk's id.
+/// never collide with the default disk's id.
 fn storage_volume_menu_id(mount_point: &Path) -> String {
     format!("{STORAGE_VOLUME_ID_PREFIX}{}", mount_point.display())
 }
 
 /// Reads a storage disk submenu item id. Returns `None` for ids that belong
-/// to other menu items, `Some(None)` for the startup disk, and
+/// to other menu items, `Some(None)` for the default disk, and
 /// `Some(Some(mount_point))` for any other volume.
 fn storage_volume_from_menu_id(id: &str) -> Option<Option<PathBuf>> {
     if id == STORAGE_VOLUME_STARTUP_ID {
@@ -1015,7 +1049,6 @@ fn storage_volume_from_menu_id(id: &str) -> Option<Option<PathBuf>> {
         .then(|| Some(mount_point.to_path_buf()))
 }
 
-/// One row of the storage disk submenu.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct StorageMenuEntry {
     id: String,
@@ -1025,12 +1058,12 @@ struct StorageMenuEntry {
 }
 
 /// Describes the storage disk submenu. An empty list means the submenu is
-/// hidden, which happens when storage is not shown or when the startup disk
+/// hidden, which happens when storage is not shown or when the default disk
 /// is the only choice.
 ///
 /// The check mark always sits on the disk the tray is showing. A chosen disk
 /// that is unplugged stays listed, greyed out and marked "not connected", so
-/// the user can see it is remembered; the tray shows the startup disk until
+/// the user can see it is remembered. The tray shows the default disk until
 /// it comes back.
 fn storage_menu_entries(
     show_storage: bool,
@@ -1084,7 +1117,7 @@ struct StorageDiskState {
 }
 
 struct StorageDiskInner {
-    /// The chosen volume's mount point, or `None` for the startup disk.
+    /// The chosen volume's mount point, or `None` for the default disk.
     selected: Option<PathBuf>,
     /// Volumes offered in the menu, as last read by the volume watcher thread.
     volumes: Vec<storage::Volume>,
@@ -1112,8 +1145,6 @@ impl StorageDiskState {
     }
 }
 
-/// The tray menu pieces needed to show, hide, and rebuild the storage disk
-/// submenu.
 struct StorageDiskMenu {
     menu: Menu<tauri::Wry>,
     show_storage: Arc<AtomicBool>,
@@ -1205,7 +1236,6 @@ fn request_storage_menu_sync(app: &AppHandle) {
     }
 }
 
-/// Handles a click on a storage disk submenu item.
 fn select_storage_volume(app: &AppHandle, mount_point: Option<PathBuf>) {
     save_storage_volume(app, mount_point.as_deref());
     let state = app.state::<StorageDiskState>();
@@ -1221,15 +1251,8 @@ fn select_storage_volume(app: &AppHandle, mount_point: Option<PathBuf>) {
 }
 
 #[cfg(target_os = "macos")]
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct TrayUiHandle(Arc<Mutex<Option<TrayUi>>>);
-
-#[cfg(target_os = "macos")]
-impl Default for TrayUiHandle {
-    fn default() -> Self {
-        Self(Arc::new(Mutex::new(None)))
-    }
-}
 
 #[cfg(target_os = "macos")]
 struct TrayUi {
@@ -1338,40 +1361,24 @@ fn setup_tray(
         }
     }
 
-    let show_mem_item = CheckMenuItem::with_id(
-        app,
+    let metric_item = |id: &str, label: &str, flag: &AtomicBool| {
+        CheckMenuItem::with_id(app, id, label, true, flag.load(Relaxed), None::<&str>)
+    };
+    let mem_item = metric_item(
         menu_id::SHOW_MEM,
         translations.show_memory,
-        true,
-        metrics.show_mem.load(Relaxed),
-        None::<&str>,
+        &metrics.show_mem,
     )?;
-
-    let show_cpu_item = CheckMenuItem::with_id(
-        app,
-        menu_id::SHOW_CPU,
-        translations.show_cpu,
-        true,
-        metrics.show_cpu.load(Relaxed),
-        None::<&str>,
-    )?;
-
-    let show_storage_item = CheckMenuItem::with_id(
-        app,
+    let cpu_item = metric_item(menu_id::SHOW_CPU, translations.show_cpu, &metrics.show_cpu)?;
+    let storage_item = metric_item(
         menu_id::SHOW_STORAGE,
         translations.show_storage,
-        true,
-        metrics.show_storage.load(Relaxed),
-        None::<&str>,
+        &metrics.show_storage,
     )?;
-
-    let show_net_item = CheckMenuItem::with_id(
-        app,
+    let net_item = metric_item(
         menu_id::SHOW_NET,
         translations.show_network,
-        true,
-        metrics.show_net.load(Relaxed),
-        None::<&str>,
+        &metrics.show_net,
     )?;
 
     #[cfg(target_os = "macos")]
@@ -1406,48 +1413,36 @@ fn setup_tray(
         None::<&str>,
     )?;
 
-    let show_alerts_item = CheckMenuItem::with_id(
-        app,
+    let alerts_item = metric_item(
         menu_id::SHOW_ALERTS,
         translations.show_alert_colors,
-        true,
-        metrics.show_alerts.load(Relaxed),
-        None::<&str>,
+        &metrics.show_alerts,
     )?;
 
     let quit_separator = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, menu_id::QUIT, translations.quit, true, None::<&str>)?;
 
-    let show_gpu_item = CheckMenuItem::with_id(
-        app,
-        menu_id::SHOW_GPU,
-        translations.show_gpu,
-        true,
-        metrics.show_gpu.load(Relaxed),
-        None::<&str>,
-    )?;
+    let gpu_item = metric_item(menu_id::SHOW_GPU, translations.show_gpu, &metrics.show_gpu)?;
 
     let menu = Menu::new(app)?;
     #[cfg(target_os = "macos")]
     menu.append(&thermal_status_item)?;
     #[cfg(target_os = "macos")]
     menu.append(&thermal_separator)?;
-    menu.append(&show_mem_item)?;
-    menu.append(&show_cpu_item)?;
-    menu.append(&show_storage_item)?;
+    menu.append(&mem_item)?;
+    menu.append(&cpu_item)?;
+    menu.append(&storage_item)?;
     if gpu_available {
-        menu.append(&show_gpu_item)?;
+        menu.append(&gpu_item)?;
     }
-    menu.append(&show_net_item)?;
+    menu.append(&net_item)?;
     menu.append(&settings_separator)?;
     menu.append(&compact_item)?;
     menu.append(&autostart_item)?;
-    menu.append(&show_alerts_item)?;
+    menu.append(&alerts_item)?;
     menu.append(&quit_separator)?;
     menu.append(&quit_item)?;
 
-    // The storage disk submenu is filled in once the monitor thread has
-    // listed the mounted volumes.
     app.state::<StorageDiskState>().lock().menu = Some(StorageDiskMenu {
         menu: menu.clone(),
         show_storage: metrics.show_storage.clone(),
@@ -1511,22 +1506,12 @@ fn setup_tray(
     #[cfg(target_os = "macos")]
     let tray_builder = tray_builder.icon_as_template(true);
 
-    let cpu_item = show_cpu_item.clone();
-    let mem_item = show_mem_item.clone();
-    let storage_item = show_storage_item.clone();
-    let gpu_item = show_gpu_item.clone();
-    let net_item = show_net_item.clone();
     let autostart_menu_item = autostart_item.clone();
-
-    #[cfg(target_os = "macos")]
-    let initial_tooltip = translations.system_monitor.to_string();
-    #[cfg(not(target_os = "macos"))]
-    let initial_tooltip = translations.system_monitor.to_string();
 
     let _tray = tray_builder
         .menu(&menu)
         .show_menu_on_left_click(true)
-        .tooltip(initial_tooltip)
+        .tooltip(translations.system_monitor)
         .on_menu_event(move |app, event| {
             let flags = [
                 metrics.show_cpu.load(Relaxed),
@@ -1555,7 +1540,10 @@ fn setup_tray(
                                 ));
                             }
                         }
-                        if let Err(e) = macos_autostart::sync_menu(&autostart_menu_item) {
+                        if let Err(e) = macos_autostart::sync_menu(
+                            &autostart_menu_item,
+                            macos_autostart::is_enabled(),
+                        ) {
                             eprintln!("Failed to sync autostart menu: {e}");
                         }
                     }
@@ -1563,28 +1551,17 @@ fn setup_tray(
                     {
                         let manager = app.autolaunch();
                         let enabled = manager.is_enabled().unwrap_or(false);
-                        if enabled {
-                            match manager.disable() {
-                                Ok(()) => {
-                                    save_setting(app, menu_id::AUTOSTART, false);
-                                    let _ = autostart_menu_item.set_checked(false);
-                                }
-                                Err(e) => {
-                                    eprintln!("Failed to disable autostart: {e}");
-                                    let _ = autostart_menu_item.set_checked(true);
-                                }
-                            }
+                        let (action, result) = if enabled {
+                            ("disable", manager.disable())
                         } else {
-                            match manager.enable() {
-                                Ok(()) => {
-                                    save_setting(app, menu_id::AUTOSTART, true);
-                                    let _ = autostart_menu_item.set_checked(true);
-                                }
-                                Err(e) => {
-                                    eprintln!("Failed to enable autostart: {e}");
-                                    let _ = autostart_menu_item.set_checked(false);
-                                }
-                            }
+                            ("enable", manager.enable())
+                        };
+                        if let Err(e) = result {
+                            eprintln!("Failed to {action} autostart: {e}");
+                            let _ = autostart_menu_item.set_checked(enabled);
+                        } else {
+                            save_setting(app, menu_id::AUTOSTART, !enabled);
+                            let _ = autostart_menu_item.set_checked(!enabled);
                         }
                     }
                 }
@@ -1750,26 +1727,11 @@ fn handle_second_instance_launch(
         } else {
             macos_diag_log("second_instance tray missing; rebuilding");
             let settings = load_settings(app);
-            let (cpu, mem, storage, gpu, net) = normalize_metric_flags(
-                settings.show_cpu,
-                settings.show_mem,
-                settings.show_storage,
-                settings.show_gpu,
-                settings.show_net,
-                gpu_available,
-            );
-            metrics.show_cpu.store(cpu, Relaxed);
-            metrics.show_mem.store(mem, Relaxed);
-            metrics.show_storage.store(storage, Relaxed);
-            metrics.show_gpu.store(gpu, Relaxed);
-            metrics.show_net.store(net, Relaxed);
-            metrics.show_alerts.store(settings.show_alerts, Relaxed);
-            metrics.compact.store(settings.compact, Relaxed);
+            metrics.apply_settings(&settings, gpu_available);
             app.state::<StorageDiskState>().lock().selected = settings.storage_volume;
 
             let translations = i18n::detect_language().translations();
             let autostart = macos_autostart::is_enabled();
-            #[cfg(target_os = "macos")]
             let thermal_status = thermal::sample();
             if let Err(e) = setup_initial_tray(
                 app,
@@ -1777,9 +1739,7 @@ fn handle_second_instance_launch(
                 gpu_available,
                 autostart,
                 translations,
-                #[cfg(target_os = "macos")]
                 &thermal_runtime,
-                #[cfg(target_os = "macos")]
                 thermal_status,
             ) {
                 eprintln!("Failed to restore tray icon on second launch: {e}");
@@ -1801,7 +1761,7 @@ fn handle_second_instance_launch(
 fn start_volume_watcher(app: AppHandle, show_storage: Arc<AtomicBool>) {
     let poll_interval = Duration::from_millis(get_update_interval_ms());
     thread::spawn(move || {
-        let mut watcher = storage::VolumeWatcher::new();
+        let mut watcher = storage::VolumeWatcher::default();
         let mut volumes: Vec<storage::Volume> = Vec::new();
         let mut ticks: u32 = 0;
         loop {
@@ -1839,10 +1799,7 @@ fn start_monitoring(
         sys.refresh_cpu_usage();
         thread::sleep(Duration::from_millis(CPU_STABILIZE_MS));
 
-        let mut networks = Networks::new_with_refreshed_list();
-
-        // Initialize network counters from current values to avoid spike on first iteration
-        let (mut prev_rx, mut prev_tx) = sum_network_totals(&networks);
+        let mut networks = Networks::new();
         let mut gpu_usage: f32 = 0.0;
         let mut last_update = Instant::now();
         let mut network_speeds = (0.0, 0.0);
@@ -1855,8 +1812,9 @@ fn start_monitoring(
         let mut prev_storage_available_bytes: Option<u64> = None;
         let mut storage_sampler = storage::StorageSampler::default();
         let mut prev_gpu: f32 = -100.0;
-        let mut prev_down_speed: f64 = -1.0;
-        let mut prev_up_speed: f64 = -1.0;
+        let mut prev_down_speed = 0.0;
+        let mut prev_up_speed = 0.0;
+        let mut last_network_render = last_update;
         let mut prev_flags: (bool, bool, bool, bool, bool, bool, bool) =
             (false, false, false, false, false, false, false);
         let mut prev_reading_rows: Option<Vec<ReadingRow>> = None;
@@ -1909,14 +1867,17 @@ fn start_monitoring(
             #[cfg(target_os = "macos")]
             if regular_tick {
                 let ui = thermal_runtime.ui.clone();
-                if let Err(e) = app.run_on_main_thread(move || {
-                    let guard = ui.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-                    if let Some(ui) = guard.as_ref() {
-                        if let Err(e) = macos_autostart::sync_menu(&ui.autostart_item) {
-                            eprintln!("Failed to sync autostart menu: {e}");
+                let refresh =
+                    macos_autostart::menu_refresh(macos_autostart::is_enabled, move |enabled| {
+                        let guard = ui.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                        if let Some(ui) = guard.as_ref() {
+                            if let Err(e) = macos_autostart::sync_menu(&ui.autostart_item, enabled)
+                            {
+                                eprintln!("Failed to sync autostart menu: {e}");
+                            }
                         }
-                    }
-                }) {
+                    });
+                if let Err(e) = app.run_on_main_thread(refresh) {
                     eprintln!("Failed to dispatch autostart menu sync: {e}");
                 }
             }
@@ -1947,15 +1908,11 @@ fn start_monitoring(
                 update_thermal_ui(&thermal_runtime.ui, translations, prev_thermal_status);
             }
 
-            // Refresh only the metrics the user chose to show
             if regular_tick && sc {
                 sys.refresh_cpu_usage();
             }
             if full_tick && sm {
                 sys.refresh_memory();
-            }
-            if regular_tick && sn {
-                networks.refresh(false);
             }
 
             let cpu_usage = if sc { sys.global_cpu_usage() } else { 0.0 };
@@ -1995,27 +1952,19 @@ fn start_monitoring(
                 .unwrap_or_else(|| STORAGE_PENDING_LABEL.to_string());
             let storage_available_bytes = storage_sample.map(|sample| sample.available_bytes);
 
-            if regular_tick {
-                network_speeds = if sn {
-                    let (total_rx, total_tx) = sum_network_totals(&networks);
-                    let dt = now.duration_since(last_update).as_secs_f64();
-                    let speeds = if net_was_enabled {
-                        (
-                            total_rx.saturating_sub(prev_rx) as f64 / dt,
-                            total_tx.saturating_sub(prev_tx) as f64 / dt,
-                        )
-                    } else {
-                        (0.0, 0.0)
-                    };
-                    (prev_rx, prev_tx) = (total_rx, total_tx);
-                    speeds
-                } else {
-                    (0.0, 0.0)
-                };
-                net_was_enabled = sn;
+            if !sn {
+                net_was_enabled = false;
+                network_speeds = (0.0, 0.0);
+            } else if regular_tick {
+                // Drop vanished interfaces so their last delta is never replayed.
+                networks.refresh(true);
+                if net_was_enabled {
+                    network_speeds = network_rates(&networks, now.duration_since(last_update));
+                }
+                net_was_enabled = true;
                 last_update = now;
             }
-            let (down_speed, up_speed) = if sn { network_speeds } else { (0.0, 0.0) };
+            let (down_speed, up_speed) = network_speeds;
 
             if sg && full_tick {
                 if let Some(ref mut sampler) = gpu_sampler {
@@ -2088,11 +2037,10 @@ fn start_monitoring(
                     storage_available_bytes,
                 );
             let gpu_changed = metric_display_needs_update(tg, prev_gpu, gpu_usage, sa);
-            let down_diff = (down_speed - prev_down_speed).abs();
-            let up_diff = (up_speed - prev_up_speed).abs();
-            let net_value_changed =
-                down_diff >= NET_HYSTERESIS_BPS || up_diff >= NET_HYSTERESIS_BPS;
-            let net_changed = tn && net_value_changed;
+            let age = now.duration_since(last_network_render);
+            let net_changed = tn
+                && (network_display_needs_update(prev_down_speed, down_speed, age)
+                    || network_display_needs_update(prev_up_speed, up_speed, age));
 
             if tray_updates.begin_if_needed(
                 cpu_changed
@@ -2102,7 +2050,6 @@ fn start_monitoring(
                     || net_changed
                     || flags_changed,
             ) {
-                // Defer string formatting to render time only
                 let down_str = format_speed(down_speed);
                 let up_str = format_speed(up_speed);
 
@@ -2122,6 +2069,7 @@ fn start_monitoring(
                 if tn {
                     prev_down_speed = down_speed;
                     prev_up_speed = up_speed;
+                    last_network_render = now;
                 }
                 prev_flags = current_flags;
                 let (width, height, _has_active_alert) = renderer.render_tray_icon_into(
@@ -2300,15 +2248,9 @@ pub fn run() {
             let (storage_wake, storage_selection_changed) = mpsc::sync_channel(1);
             app.manage(StorageDiskState::new(settings.storage_volume.clone(), storage_wake));
             app.manage(ReadingsState::default());
-            let (cpu, mem, storage, gpu, net) =
-                normalize_metric_flags(
-                    settings.show_cpu,
-                    settings.show_mem,
-                    settings.show_storage,
-                    settings.show_gpu,
-                    settings.show_net,
-                    gpu_available,
-                );
+            let _flags = tray_metrics.apply_settings(&settings, gpu_available);
+            #[cfg(target_os = "macos")]
+            let (cpu, mem, storage, gpu, net) = _flags;
             #[cfg(target_os = "macos")]
             // The macOS menu reflects live SMAppService state only.
             let autostart = macos_autostart::is_enabled();
@@ -2320,13 +2262,6 @@ pub fn run() {
                 settings.autostart,
                 settings.show_alerts,
             ));
-            tray_metrics.show_cpu.store(cpu, Relaxed);
-            tray_metrics.show_mem.store(mem, Relaxed);
-            tray_metrics.show_storage.store(storage, Relaxed);
-            tray_metrics.show_gpu.store(gpu, Relaxed);
-            tray_metrics.show_net.store(net, Relaxed);
-            tray_metrics.show_alerts.store(settings.show_alerts, Relaxed);
-            tray_metrics.compact.store(settings.compact, Relaxed);
             let translations = i18n::detect_language().translations();
 
             #[cfg(target_os = "macos")]

@@ -1,7 +1,6 @@
 ---
 title: "Privacy Policy | Better Resource Monitor"
 description: "Read how Better Resource Monitor handles privacy: no personal data collection, no analytics, no telemetry, and local-only system monitoring."
-ogImage: "/images/og-privacy-en.png"
 ---
 
 # Privacy Policy
@@ -16,13 +15,13 @@ Better Resource Monitor ("the App") is a desktop application that displays syste
 
 **We do not collect any personal data.**
 
-The App operates entirely locally on your device. All system information (CPU usage, memory usage, storage usage, network activity, GPU stats) is:
+The App operates entirely locally on your device. All system information (CPU usage, memory usage, available disk space, network activity, GPU stats) is:
 - Read directly from your operating system
 - Displayed only on your local screen
 - Never transmitted to any external servers
 - Never stored in any external database
 
-Storage usage is calculated from OS-reported total and free capacity for the selected local volume, which defaults to the volume containing your home folder. To offer disk choices, the App reads the names, mount points, and capacity of eligible mounted local volumes, including external disks. Your chosen mount point is saved locally as a preference. The App does not read file names or file contents.
+The menu bar shows available space on the selected local volume. The App reads this value and the volume’s total capacity from the operating system. By default, it monitors the volume containing your home folder. To offer disk choices, the App reads the names, mount points, and capacity of eligible mounted local volumes, including external disks. Your chosen mount point is saved locally as a preference. The App does not read file names or file contents.
 
 ## Data Storage
 

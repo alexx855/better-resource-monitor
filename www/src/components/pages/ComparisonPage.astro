@@ -14,7 +14,8 @@ interface Props {
 const { locale, pageKey } = Astro.props;
 const compEntry = await getEntry("comparisons", `${pageKey}/${locale}`);
 const faqEntry = await getEntry("faq", locale);
-if (!compEntry || !faqEntry) throw new Error(`Missing content for ${pageKey}/${locale}`);
+const uiEntry = await getEntry("ui", locale);
+if (!compEntry || !faqEntry || !uiEntry) throw new Error(`Missing content for ${pageKey}/${locale}`);
 const page = compEntry.data;
 const introHtml = renderInlineLinks(replaceContentTokens(page.intro, locale));
 const sections = page.sections.map((section) => ({
@@ -28,9 +29,10 @@ const faqItems = [
   ...(page.faqItems ?? []),
 ];
 const pageSlug = `comparison/${pageKey}`;
+const ogImage = `/images/og-${pageKey}-${locale}.png`;
 ---
 
-<Layout title={page.title} description={page.description} locale={locale} slug={pageSlug} ogImage={page.ogImage}>
+<Layout title={page.title} description={page.description} locale={locale} slug={pageSlug} ogImage={ogImage}>
   <main class="container spec-sheet content-page">
     <div id="page-top" class="content-page__header">
       <h1>{page.heading}</h1>
@@ -38,15 +40,7 @@ const pageSlug = `comparison/${pageKey}`;
     </div>
 
     <section class="comparison-table-band">
-      <ComparisonTable
-        caption={page.heading}
-        featureLabel={page.table.featureLabel}
-        productLabel={page.table.productLabel}
-        competitorLabel={page.table.competitorLabel}
-        features={page.table.features}
-        productValues={page.table.productValues}
-        competitorValues={page.table.competitorValues}
-      />
+      <ComparisonTable {...uiEntry.data.comparisonTable} {...page.table} caption={page.heading} />
     </section>
 
     <section class="spec-band comparison-sections">
@@ -84,17 +78,11 @@ const pageSlug = `comparison/${pageKey}`;
 
   .comparison-section-card {
     padding: var(--space-5);
-    background: var(--c-surface);
-    color: var(--c-text);
-    border: 0;
   }
 
   .comparison-section-card h2 {
     font-size: var(--fs-md);
     margin-block-end: var(--space-3);
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    min-width: 0;
   }
 
   .comparison-section-card p {
@@ -104,9 +92,6 @@ const pageSlug = `comparison/${pageKey}`;
 
   .comparison-cta {
     padding: var(--space-5);
-    border: 0;
-    background: var(--c-surface);
-    color: var(--c-text);
   }
 
   .comparison-cta p {

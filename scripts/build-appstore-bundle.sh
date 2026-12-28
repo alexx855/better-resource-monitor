@@ -28,8 +28,11 @@ echo "Commit: $BRM_BUILD_COMMIT"
 echo ""
 
 echo "Using --bundles app to create only .app bundle"
-if grep -R "IO[R]eport" src-tauri/src src-tauri/Cargo.toml .github scripts; then
+if LC_ALL=C grep -R "IO[R]eport" src-tauri/src src-tauri/Cargo.toml .github scripts; then
   echo "Error: App Store source, workflows, or scripts must not reference private GPU sampling APIs"
+  exit 1
+elif [ "$?" -ne 1 ]; then
+  echo "Error: private GPU sampling source scan failed" >&2
   exit 1
 fi
 echo "No private GPU sampling source references found"
@@ -54,8 +57,11 @@ if ! strings -a "$APP_EXECUTABLE" | awk -v needle="$BRM_BUILD_COMMIT" 'index($0,
 fi
 echo "Build commit embedded successfully"
 
-if strings -a "$APP_EXECUTABLE" | grep "IO[R]eport"; then
+if strings -a "$APP_EXECUTABLE" | LC_ALL=C grep "IO[R]eport"; then
   echo "Error: App executable contains private GPU sampling references"
+  exit 1
+elif [[ "${PIPESTATUS[*]}" != "0 1" ]]; then
+  echo "Error: private GPU sampling executable scan failed" >&2
   exit 1
 fi
 echo "No private GPU sampling executable references found"

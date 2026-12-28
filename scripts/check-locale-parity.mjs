@@ -122,24 +122,20 @@ for (const locale of locales) {
 }
 console.log(`faq item ids match across locales (${enFaqIds.length} items)`);
 
-// 6. Comparison tables have aligned row counts within each file and across locales.
-for (const slug of readdirSync(join(contentRoot, "comparisons"))) {
-  const enTable = readJson(join(contentRoot, "comparisons", slug, "en.json")).table;
-  for (const locale of locales) {
+// 6. Every comparison uses the same translated rows and product column.
+const enRows = readJson(join(contentRoot, "ui", "en.json")).comparisonTable.features.length;
+const competitors = readdirSync(join(contentRoot, "comparisons"));
+for (const locale of locales) {
+  const uiFile = `ui/${locale}.json`;
+  const { features, productValues } = readJson(join(contentRoot, uiFile)).comparisonTable;
+  if (features.length !== enRows || productValues.length !== enRows) {
+    fail(`${uiFile}: expected ${enRows} comparison rows, got ${features.length} features and ${productValues.length} product values`);
+  }
+  for (const slug of competitors) {
     const file = `comparisons/${slug}/${locale}.json`;
-    const { table } = readJson(join(contentRoot, "comparisons", slug, `${locale}.json`));
-    if (
-      table.features.length !== table.productValues.length ||
-      table.features.length !== table.competitorValues.length
-    ) {
-      fail(
-        `${file}: table lengths differ (features=${table.features.length}, productValues=${table.productValues.length}, competitorValues=${table.competitorValues.length})`
-      );
-    }
-    if (table.features.length !== enTable.features.length) {
-      fail(
-        `${file}: ${table.features.length} table rows but en has ${enTable.features.length}`
-      );
+    const { competitorValues } = readJson(join(contentRoot, file)).table;
+    if (competitorValues.length !== enRows) {
+      fail(`${file}: expected ${enRows} comparison rows, got ${competitorValues.length} competitor values`);
     }
   }
 }

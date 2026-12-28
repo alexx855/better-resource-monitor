@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
 import { addExternalLinkTargets } from "./lib/site";
 
@@ -87,11 +88,15 @@ const homeReadmeLabels = {
   }
 >;
 
-function stripHtmlToText(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+function faqAnswerText(html: string): string {
+  function readText(node: DefaultTreeAdapterTypes.Node): string {
+    if ("value" in node) return node.value;
+    if (!("childNodes" in node)) return "";
+    const text = node.childNodes.map(readText).join("");
+    return /^(p|br|li|blockquote|h[1-6]|pre)$/.test(node.nodeName) ? ` ${text} ` : text;
+  }
+
+  return readText(parseFragment(html)).replace(/\s+/g, " ").trim();
 }
 
 interface HtmlSection {
@@ -138,7 +143,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     throw new Error(`${filename}: failed to parse required hero elements from README`);
   }
 
-  // Section 0: Why
   const whySection = sections[0];
   const whyFirstParagraph = whySection.content.match(/^<p>[\s\S]*?<\/p>/);
   const whyLeadHtml = whyFirstParagraph ? whyFirstParagraph[0] : "";
@@ -149,7 +153,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
   // Section 3: Alerts (absorbed into unified FAQ accordion)
   const alertsSection = sections[3];
 
-  // Section 4: Installation
   const installSection = sections[4];
   const installSplit = splitByHeading(installSection.content, "h3");
   const commandSubs = installSplit.sections.filter((sub) => sub.content.includes("<pre"));
@@ -167,7 +170,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     };
   });
 
-  // Section 5: Comparison
   const comparisonSection = sections[5];
   const tableMatch = comparisonSection.content.match(/<div\s+class="table-scroll"[\s\S]*?<\/table><\/div>/);
   const footnoteMatch = comparisonSection.content.match(/<blockquote>[\s\S]*?<\/blockquote>/);
@@ -175,7 +177,6 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     throw new Error(`${filename}: failed to parse Comparison section structure`);
   }
 
-  // Section 6: Credits
   const creditsSection = sections[6];
 
   const labels = homeReadmeLabels[locale];
@@ -197,7 +198,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     alerts: {
       id: alertsSection.id,
       question: labels.alertsQuestion,
-      answer: stripHtmlToText(alertsSection.content),
+      answer: faqAnswerText(alertsSection.content),
       bodyHtml: alertsSection.content,
     },
     installation: {
@@ -230,7 +231,12 @@ const ui = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/ui" }),
   schema: z.object({
     backToHome: z.string(),
-
+    comparisonTable: z.object({
+      featureLabel: z.string(),
+      productLabel: z.string(),
+      features: z.array(z.string()),
+      productValues: z.array(z.string()),
+    }),
     footer: z.object({
       internalNavigation: z.string(),
       externalNavigation: z.string(),
@@ -250,7 +256,6 @@ const home = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
   }),
 });
 
@@ -308,13 +313,14 @@ const homeBody = defineCollection({
   }),
   loader: {
     name: "readme-loader",
-    load: async ({ store, renderMarkdown }) => {
+    load: async ({ store, renderMarkdown, parseData }) => {
       const rootDir = resolve(import.meta.dirname, "../..");
       store.clear();
 
       for (const locale of siteMarketingLocales) {
         const filename = locale === "en" ? "README.md" : `README.${locale}.md`;
-        const raw = await readFile(resolve(rootDir, filename), "utf-8");
+        const filePath = resolve(rootDir, filename);
+        const raw = await readFile(filePath, "utf-8");
         const labels = homeReadmeLabels[locale];
         const body = raw
           .replace(/<!-- README-LANG-START -->[\s\S]*?<!-- README-LANG-END -->\s*/u, "")
@@ -348,8 +354,8 @@ const homeBody = defineCollection({
             return headingId ? `<pre role="region" aria-labelledby="${headingId}"` : tag;
           });
         assertNoExecutableHtml(html, filename);
-        const parsed = parseHomeHtml(html, locale, filename);
-        store.set({ id: locale, data: parsed, rendered: { html } });
+        const data = await parseData({ id: locale, filePath, data: parseHomeHtml(html, locale, filename) });
+        store.set({ id: locale, data, rendered: { html } });
       }
     },
   },
@@ -370,24 +376,17 @@ const faq = defineCollection({
   }),
 });
 
-const comparisonTable = z.object({
-  featureLabel: z.string(),
-  productLabel: z.string(),
-  competitorLabel: z.string(),
-  features: z.array(z.string()),
-  productValues: z.array(z.string()),
-  competitorValues: z.array(z.string()),
-});
-
 const comparisons = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./src/content/comparisons" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
     heading: z.string(),
     intro: z.string(),
-    table: comparisonTable,
+    table: z.object({
+      competitorLabel: z.string(),
+      competitorValues: z.array(z.string()),
+    }),
     sections: z.array(
       z.object({
         heading: z.string(),
@@ -404,7 +403,6 @@ const legal = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    ogImage: z.string(),
   }),
 });
 

@@ -10,5 +10,33 @@
     "license": "许可证",
     "support": "支持",
     "github": "GitHub"
+  },
+  "comparisonTable": {
+    "featureLabel": "功能",
+    "productLabel": "Better Resource Monitor",
+    "features": [
+      "Mac App Store",
+      "管理员密码 / 权限",
+      "GPU API 稳定性",
+      "内存占用",
+      "应用大小",
+      "隐私 / 遥测",
+      "状态",
+      "语言",
+      "价格",
+      "许可证"
+    ],
+    "productValues": [
+      "功能完整",
+      "无需 (沙盒)",
+      "公开 API",
+      "~15 MB",
+      "< 7 MB",
+      "100% 离线",
+      "活跃",
+      "Rust",
+      "免费",
+      "MIT"
+    ]
   }
 }

@@ -1,15 +1,13 @@
 ---
+import type { InferGetStaticParamsType } from "astro";
 import HomePage from "../../components/pages/HomePage.astro";
-import { isSupportedLocale, localizedLocales } from "../../lib/site";
+import { localizedLocales } from "../../lib/site";
 
 export function getStaticPaths() {
   return localizedLocales.map((locale) => ({ params: { locale } }));
 }
 
-const { locale } = Astro.params;
-if (!locale || !isSupportedLocale(locale)) {
-  throw new Error(`Unsupported locale: ${locale}`);
-}
+const { locale } = Astro.params as InferGetStaticParamsType<typeof getStaticPaths>;
 ---
 
 <HomePage locale={locale} />
