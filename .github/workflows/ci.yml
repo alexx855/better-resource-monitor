@@ -152,7 +152,8 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
           env-vars: MACOSX_DEPLOYMENT_TARGET
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          # Reuse a cold build on later pushes to the same PR. Forks only restore.
+          save-if: ${{ github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
