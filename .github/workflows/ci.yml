@@ -127,7 +127,7 @@ jobs:
     name: macOS app checks
     needs: changes
     if: ${{ needs.changes.outputs.macos == 'true' }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       # Tests and the PR bundle share this profile. Keep debug assertions.
