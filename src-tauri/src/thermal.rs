@@ -50,17 +50,11 @@ impl ThermalStatus {
 }
 
 pub fn normalize(process: Option<ThermalStatus>, iopm: Option<ThermalStatus>) -> ThermalStatus {
-    match (process, iopm) {
-        (Some(primary), Some(power)) => {
-            if primary.rank() >= power.rank() {
-                primary
-            } else {
-                power
-            }
-        }
-        (Some(status), None) | (None, Some(status)) => status,
-        (None, None) => ThermalStatus::Unavailable,
-    }
+    [process, iopm]
+        .into_iter()
+        .flatten()
+        .max_by_key(|status| status.rank())
+        .unwrap_or(ThermalStatus::Unavailable)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -84,31 +78,15 @@ impl ThermalTracker {
     pub fn observe(&mut self, next: ThermalStatus) -> bool {
         let previous = self.displayed;
 
-        match (previous.rank(), next.rank()) {
-            (_, None) => {
-                self.displayed = ThermalStatus::Unavailable;
-                self.lower_readings = 0;
-            }
-            (None, Some(_)) => {
-                self.displayed = next;
-                self.lower_readings = 0;
-            }
-            (Some(previous_rank), Some(next_rank)) if next_rank > previous_rank => {
-                self.displayed = next;
-                self.lower_readings = 0;
-            }
-            (Some(previous_rank), Some(next_rank)) if next_rank < previous_rank => {
-                self.lower_readings = self.lower_readings.saturating_add(1);
-                if self.lower_readings >= LOWER_READINGS_REQUIRED {
-                    self.displayed = next;
-                    self.lower_readings = 0;
-                }
-            }
-            (Some(_), Some(_)) => {
-                self.lower_readings = 0;
+        if matches!((previous.rank(), next.rank()), (Some(old), Some(new)) if new < old) {
+            self.lower_readings = self.lower_readings.saturating_add(1);
+            if self.lower_readings < LOWER_READINGS_REQUIRED {
+                return false;
             }
         }
 
+        self.displayed = next;
+        self.lower_readings = 0;
         self.displayed != previous
     }
 }
@@ -205,11 +183,18 @@ mod tests {
 
     #[test]
     fn tracker_resets_recovery_after_same_or_higher_reading() {
-        let mut tracker = ThermalTracker::new(ThermalStatus::Critical);
-        assert!(!tracker.observe(ThermalStatus::Fair));
-        assert!(!tracker.observe(ThermalStatus::Critical));
-        assert!(!tracker.observe(ThermalStatus::Fair));
-        assert!(tracker.observe(ThermalStatus::Fair));
+        for initial in [ThermalStatus::Critical, ThermalStatus::Serious] {
+            let mut tracker = ThermalTracker::new(initial);
+            assert!(!tracker.observe(ThermalStatus::Fair));
+            assert_eq!(
+                tracker.observe(ThermalStatus::Critical),
+                initial != ThermalStatus::Critical
+            );
+            assert!(!tracker.observe(ThermalStatus::Fair));
+            assert_eq!(tracker.displayed(), ThermalStatus::Critical);
+            assert!(tracker.observe(ThermalStatus::Fair));
+            assert_eq!(tracker.displayed(), ThermalStatus::Fair);
+        }
     }
 
     #[test]

@@ -1,15 +1,13 @@
 ---
+import type { InferGetStaticParamsType } from "astro";
 import ComparisonPage from "../../components/pages/ComparisonPage.astro";
-import { comparisonPageKeys, isComparisonPageKey } from "../../lib/site";
+import { comparisonPageKeys } from "../../lib/site";
 
 export function getStaticPaths() {
   return comparisonPageKeys.map((slug) => ({ params: { slug } }));
 }
 
-const { slug } = Astro.params;
-if (!slug || !isComparisonPageKey(slug)) {
-  throw new Error(`Unsupported comparison page: ${slug}`);
-}
+const { slug } = Astro.params as InferGetStaticParamsType<typeof getStaticPaths>;
 ---
 
 <ComparisonPage locale="en" pageKey={slug} />

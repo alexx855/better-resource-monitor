@@ -1,7 +1,6 @@
 ---
 title: "Política de Privacidade | Better Resource Monitor"
 description: "Veja como o Better Resource Monitor protege sua privacidade: sem coleta de dados pessoais, analytics ou telemetria."
-ogImage: "/images/og-privacy-pt-br.png"
 ---
 
 # Política de Privacidade
@@ -16,13 +15,13 @@ O Better Resource Monitor ("o Aplicativo") é um aplicativo de desktop que exibe
 
 **Nós não coletamos nenhum dado pessoal.**
 
-O Aplicativo opera inteiramente localmente no seu dispositivo. Todas as informações do sistema (uso de CPU, uso de memória, uso de armazenamento, atividade de rede, estatísticas de GPU) são:
+O Aplicativo opera inteiramente localmente no seu dispositivo. Todas as informações do sistema (uso de CPU, uso de memória, espaço disponível em disco, atividade de rede, estatísticas de GPU) são:
 - Lidas diretamente do seu sistema operacional
 - Exibidas apenas na sua tela local
 - Nunca transmitidas para servidores externos
 - Nunca armazenadas em nenhum banco de dados externo
 
-O uso de armazenamento é calculado pela capacidade total e livre informada pelo sistema operacional para o volume local selecionado; por padrão, o que contém sua pasta de usuário. Para oferecer opções de disco, o Aplicativo lê os nomes, pontos de montagem e capacidade dos volumes locais montados compatíveis, incluindo discos externos. O ponto de montagem escolhido é salvo localmente como preferência. O Aplicativo não lê nomes nem conteúdos de arquivos.
+A barra de menus mostra o espaço disponível no volume local selecionado. O Aplicativo obtém esse valor e a capacidade total do volume por meio do sistema operacional. Por padrão, monitora o volume que contém sua pasta de usuário. Para oferecer opções de disco, o Aplicativo lê os nomes, pontos de montagem e capacidade dos volumes locais montados compatíveis, incluindo discos externos. O ponto de montagem escolhido é salvo localmente como preferência. O Aplicativo não lê nomes nem conteúdos de arquivos.
 
 ## Armazenamento de dados
 

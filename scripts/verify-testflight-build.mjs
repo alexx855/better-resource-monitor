@@ -38,7 +38,9 @@ export function createAppStoreConnectToken({ keyId, issuerId, privateKey, nowMs 
 function appleErrorMessage(status, body) {
   const errors = Array.isArray(body?.errors) ? body.errors : [];
   const details = errors
-    .map((error) => [error.code, error.title, error.detail].filter(Boolean).join(': '))
+    .map((error) => [error?.code, error?.title, error?.detail]
+      .filter((field) => typeof field === 'string' && field)
+      .join(': '))
     .filter(Boolean)
     .join('; ');
   return `App Store Connect request failed with HTTP ${status}${details ? `: ${details}` : ''}`;
@@ -69,14 +71,15 @@ async function requestJson({
           Authorization: `Bearer ${tokenFactory()}`,
         },
       });
-      const text = await response.text();
-      const body = text ? JSON.parse(text) : {};
-      if (response.ok) return body;
+      if (response.ok) {
+        const text = await response.text();
+        return text ? JSON.parse(text) : {};
+      }
 
+      const body = await response.json().catch(() => undefined);
       const error = new Error(appleErrorMessage(response.status, body));
       error.status = response.status;
-      if (response.status !== 429 && response.status < 500) throw error;
-      lastError = error;
+      throw error;
     } catch (error) {
       if (error?.status && error.status !== 429 && error.status < 500) throw error;
       lastError = error;
@@ -218,8 +221,7 @@ async function main() {
     bundleId: process.env.TESTFLIGHT_BUNDLE_ID ?? DEFAULT_BUNDLE_ID,
     timeoutMs,
     intervalMs,
-    tokenFactory: () =>
-      createAppStoreConnectToken({ keyId, issuerId, privateKey, nowMs: Date.now() }),
+    tokenFactory: () => createAppStoreConnectToken({ keyId, issuerId, privateKey }),
   });
   if (process.env.GITHUB_OUTPUT) {
     if (!/^[a-zA-Z0-9-]+$/.test(buildId ?? '')) throw new Error('Invalid Apple build ID');

@@ -3,7 +3,6 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { isIndexablePath } from './src/lib/search-indexing.mjs';
 
-// https://astro.build/config
 export default defineConfig({
   i18n: {
     defaultLocale: 'en',

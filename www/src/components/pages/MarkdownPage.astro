@@ -16,10 +16,12 @@ const faqEntry = await getEntry("faq", locale);
 if (!pageEntry || !faqEntry || !pageEntry.rendered?.html) throw new Error(`Missing content for ${slug}/${locale}`);
 const page = pageEntry.data;
 const legalHtml = addExternalLinkTargets(pageEntry.rendered.html);
-const legalFaqItems = slug === "privacy-policy" ? pickFaqItems(faqEntry.data.items, "legal") : [];
+const isPrivacyPolicy = slug === "privacy-policy";
+const legalFaqItems = isPrivacyPolicy ? pickFaqItems(faqEntry.data.items, "legal") : [];
+const ogImage = `/images/og-${isPrivacyPolicy ? "privacy" : slug}-${locale}.png`;
 ---
 
-<Layout title={page.title} description={page.description} locale={locale} slug={slug} ogImage={page.ogImage}>
+<Layout title={page.title} description={page.description} locale={locale} slug={slug} ogImage={ogImage}>
   <main class="container spec-sheet content-page">
     <article id="page-top" class="content-page__prose">
       <Fragment set:html={legalHtml} />

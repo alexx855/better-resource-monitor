@@ -158,6 +158,9 @@ jobs:
       - name: Run tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --all-targets
 
+      - name: Test App Store feature
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib --features app-store
+
       - name: Run clippy
         run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 

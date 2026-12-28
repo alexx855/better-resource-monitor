@@ -13,10 +13,6 @@ export const colors = {
   textMuted: "#8e9396",
 };
 
-export const imageBackgroundStyle = {
-  backgroundColor: colors.bg,
-};
-
 type FontAsset =
   | "JetBrainsMono-Regular.ttf"
   | "JetBrainsMono-Bold.ttf"

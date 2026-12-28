@@ -1,37 +1,10 @@
 {
   "title": "Alternativa a Stats para macOS | Better Resource Monitor",
   "description": "¿Buscas una alternativa a Stats en macOS? Compara Stats y Better Resource Monitor: monitores gratuitos de barra de menús, con una opción más simple y ligera.",
-  "ogImage": "/images/og-vs-stats-es.png",
   "heading": "Better Resource Monitor vs Stats",
   "intro": "Stats y Better Resource Monitor son buenos monitores de barra de menús, pero están pensados para necesidades algo distintas. Stats profundiza más en ventiladores, datos térmicos y sensores extra. Better Resource Monitor cubre el uso cotidiano más simple: mantener CPU, memoria, almacenamiento, GPU y red visibles, detectar cargas inusuales rápido y hacerlo sin añadir mucha sobrecarga propia.",
   "table": {
-    "featureLabel": "Característica",
-    "productLabel": "Better Resource Monitor",
     "competitorLabel": "Stats",
-    "features": [
-      "Mac App Store",
-      "Contraseña de administrador / privilegios",
-      "Estabilidad de API de GPU",
-      "Uso de memoria",
-      "Tamaño de la app",
-      "Privacidad / telemetría",
-      "Estado",
-      "Lenguaje",
-      "Precio",
-      "Licencia"
-    ],
-    "productValues": [
-      "Funciones completas",
-      "Ninguno (sandbox)",
-      "API pública",
-      "~15 MB",
-      "< 7 MB",
-      "100% sin conexión",
-      "Activo",
-      "Rust",
-      "Gratis",
-      "MIT"
-    ],
     "competitorValues": [
       "No",
       "Requiere helper con permisos root",

@@ -12,7 +12,6 @@ interface Props {
   locale: SupportedLocale;
   slug: string;
   ogImage?: string;
-  ogImageAlt?: string;
   robots?: string;
   omitCanonical?: boolean;
 }
@@ -23,7 +22,6 @@ const {
   locale,
   slug,
   ogImage = `/images/og-index-${locale}.png`,
-  ogImageAlt = title,
   robots = "index, follow",
   omitCanonical = false,
 } = Astro.props;
@@ -45,8 +43,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const siteUrl = new URL("/", Astro.site).href;
 const isHome = slug === "" && !omitCanonical;
-const homeUrl = getLocalizedPath(locale);
-const { comparisonUrl, privacyPolicyUrl, termsUrl } = getLocalizedInternalLinks(locale);
+const { homeUrl, comparisonUrl, privacyPolicyUrl, termsUrl } = getLocalizedInternalLinks(locale);
 const footerPages = [
   { href: comparisonUrl, label: labels.footer.comparison },
   { href: privacyPolicyUrl, label: labels.footer.privacyPolicy },
@@ -74,7 +71,7 @@ const footerPages = [
     {!omitCanonical && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content="Better Resource Monitor" />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={localeMeta.ogLocale} />
     {!omitCanonical && ogAlternateLocales.map((value) => <meta property="og:locale:alternate" content={value} />)}
 
@@ -85,7 +82,7 @@ const footerPages = [
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <meta name="twitter:image:alt" content={title} />
 
     <link rel="icon" type="image/svg+xml" href={brandIcons.svg} />
     <link rel="icon" type="image/png" sizes="96x96" href={brandIcons.small} />
@@ -186,7 +183,6 @@ const footerPages = [
         --space-inline-y: 0.06em;
         --gutter: clamp(var(--space-4), 2.4vw, var(--space-5));
         --band-gap: clamp(var(--space-8), 6vw, var(--space-9));
-        --band-pad-y: var(--band-gap);
         --sheet-pad-x: clamp(var(--space-4), 3.6vw, var(--space-6));
 
         /* Layout */
@@ -197,14 +193,12 @@ const footerPages = [
         --border-width-thick: 4px;
 
         /* Typography — modular monospace scale */
-        --fs-micro: 0.72rem;
         --fs-xs: 0.8rem;
         --fs-sm: 0.875rem;
         --fs-base: 0.96875rem;
         --fs-lead: clamp(1.06rem, 1.45vw, 1.24rem);
         --fs-md: clamp(1.04rem, 1.35vw, 1.18rem);
         --fs-lg: clamp(1.35rem, 2.3vw, 1.78rem);
-        --fs-xl: clamp(1.7rem, 3.2vw, 2.45rem);
         --fs-2xl: clamp(1.6rem, 0.85rem + 3vw, 3.6rem);
 
         /* Font */
@@ -224,7 +218,6 @@ const footerPages = [
 
         /* Transitions */
         --transition-fast: 140ms var(--ease-out);
-        --transition-normal: 200ms var(--ease-out);
       }
 
       html {
@@ -257,7 +250,6 @@ const footerPages = [
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        a:not(:has(img)):not(.comparison-card):active,
         button:not(:disabled):active {
           transform: scale(0.97);
         }
@@ -310,7 +302,6 @@ const footerPages = [
         flex-direction: column;
       }
 
-      /* Container — 1200px layout sheet */
       .container {
         inline-size: 100%;
         max-inline-size: var(--max-width);
@@ -324,16 +315,6 @@ const footerPages = [
         flex-direction: column;
         gap: var(--band-gap);
         padding-block: var(--band-gap);
-      }
-
-      /* Quiet band spacing without horizontal divider lines */
-      .spec-band {
-        padding-block: 0;
-        border-top: 0;
-      }
-
-      .spec-band--first {
-        border-top: 0;
       }
 
       /* Typography */
@@ -436,7 +417,7 @@ const footerPages = [
         vertical-align: baseline;
       }
 
-      a:not(:has(img)):not(.comparison-card)[aria-current="page"] {
+      a:not(:has(img)):not(.comparison-card)[aria-current="page"]:not(:focus-visible) {
         outline: 1px solid var(--c-on-brand);
         outline-offset: -3px;
       }
@@ -446,19 +427,11 @@ const footerPages = [
         padding: 0;
         margin: 0;
         background: transparent;
-        background-image: none;
         box-shadow: none;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         line-height: 0;
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        a:has(img):hover {
-          background: transparent;
-          box-shadow: none;
-        }
       }
 
       .sr-only {
@@ -541,7 +514,6 @@ const footerPages = [
       pre,
       pre.astro-code {
         background: var(--c-surface);
-        background-color: var(--c-surface);
         padding: var(--space-4) var(--space-5);
         overflow-x: auto;
         margin: 0 0 var(--space-4);
@@ -594,7 +566,6 @@ const footerPages = [
       .table-scroll table {
         min-inline-size: 46rem;
         margin: 0;
-        border: 0;
       }
 
       th,
@@ -615,17 +586,14 @@ const footerPages = [
         background: var(--c-bg);
         color: var(--c-text);
         font-weight: 700;
-        font-size: var(--fs-sm);
         letter-spacing: 0;
         border-bottom: var(--border-width) solid color-mix(in srgb, var(--c-border) 42%, transparent);
         padding-block: var(--space-4);
       }
 
       thead th:first-child {
-        position: sticky;
         inset-inline-start: 0;
         z-index: 3;
-        border-right: 0;
       }
 
       tbody th {
@@ -635,10 +603,8 @@ const footerPages = [
         background: var(--c-bg);
         color: var(--c-text);
         font-weight: 600;
-        font-size: var(--fs-sm);
         letter-spacing: 0;
         text-transform: none;
-        border-right: 0;
       }
 
       thead th:first-child,
@@ -662,7 +628,6 @@ const footerPages = [
       /* Highlight Better Resource Monitor column (column 2 across all comparison tables) */
       thead th:nth-child(2) {
         background: var(--c-surface-alt);
-        color: var(--c-text);
       }
 
       tbody td:nth-child(2) {
@@ -679,10 +644,6 @@ const footerPages = [
       @media (hover: hover) and (pointer: fine) {
         tbody tr:hover th,
         tbody tr:hover td {
-          background: var(--c-surface-alt);
-        }
-
-        tbody tr:hover td:nth-child(2) {
           background: var(--c-surface-alt);
         }
       }
@@ -733,12 +694,6 @@ const footerPages = [
         color: var(--c-text);
         border: 0;
         overflow-wrap: break-word;
-      }
-
-      .faq-disclosure[open] {
-        background: transparent;
-        color: var(--c-text);
-        border: 0;
       }
 
       .faq-disclosure > summary {
@@ -808,12 +763,6 @@ const footerPages = [
       }
 
       /* Content Page Specifics (comparisons & legal docs) */
-      .content-page__header {
-        padding-block-end: 0;
-        margin-block-end: 0;
-        border: 0;
-      }
-
       .content-page__prose {
         inline-size: 100%;
       }
@@ -859,9 +808,6 @@ const footerPages = [
         align-items: center;
         gap: var(--space-3);
         max-inline-size: 100%;
-        padding: 0;
-        margin: 0;
-        background: transparent;
         color: var(--c-text);
         text-decoration: none;
         line-height: normal;
@@ -869,7 +815,6 @@ const footerPages = [
       }
 
       a.brand-lockup-link:focus-visible {
-        outline: var(--border-width-thick) solid var(--c-brand);
         outline-offset: 4px;
       }
 
@@ -902,7 +847,6 @@ const footerPages = [
         color: var(--c-text);
         overflow-wrap: break-word;
         view-transition-name: brand-title;
-        transition: color 160ms ease;
       }
 
       .brand-lockup__title::after {
@@ -956,8 +900,6 @@ const footerPages = [
       .tray-specimen img {
         display: block;
         inline-size: auto;
-        max-inline-size: 100%;
-        block-size: auto;
       }
 
       main {
@@ -1140,12 +1082,6 @@ const footerPages = [
           transition: transform 180ms var(--ease-out);
         }
 
-        .faq-disclosure {
-          transition:
-            border-color var(--transition-fast),
-            background-color var(--transition-fast);
-        }
-
         .faq-disclosure > summary {
           transition: transform 120ms var(--ease-out);
         }
@@ -1201,14 +1137,6 @@ const footerPages = [
         .faq-disclosure > summary:active {
           transform: scale(0.992);
         }
-      }
-
-      a:not(:has(img)):not(.comparison-card):focus-visible {
-        color: var(--c-on-brand);
-        background-color: var(--c-brand);
-        background-image: none;
-        box-shadow: none;
-        text-decoration: none;
       }
 
       /* Responsive refinements */

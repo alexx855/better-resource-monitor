@@ -1,37 +1,10 @@
 {
   "title": "Better Resource Monitor vs iStat Menus | macOS iStat Menus 替代",
   "description": "如果你在找 iStat Menus 替代方案，这里会对比 Better Resource Monitor 和 iStat Menus 的性能、隐私、App Store 可用性，以及 CPU、内存、存储、GPU 和网络监控。同时说明风扇、温度和深层传感器等功能差异，帮助你选择更适合日常查看的 Mac 菜单栏监视器。",
-  "ogImage": "/images/og-vs-istat-menus-zh-cn.png",
   "heading": "Better Resource Monitor vs iStat Menus",
   "intro": "如果你在找 iStat Menus 替代，这是一个起点。iStat Menus 适合需要更多传感器和高级设置的用户。Better Resource Monitor 更适合想在菜单栏里快速看到 CPU、内存、存储、GPU 和网络、减少设置并保持低开销的用户。",
   "table": {
-    "featureLabel": "功能",
-    "productLabel": "Better Resource Monitor",
     "competitorLabel": "iStat Menus 7",
-    "features": [
-      "Mac App Store",
-      "管理员密码 / 权限",
-      "GPU API 稳定性",
-      "内存占用",
-      "应用大小",
-      "隐私 / 遥测",
-      "状态",
-      "语言",
-      "价格",
-      "许可证"
-    ],
-    "productValues": [
-      "功能完整",
-      "无需 (沙盒)",
-      "公开 API",
-      "~15 MB",
-      "< 7 MB",
-      "100% 离线",
-      "活跃",
-      "Rust",
-      "免费",
-      "MIT"
-    ],
     "competitorValues": [
       "受限",
       "需要 root 辅助工具",

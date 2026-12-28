@@ -1,23 +1,15 @@
 ---
+import type { InferGetStaticParamsType } from "astro";
 import ComparisonIndexPage from "../../components/pages/ComparisonIndexPage.astro";
 import MarkdownPage from "../../components/pages/MarkdownPage.astro";
-import { getLocalizedPageDescriptor, internalSlugs, isInternalSlug, isSupportedLocale, localizedLocales } from "../../lib/site";
+import { internalSlugs, localizedLocales } from "../../lib/site";
 
 export function getStaticPaths() {
   return localizedLocales.flatMap((locale) => internalSlugs.map((slug) => ({ params: { locale, slug } })));
 }
 
-const { locale, slug } = Astro.params;
-if (!locale || !isSupportedLocale(locale)) {
-  throw new Error(`Unsupported locale: ${locale}`);
-}
-
-if (!slug || !isInternalSlug(slug)) {
-  throw new Error("Missing localized slug");
-}
-
-const page = getLocalizedPageDescriptor(slug);
+const { locale, slug } = Astro.params as InferGetStaticParamsType<typeof getStaticPaths>;
 ---
 
-{page.kind === "comparison-index" && <ComparisonIndexPage locale={locale} />}
-{page.kind === "legal" && <MarkdownPage locale={locale} slug={page.slug} />}
+{slug === "comparison" && <ComparisonIndexPage locale={locale} />}
+{slug !== "comparison" && <MarkdownPage locale={locale} slug={slug} />}

@@ -1,7 +1,6 @@
 ---
 title: "Termos e Condições | Better Resource Monitor"
 description: "Revise os termos do Better Resource Monitor: licença MIT, isenção de garantias, responsabilidades e condições de uso."
-ogImage: "/images/og-terms-pt-br.png"
 ---
 
 # Termos e Condições

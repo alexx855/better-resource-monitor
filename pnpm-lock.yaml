@@ -8,7 +8,6 @@ overrides:
   esbuild: 0.28.1
   sharp: 0.35.5
   fast-uri: 3.1.9
-  js-yaml: 4.3.2
   nanoid: 3.3.18
   undici: 7.30.1
   devalue: 5.9.4
@@ -31,6 +30,9 @@ importers:
       '@tauri-apps/cli':
         specifier: ^2.12.4
         version: 2.12.4
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   www:
     dependencies:
@@ -43,6 +45,9 @@ importers:
       astro:
         specifier: ^7.4.7
         version: 7.4.7(@types/node@26.6.5)(esbuild@0.28.1)(yaml@2.9.1)
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
       satori:
         specifier: ^0.63.2
         version: 0.63.2
@@ -1626,6 +1631,9 @@ packages:
 
   parse-css-color@0.2.1:
     resolution: {integrity: sha512-bwS/GGIFV3b6KS4uwpzCFj4w297Yl3uqnSgIPsoQkx7GMLROXfMnWvxfNkL0oh8HVhZA4hvJoEoEIqonfJ3BWg==}
+
+  parse5@8.1.1:
+    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
   path-browserify@1.0.1:
     resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
@@ -3546,6 +3554,10 @@ snapshots:
     dependencies:
       color-name: 1.1.4
       hex-rgb: 4.3.0
+
+  parse5@8.1.1:
+    dependencies:
+      entities: 9.0.0
 
   path-browserify@1.0.1: {}
 

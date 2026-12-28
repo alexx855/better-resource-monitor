@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { eligible, publish } from "./coordinate-release.mjs";
+import { eligible, publish, verifyAssets, withReceipt } from "./coordinate-release.mjs";
 import { requireEditable, storefronts, submitReview } from "./app-review.mjs";
 
 const version = "1.1.13";
@@ -13,12 +13,12 @@ const candidate = {
 const store = {
   ...candidate, state: "READY_FOR_DISTRIBUTION", releaseType: "AFTER_APPROVAL",
 };
-function draft() {
+function draft(value = version) {
   return {
-    draft: true, prerelease: false, target_commitish: candidate.sha, tag_name: "v" + version,
+    draft: true, prerelease: false, target_commitish: candidate.sha, tag_name: "v" + value,
     body: "Notes\n<!-- apple-first " + JSON.stringify(candidate) + " -->",
     assets: ["zip", "dmg"].map(ext => ({
-      name: `Better-Resource-Monitor-${version}-macOS-universal.${ext}`,
+      name: `Better-Resource-Monitor-${value}-macOS-universal.${ext}`,
       digest: "sha256:" + candidate[ext], state: "uploaded",
     })),
   };
@@ -36,12 +36,28 @@ test("only Release builds both distributions from one merged commit", () => {
 test("legacy versions cannot be promoted or rebuilt", async () => {
   for (const v of ["0.9.9", "1.0.99", old]) {
     assert.equal(eligible(v), false);
-    await assert.rejects(publish(draft(), v, store, assert.fail, assert.fail));
+    const item = draft(v);
+    assert.throws(() => verifyAssets(item, candidate, v), /Legacy release assets are ineligible/);
+    let publishes = 0;
+    await assert.rejects(publish(item, v, store, () => [v, v], release => {
+      publishes++;
+      return { ...release, draft: false };
+    }), /Cannot publish a legacy release/);
+    assert.equal(publishes, 0);
   }
   for (const v of [version, "1.2.0", "2.0.0"]) assert(eligible(v));
   assert.throws(() => requireEditable(store));
   assert.throws(() => requireEditable({ state: "WAITING_FOR_REVIEW" }));
   requireEditable({ state: "REJECTED" });
+});
+
+test("submission retries replace only the final receipt and preserve marker text in commit subjects", async () => {
+  const changes = '- Document <!-- apple-first {"example":true} -->\n- More fixes\n\n[Full changelog](url)';
+  const first = withReceipt(changes, { ...candidate, buildId: "previous" });
+  const body = withReceipt(first + "\r\n", candidate);
+  assert.equal(body, changes + "\n\n<!-- apple-first " + JSON.stringify(candidate) + " -->");
+  assert.deepEqual(await publish({ ...draft(), body }, version, store, () => [version, version],
+    item => ({ ...item, draft: false })), candidate);
 });
 
 test("approval alone and partial propagation keep the draft private", async () => {
@@ -85,13 +101,16 @@ test("matching storefronts publish once and allow a Homebrew retry", async () =>
 
 test("storefronts require the right app ID and bundle in both countries", async () => {
   const countries = [];
+  const result = { version, trackId: 6758237306, bundleId: "app" };
   const lookup = async url => {
     countries.push(new URL(url).searchParams.get("country"));
-    return { ok: true, json: () => ({ results: [{ version, trackId: 6758237306, bundleId: "app" }] }) };
+    return { ok: true, json: () => ({ results: [result] }) };
   };
   assert.deepEqual(await storefronts("app", lookup), [version, version]);
   assert.deepEqual(countries, ["es", "us"]);
-  await assert.rejects(storefronts("other", lookup));
+  await assert.rejects(storefronts("other", lookup), /Wrong storefront bundle ID/);
+  result.trackId = 123;
+  await assert.rejects(storefronts("app", lookup), /Wrong storefront app ID/);
 });
 
 function appleFixture({ otherItem = false, reviewState } = {}) {
@@ -148,5 +167,8 @@ test("retry does not submit twice or send unrelated Apple review items", async (
   await assert.rejects(submitReview(version, candidate, notes, other.api));
   assert(!other.writes.some(w => w.data.attributes?.submitted));
   await assert.rejects(submitReview(version, candidate, {}, appleFixture().api));
-  await assert.rejects(submitReview(version, { ...candidate, buildId: "wrong" }, notes, appleFixture().api));
+  const mismatch = appleFixture();
+  await assert.rejects(submitReview(version, { ...candidate, buildId: "wrong" }, notes, mismatch.api),
+    /Wrong processed build ID/);
+  assert.deepEqual(mismatch.writes, []);
 });

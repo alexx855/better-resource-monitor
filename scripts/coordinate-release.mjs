@@ -10,7 +10,7 @@ const { version, identifier } = JSON.parse(read("src-tauri/tauri.conf.json"));
 const tag = "v" + version;
 const sha = env.RELEASE_SHA;
 const notes = JSON.parse(read("scripts/whats-new.json"));
-const marker = "<!-- apple-first ";
+const receiptPattern = /(?:^|\n)<!-- apple-first (\{[^\r\n]+\}) -->\s*$/;
 const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: "utf8" }).trim();
 
 function github(path, method = "GET", data) {
@@ -80,7 +80,7 @@ function draft() {
 }
 
 export function verifyAssets(item, candidate, value) {
-  assert(eligible(value));
+  assert(eligible(value), "Legacy release assets are ineligible");
   assert.equal(item.tag_name, "v" + value);
   assert.equal(item.prerelease, false);
   assert.match(candidate.sha, /^[a-f0-9]{40}$/);
@@ -97,6 +97,11 @@ export function verifyAssets(item, candidate, value) {
   }
 }
 
+export function withReceipt(body, candidate) {
+  const notes = body.replace(receiptPattern, "").trimEnd();
+  return notes + "\n\n<!-- apple-first " + JSON.stringify(candidate) + " -->";
+}
+
 async function submit() {
   const item = release();
   assert(item.draft, "Cannot change a published release");
@@ -105,14 +110,14 @@ async function submit() {
     zip: env.ZIP_SHA256, dmg: env.DMG_SHA256 };
   verifyAssets(item, candidate, version);
   // Persist the exact pair across review delays, workflow retries and runner expiry.
-  const body = item.body.split(marker)[0].trimEnd() + "\n\n" + marker + JSON.stringify(candidate) + " -->";
+  const body = withReceipt(item.body, candidate);
   github("releases/" + item.id, "PATCH", { body });
   await submitReview(version, candidate, notes);
 }
 
 export async function publish(item, value, store, lookup, publishDraft) {
-  assert(eligible(value));
-  const receipt = item.body.match(/<!-- apple-first (\{[^\n]+\}) -->\s*$/);
+  assert(eligible(value), "Cannot publish a legacy release");
+  const receipt = item.body.match(receiptPattern);
   assert(receipt, "Incomplete release. Check both build jobs and App Review submission");
   const candidate = JSON.parse(receipt[1]);
   verifyAssets(item, candidate, value);

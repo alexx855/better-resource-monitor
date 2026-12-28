@@ -74,7 +74,7 @@ If this is useful, star and share the project so other Mac users can find it.
 
 With **Show warning colors** enabled, the tray turns orange when visible CPU, memory, or GPU usage reaches **81%**, or when available storage falls below **10 GB**. It returns to normal when the percentage metrics are below 81% and at least 10 GB of storage is available.
 
-Alerts are visual only. Network speed and hidden metrics do not trigger them. The threshold is fixed, but warning colors can be turned off from the tray menu. The storage alert follows the disk shown in the tray: the startup disk, or another connected disk picked under **Storage disk**.
+Alerts are visual only. Network speed and hidden metrics do not trigger them. The threshold is fixed, but warning colors can be turned off from the tray menu. The storage alert applies to the disk shown in the tray. By default, this is the disk that contains your home folder. You can choose another connected disk under **Storage disk**.
 
 ## Installation
 

@@ -1,7 +1,6 @@
 ---
 title: "Polityka prywatności | Better Resource Monitor"
 description: "Dowiedz się, jak Better Resource Monitor dba o prywatność: bez zbierania danych osobowych, bez analityki, bez telemetrii i z monitorowaniem systemu wyłącznie lokalnie."
-ogImage: "/images/og-privacy-pl.png"
 ---
 
 # Polityka prywatności
@@ -16,13 +15,13 @@ Better Resource Monitor („Aplikacja”) to aplikacja na komputer, która wyśw
 
 **Nie zbieramy żadnych danych osobowych.**
 
-Aplikacja działa w całości lokalnie na Twoim urządzeniu. Wszystkie informacje o systemie (użycie CPU, pamięci i dysku, aktywność sieciowa, statystyki GPU) są:
+Aplikacja działa w całości lokalnie na Twoim urządzeniu. Wszystkie informacje o systemie (użycie CPU i pamięci, wolne miejsce na dysku, aktywność sieciowa, statystyki GPU) są:
 - odczytywane bezpośrednio z systemu operacyjnego,
 - wyświetlane wyłącznie na Twoim ekranie,
 - nigdy nieprzesyłane na żadne zewnętrzne serwery,
 - nigdy niezapisywane w żadnej zewnętrznej bazie danych.
 
-Użycie dysku jest obliczane na podstawie całkowitej i wolnej pojemności wybranego woluminu lokalnego, zgłaszanej przez system operacyjny. Domyślnie jest to wolumin zawierający folder domowy użytkownika. Aby udostępnić wybór dysku, Aplikacja odczytuje nazwy, punkty montowania i pojemność obsługiwanych, zamontowanych woluminów lokalnych, w tym dysków zewnętrznych. Wybrany punkt montowania jest zapisywany lokalnie jako preferencja. Aplikacja nie odczytuje nazw plików ani ich zawartości.
+Na pasku menu widać ilość wolnego miejsca na wybranym woluminie lokalnym. Aplikacja odczytuje tę wartość i całkowitą pojemność woluminu z systemu operacyjnego. Domyślnie monitoruje wolumin zawierający folder domowy użytkownika. Aby udostępnić wybór dysku, Aplikacja odczytuje nazwy, punkty montowania i pojemność obsługiwanych, zamontowanych woluminów lokalnych, w tym dysków zewnętrznych. Wybrany punkt montowania jest zapisywany lokalnie jako preferencja. Aplikacja nie odczytuje nazw plików ani ich zawartości.
 
 ## Przechowywanie danych
 

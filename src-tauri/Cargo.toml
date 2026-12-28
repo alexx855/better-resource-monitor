@@ -4,9 +4,6 @@ version = "1.1.12"
 description = "A lightweight menu bar and tray system monitor"
 authors = ["Alex Pedersen <hello@alexpedersen.dev>"]
 edition = "2021"
-default-run = "better-resource-monitor"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
@@ -14,11 +11,6 @@ default-run = "better-resource-monitor"
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "better_resource_monitor_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
-
-[[bin]]
-name = "better-resource-monitor"
-path = "src/main.rs"
-
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -44,7 +36,6 @@ tempfile = "3"
 default = []
 app-store = []
 
-# macOS-specific dependencies
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation = "0.10"
 libc = "0.2"
@@ -54,7 +45,6 @@ objc2-foundation = { version = "0.3.2", features = ["NSBundle", "NSString", "NSP
 objc2-io-kit = { version = "0.3.2", default-features = false, features = ["pwr_mgt"] }
 objc2-service-management = "0.3.2"
 
-# Linux-specific dependencies
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
 tauri-plugin-autostart = "2.5.1"
@@ -69,8 +59,6 @@ lto = "thin"
 codegen-units = 1
 panic = "abort"
 strip = "symbols"
-debug = 0
-incremental = false
 
 [patch.crates-io]
 plist = { git = "https://github.com/ebarnard/rust-plist", rev = "0a2f9e79fe4b" }

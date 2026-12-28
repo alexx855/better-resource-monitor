@@ -5,13 +5,13 @@ set -euo pipefail
 # from trusted workflow tooling after PR-controlled build/test code has finished.
 
 SOURCE_DIR="${1:?source directory is required}"
-BUILD_NUMBER_INPUT="${2:?build number is required}"
+BUILD_NUMBER="${2:?build number is required}"
 BRM_BUILD_COMMIT_INPUT="${3:?build commit is required}"
 PROVISION_PROFILE_PATH="${4:?provisioning profile path is required}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/validate-appstore-metadata.sh"
-validate_appstore_metadata "$BRM_BUILD_COMMIT_INPUT" "$BUILD_NUMBER_INPUT"
+validate_appstore_metadata "$BRM_BUILD_COMMIT_INPUT" "$BUILD_NUMBER"
 BRM_BUILD_COMMIT="${BRM_BUILD_COMMIT_INPUT:0:12}"
 
 required_vars=(
@@ -39,8 +39,6 @@ fi
 
 cd "$SOURCE_DIR"
 
-VERSION="$(jq -r '.version' src-tauri/tauri.conf.json)"
-BUILD_NUMBER="$BUILD_NUMBER_INPUT"
 APP_NAME="Better Resource Monitor"
 ENTITLEMENTS_PATH="src-tauri/Entitlements.appstore.plist"
 TARGET_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos"
@@ -49,16 +47,22 @@ PKG_PATH="${TARGET_DIR}/${APP_NAME}.pkg"
 APP_EXECUTABLE="$APP_PATH/Contents/MacOS/better-resource-monitor"
 APP_PLIST="$APP_PATH/Contents/Info.plist"
 
+if [ ! -d "$APP_PATH" ]; then
+  echo "Error: App bundle not found at $APP_PATH"
+  exit 1
+fi
+
+VERSION="$(python3 -I -c 'import plistlib, sys; print(plistlib.load(sys.stdin.buffer)["CFBundleShortVersionString"])' < "$APP_PLIST")"
+if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+  echo "Error: Invalid CFBundleShortVersionString in app bundle" >&2
+  exit 1
+fi
+
 echo "=== App Store Package Upload ==="
 echo "Version: $VERSION"
 echo "Build: $BUILD_NUMBER"
 echo "Commit: $BRM_BUILD_COMMIT"
 echo ""
-
-if [ ! -d "$APP_PATH" ]; then
-  echo "Error: App bundle not found at $APP_PATH"
-  exit 1
-fi
 echo "App bundle found at: $APP_PATH"
 
 if ! strings -a "$APP_EXECUTABLE" | awk -v needle="$BRM_BUILD_COMMIT" 'index($0, needle) { found = 1 } END { exit found ? 0 : 1 }'; then
@@ -67,8 +71,11 @@ if ! strings -a "$APP_EXECUTABLE" | awk -v needle="$BRM_BUILD_COMMIT" 'index($0,
 fi
 echo "Build commit embedded successfully"
 
-if strings -a "$APP_EXECUTABLE" | grep "IO[R]eport"; then
+if strings -a "$APP_EXECUTABLE" | LC_ALL=C grep "IO[R]eport"; then
   echo "Error: App executable contains private GPU sampling references"
+  exit 1
+elif [[ "${PIPESTATUS[*]}" != "0 1" ]]; then
+  echo "Error: private GPU sampling executable scan failed" >&2
   exit 1
 fi
 echo "No private GPU sampling executable references found"

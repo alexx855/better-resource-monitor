@@ -1,29 +1,27 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { appIconBase64, renderImage, colors, imageBackgroundStyle, trayIconBase64 } from "../../lib/renderer";
+import { appIconBase64, renderImage, colors, trayIconBase64 } from "../../lib/renderer";
 import { marketingCopy, screenshotKeys, siteMarketingLocales } from "../../lib/translations";
 
 export const prerender = true;
 
-// App Store screenshots: 5 locales x 3 screenshots = 15 entries (2880x1800, 16:10)
 const appStoreEntries = siteMarketingLocales.flatMap((locale) =>
   screenshotKeys.map((key) => ({
     slug: `${key}-${marketingCopy[locale].screenshotLang}`,
     title: marketingCopy[locale].screenshots[key],
     width: 2880,
     height: 1800,
-    showAppName: false,
+    isOg: false,
     lang: marketingCopy[locale].screenshotLang,
   }))
 );
 
-// OG images: 6 pages x 5 locales = 30 entries (1200x630)
 const ogEntries = siteMarketingLocales.flatMap((locale) =>
   Object.entries(marketingCopy[locale].ogTitles).map(([key, title]) => ({
     slug: `og-${key}-${locale}`,
     title,
     width: 1200,
     height: 630,
-    showAppName: true,
+    isOg: true,
     lang: marketingCopy[locale].screenshotLang,
   }))
 );
@@ -47,127 +45,67 @@ export const getStaticPaths: GetStaticPaths = () =>
   }));
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, width, height, showAppName, lang } = props;
-  const trayIcon = trayIconBase64(showAppName ? "alert" : "full");
+  const { title, width, height, isOg, lang } = props;
+  const trayIcon = trayIconBase64(isOg ? "alert" : "full");
   const appIcon = appIconBase64();
   const maxLine = Math.max(...String(title).split("\n").map(visualLineLength));
-  const titleFontSize = showAppName
+  const titleFontSize = isOg
     ? maxLine > 20 ? 64 : 74
     : maxLine > 30 ? 110 : maxLine > 22 ? 132 : 168;
 
-  const topbarNode = showAppName
-    ? {
-        type: "div",
+  const topbarNode = {
+    type: "div",
+    props: {
+      style: {
+        width: "100%",
+        boxSizing: "border-box",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.surface,
+        padding: isOg ? "18px 80px" : "40px 180px",
+      },
+      children: {
+        type: "img",
         props: {
-          style: {
-            width: "100%",
-            boxSizing: "border-box",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.surface,
-            padding: "18px 80px",
-          },
-          children: {
-            type: "img",
-            props: {
-              src: trayIcon,
-              width: 1040,
-              height: 43,
-            },
-          },
+          src: trayIcon,
+          width: isOg ? 1040 : 2520,
+          height: isOg ? 43 : 209,
         },
-      }
-    : {
-        type: "div",
-        props: {
-          style: {
-            width: "100%",
-            boxSizing: "border-box",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.surface,
-            padding: "40px 180px",
-          },
-          children: {
-            type: "img",
-            props: {
-              src: trayIcon,
-              width: 2520,
-              height: 209,
-            },
-          },
-        },
-      };
+      },
+    },
+  };
 
-  const brandLockupNode = showAppName
-    ? {
-        type: "div",
-        props: {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 20,
-          },
-          children: [
-            {
-              type: "img",
-              props: {
-                src: appIcon,
-                width: 56,
-                height: 56,
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: 32,
-                  fontWeight: 700,
-                  color: colors.text,
-                  letterSpacing: "-0.02em",
-                  lineHeight: 1.15,
-                },
-                children: "Better Resource Monitor",
-              },
-            },
-          ],
+  const iconSize = isOg ? 56 : 132;
+  const brandLockupNode = {
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: isOg ? 20 : 44,
+      },
+      children: [
+        {
+          type: "img",
+          props: { src: appIcon, width: iconSize, height: iconSize },
         },
-      }
-    : {
-        type: "div",
-        props: {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 44,
+        {
+          type: "div",
+          props: {
+            style: {
+              fontSize: isOg ? 32 : 68,
+              fontWeight: 700,
+              color: colors.text,
+              letterSpacing: isOg ? "-0.02em" : "-0.025em",
+              lineHeight: isOg ? 1.15 : 1.1,
+            },
+            children: "Better Resource Monitor",
           },
-          children: [
-            {
-              type: "img",
-              props: {
-                src: appIcon,
-                width: 132,
-                height: 132,
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: 68,
-                  fontWeight: 700,
-                  color: colors.text,
-                  letterSpacing: "-0.025em",
-                  lineHeight: 1.1,
-                },
-                children: "Better Resource Monitor",
-              },
-            },
-          ],
         },
-      };
+      ],
+    },
+  };
 
   const headlineNode = {
     type: "div",
@@ -185,81 +123,44 @@ export const GET: APIRoute = async ({ props }) => {
     },
   };
 
-  const footerRailNode = showAppName
-    ? {
-        type: "div",
-        props: {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
+  const squareSize = isOg ? 10 : 14;
+  const footerItem = (label: string) => ({
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: isOg ? 14 : 18,
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: { width: squareSize, height: squareSize, backgroundColor: colors.brand },
           },
-          children: [
-            {
-              type: "div",
-              props: {
-                style: {
-                  width: 10,
-                  height: 10,
-                  backgroundColor: colors.brand,
-                },
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: 22,
-                  fontWeight: 400,
-                  color: colors.textMuted,
-                },
-                children: "better-resource-monitor.alexpedersen.dev",
-              },
-            },
-          ],
         },
-      }
+        {
+          type: "div",
+          props: {
+            style: {
+              fontSize: isOg ? 22 : 40,
+              fontWeight: 400,
+              color: isOg ? colors.textMuted : colors.textDim,
+            },
+            children: label,
+          },
+        },
+      ],
+    },
+  });
+
+  const footerRailNode = isOg
+    ? footerItem("better-resource-monitor.alexpedersen.dev")
     : {
         type: "div",
         props: {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 56,
-          },
-          children: APP_STORE_SPECS.map((item) => ({
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                alignItems: "center",
-                gap: 18,
-              },
-              children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      width: 14,
-                      height: 14,
-                      backgroundColor: colors.brand,
-                    },
-                  },
-                },
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      fontSize: 40,
-                      fontWeight: 400,
-                      color: colors.textDim,
-                    },
-                    children: item,
-                  },
-                },
-              ],
-            },
-          })),
+          style: { display: "flex", alignItems: "center", gap: 56 },
+          children: APP_STORE_SPECS.map(footerItem),
         },
       };
 
@@ -272,7 +173,7 @@ export const GET: APIRoute = async ({ props }) => {
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
-        ...imageBackgroundStyle,
+        backgroundColor: colors.bg,
         fontFamily: lang === "zh-Hans" ? "JetBrains Mono, Noto Sans SC" : "JetBrains Mono",
       },
       children: [
@@ -288,7 +189,7 @@ export const GET: APIRoute = async ({ props }) => {
               flexDirection: "column",
               justifyContent: "space-between",
               alignItems: "flex-start",
-              padding: showAppName ? "52px 80px 48px" : "132px 180px 128px",
+              padding: isOg ? "52px 80px 48px" : "132px 180px 128px",
             },
             children: [brandLockupNode, headlineNode, footerRailNode],
           },

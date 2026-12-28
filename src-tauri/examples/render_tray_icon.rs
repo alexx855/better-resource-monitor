@@ -15,24 +15,6 @@ fn usage() -> &'static str {
     "render_tray_icon\n\nUSAGE:\n  cargo run --manifest-path src-tauri/Cargo.toml --example render_tray_icon -- [args]\n\nARGS:\n  --out <path>                     Output PNG path (required)\n  --preset <macos|linux>           Sizing preset (default: host OS)\n  --scale <float>                  Uniform scale factor (default: 1.0)\n\n  --cpu <float>                    CPU percent (default: 45)\n  --mem <float>                    Memory percent (default: 57)\n  --storage <string>               Available storage display (default: 19.5 GB)\n  --storage-available-bytes <u64>  Available storage bytes for alert coloring (default: 19500000000)\n  --gpu <float>                    GPU percent (default: 32)\n  --down <string>                  Download display (default: 1.5 MB)\n  --up <string>                    Upload display (default: 0.2 MB)\n\n  --alert-cpu <float>              Alert row CPU percent (default: 93)\n  --alert-mem <float>              Alert row memory percent (default: 96)\n  --alert-storage-bytes <u64>      Alert row available storage bytes (default: 5000000000)\n  --alert-gpu <float>              Alert row GPU percent (default: 91)\n  --alert-down <string>            Alert row download display (default: 12 MB)\n  --alert-up <string>              Alert row upload display (default: 3.1 MB)\n\n  --show-cpu <true|false>          (default: true)\n  --show-mem <true|false>          (default: true)\n  --show-storage <true|false>      (default: true)\n  --show-gpu <true|false>          (default: true)\n  --show-net <true|false>          (default: true)\n  --show-alerts <true|false>       (default: true)\n  --use-light-icons <true|false>   (default: true)\n  --include-alert-row <true|false> (default: false)\n  --compact <true|false>           Draw the compact menu bar: one metric, a shown metric in its warning state or else CPU (default: false)\n\n  --bg <transparent|#RRGGBB|#RRGGBBAA> (default: transparent)\n  --help\n"
 }
 
-#[derive(Clone, Copy)]
-enum Preset {
-    Macos,
-    Linux,
-}
-
-fn default_preset() -> Preset {
-    #[cfg(target_os = "macos")]
-    {
-        Preset::Macos
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    {
-        Preset::Linux
-    }
-}
-
 fn parse_bool(s: &str, key: &str) -> bool {
     match s {
         "true" => true,
@@ -56,24 +38,15 @@ fn parse_bg_hex(s: &str) -> Option<tray_render::Background> {
     if !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return None;
     }
-    let bytes = match hex.len() {
-        6 => {
-            let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
-            let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
-            let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
-            (r, g, b, 255)
-        }
-        8 => {
-            let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
-            let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
-            let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
-            let a = u8::from_str_radix(&hex[6..8], 16).ok()?;
-            (r, g, b, a)
-        }
+    let a = match hex.len() {
+        6 => 255,
+        8 => u8::from_str_radix(&hex[6..8], 16).ok()?,
         _ => return None,
     };
-
-    Some(tray_render::Background { rgba: bytes })
+    let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
+    let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
+    let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
+    Some(tray_render::Background { rgba: (r, g, b, a) })
 }
 
 fn parse_args() -> HashMap<String, String> {
@@ -110,116 +83,52 @@ fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|| panic!("--out is required"));
 
-    let preset = match args.get("--preset").map(String::as_str) {
-        None => default_preset(),
-        Some("macos") => Preset::Macos,
-        Some("linux") => Preset::Linux,
-        Some(v) => panic!("--preset must be 'macos' or 'linux', got '{v}'"),
+    let default_preset = if cfg!(target_os = "macos") {
+        "macos"
+    } else {
+        "linux"
+    };
+    let preset = match args.get("--preset").map_or(default_preset, String::as_str) {
+        "macos" => tray_render::SIZING_MACOS,
+        "linux" => tray_render::SIZING_LINUX,
+        v => panic!("--preset must be 'macos' or 'linux', got '{v}'"),
     };
 
-    let scale = args
-        .get("--scale")
-        .map(|v| {
-            v.parse::<f32>()
-                .unwrap_or_else(|_| panic!("--scale must be a number"))
-        })
-        .unwrap_or(1.0);
+    let number = |key: &str, default| args.get(key).map_or(default, |v| parse_f32(v, key));
+    let bytes = |key: &str, default| args.get(key).map_or(default, |v| parse_u64(v, key));
+    let flag = |key: &str, default| args.get(key).map_or(default, |v| parse_bool(v, key));
+    let text =
+        |key: &str, default: &str| args.get(key).cloned().unwrap_or_else(|| default.to_owned());
 
+    let scale = number("--scale", 1.0);
     if !scale.is_finite() || scale <= 0.0 || scale > tray_render::MAX_RENDER_SCALE {
         panic!("--scale must be finite and between 0 and 4");
     }
 
-    let cpu = args
-        .get("--cpu")
-        .map(|v| parse_f32(v, "--cpu"))
-        .unwrap_or(45.0);
-    let mem = args
-        .get("--mem")
-        .map(|v| parse_f32(v, "--mem"))
-        .unwrap_or(57.0);
-    let storage_available = args
-        .get("--storage")
-        .cloned()
-        .unwrap_or_else(|| "19.5 GB".to_string());
-    let storage_available_bytes = args
-        .get("--storage-available-bytes")
-        .map(|v| parse_u64(v, "--storage-available-bytes"))
-        .unwrap_or(19_500_000_000);
-    let gpu = args
-        .get("--gpu")
-        .map(|v| parse_f32(v, "--gpu"))
-        .unwrap_or(32.0);
+    let cpu = number("--cpu", 45.0);
+    let mem = number("--mem", 57.0);
+    let storage_available = text("--storage", "19.5 GB");
+    let storage_available_bytes = bytes("--storage-available-bytes", 19_500_000_000);
+    let gpu = number("--gpu", 32.0);
+    let down = text("--down", "1.5 MB");
+    let up = text("--up", "0.2 MB");
 
-    let down = args
-        .get("--down")
-        .cloned()
-        .unwrap_or_else(|| "1.5 MB".to_string());
-    let up = args
-        .get("--up")
-        .cloned()
-        .unwrap_or_else(|| "0.2 MB".to_string());
+    let alert_cpu = number("--alert-cpu", 93.0);
+    let alert_mem = number("--alert-mem", 96.0);
+    let alert_storage_available_bytes = bytes("--alert-storage-bytes", 5_000_000_000);
+    let alert_gpu = number("--alert-gpu", 91.0);
+    let alert_down = text("--alert-down", "12 MB");
+    let alert_up = text("--alert-up", "3.1 MB");
 
-    let alert_cpu = args
-        .get("--alert-cpu")
-        .map(|v| parse_f32(v, "--alert-cpu"))
-        .unwrap_or(93.0);
-    let alert_mem = args
-        .get("--alert-mem")
-        .map(|v| parse_f32(v, "--alert-mem"))
-        .unwrap_or(96.0);
-    let alert_storage_available_bytes = args
-        .get("--alert-storage-bytes")
-        .map(|v| parse_u64(v, "--alert-storage-bytes"))
-        .unwrap_or(5_000_000_000);
-    let alert_gpu = args
-        .get("--alert-gpu")
-        .map(|v| parse_f32(v, "--alert-gpu"))
-        .unwrap_or(91.0);
-    let alert_down = args
-        .get("--alert-down")
-        .cloned()
-        .unwrap_or_else(|| "12 MB".to_string());
-    let alert_up = args
-        .get("--alert-up")
-        .cloned()
-        .unwrap_or_else(|| "3.1 MB".to_string());
-
-    let show_cpu = args
-        .get("--show-cpu")
-        .map(|v| parse_bool(v, "--show-cpu"))
-        .unwrap_or(true);
-    let show_mem = args
-        .get("--show-mem")
-        .map(|v| parse_bool(v, "--show-mem"))
-        .unwrap_or(true);
-    let show_storage = args
-        .get("--show-storage")
-        .map(|v| parse_bool(v, "--show-storage"))
-        .unwrap_or(true);
-    let show_gpu = args
-        .get("--show-gpu")
-        .map(|v| parse_bool(v, "--show-gpu"))
-        .unwrap_or(true);
-    let show_net = args
-        .get("--show-net")
-        .map(|v| parse_bool(v, "--show-net"))
-        .unwrap_or(true);
-    let show_alerts = args
-        .get("--show-alerts")
-        .map(|v| parse_bool(v, "--show-alerts"))
-        .unwrap_or(true);
-    let use_light_icons = args
-        .get("--use-light-icons")
-        .map(|v| parse_bool(v, "--use-light-icons"))
-        .unwrap_or(true);
-    let include_alert_row = args
-        .get("--include-alert-row")
-        .map(|v| parse_bool(v, "--include-alert-row"))
-        .unwrap_or(false);
-    let compact = args
-        .get("--compact")
-        .map(|v| parse_bool(v, "--compact"))
-        .unwrap_or(false);
+    let show_cpu = flag("--show-cpu", true);
+    let show_mem = flag("--show-mem", true);
+    let show_storage = flag("--show-storage", true);
+    let show_gpu = flag("--show-gpu", true);
+    let show_net = flag("--show-net", true);
+    let show_alerts = flag("--show-alerts", true);
+    let use_light_icons = flag("--use-light-icons", true);
+    let include_alert_row = flag("--include-alert-row", false);
+    let compact = flag("--compact", false);
 
     let background = match args.get("--bg").map(String::as_str) {
         None => None,
@@ -230,11 +139,7 @@ fn main() {
         ),
     };
 
-    let sizing = match preset {
-        Preset::Macos => tray_render::SIZING_MACOS,
-        Preset::Linux => tray_render::SIZING_LINUX,
-    }
-    .scaled(scale);
+    let sizing = preset.scaled(scale);
 
     let font = load_system_font().expect("font required");
     let mut renderer = tray_render::TrayRenderer::new();

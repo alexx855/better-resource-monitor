@@ -37,7 +37,6 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check last release and prevent overlapping candidates
         id: current
@@ -88,13 +87,8 @@ jobs:
         run: |
           NEW_VERSION="${{ steps.bump.outputs.new_version }}"
 
-          # Update package.json
           jq ".version = \"$NEW_VERSION\"" package.json > tmp.json && mv tmp.json package.json
-
-          # Update tauri.conf.json
           jq ".version = \"$NEW_VERSION\"" src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
-
-          # Update Cargo.toml
           sed -i "s/^version = \".*\"/version = \"$NEW_VERSION\"/" src-tauri/Cargo.toml
 
           # Update Cargo.lock's local package entry
@@ -125,8 +119,6 @@ jobs:
           bash scripts/merge-release-pr.sh "$RELEASE_BRANCH" "$PR_NUMBER" "$PR_HEAD_SHA" \
             "chore: bump version to $NEW_VERSION" "Automated version bump for v$NEW_VERSION."
 
-          git fetch origin main --tags
-          RELEASE_SHA=""
           for _ in {1..180}; do
             PR_STATE="$(gh pr view "$PR_NUMBER" --json state -q '.state')"
             RELEASE_SHA="$(gh pr view "$PR_NUMBER" --json mergeCommit -q '.mergeCommit.oid // ""')"
