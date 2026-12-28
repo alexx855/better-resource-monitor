@@ -142,10 +142,16 @@ jobs:
         with:
           targets: x86_64-apple-darwin
 
+      - name: Match Tauri's deployment target for native dependencies
+        run: |
+          version=$(plutil -extract bundle.macOS.minimumSystemVersion raw src-tauri/tauri.conf.json)
+          echo "MACOSX_DEPLOYMENT_TARGET=$version" >> "$GITHUB_ENV"
+
       - name: Rust cache
         uses: swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926 # v2
         with:
           workspaces: './src-tauri -> target'
+          env-vars: MACOSX_DEPLOYMENT_TARGET
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Setup pnpm
@@ -158,11 +164,6 @@ jobs:
 
       - name: Install app build dependencies
         run: pnpm install --frozen-lockfile --filter better-resource-monitor
-
-      - name: Match Tauri's deployment target for native dependencies
-        run: |
-          version=$(plutil -extract bundle.macOS.minimumSystemVersion raw src-tauri/tauri.conf.json)
-          echo "MACOSX_DEPLOYMENT_TARGET=$version" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
