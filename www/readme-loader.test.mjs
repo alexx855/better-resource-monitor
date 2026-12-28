@@ -14,7 +14,7 @@ const hooks = registerHooks({
 const { collections } = await import("./src/content.config.ts");
 hooks.deregister();
 
-test("the README loader stores validated answers with inline punctuation and paragraph boundaries", async () => {
+test("the README loader extracts validated FAQ text with entities, punctuation and paragraph boundaries", async () => {
   const { loader, schema } = collections.homeBody;
   const requireAstro = createRequire(import.meta.resolve("astro"));
   const { createSatteriMarkdownProcessor } = requireAstro("@astrojs/markdown-satteri");
@@ -24,7 +24,10 @@ test("the README loader stores validated answers with inline punctuation and par
   await loader.load({
     async renderMarkdown(markdown) {
       const { code } = await renderer.render(markdown);
-      return { html: code.replaceAll("</p>\n<p>", "</p><p>") };
+      const html = code
+        .replaceAll("</p>\n<p>", "</p><p>")
+        .replace("reaches <strong>81%</strong>", 'reaches <strong title="usage > 80%">81% &amp; above</strong>');
+      return { html };
     },
     async parseData({ id, data }) {
       const parsed = schema.parse(data);
@@ -39,6 +42,6 @@ test("the README loader stores validated answers with inline punctuation and par
       },
     },
   });
-  assert.match(answers.get("en"), /81%, .*10 GB\..*available\. Alerts/);
+  assert.match(answers.get("en"), /reaches 81% & above, .*10 GB\..*available\. Alerts/);
   assert.match(answers.get("zh-cn"), /启用显示警告颜色后，.*81%，/);
 });

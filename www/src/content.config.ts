@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { siteMarketingLocales, type SiteMarketingLocale } from "./lib/translations";
 import { addExternalLinkTargets } from "./lib/site";
 
@@ -87,12 +88,15 @@ const homeReadmeLabels = {
   }
 >;
 
-function stripHtmlToText(html: string): string {
-  return html
-    .replace(/<\/?(?:p|br|li|blockquote|h[1-6]|pre)\b[^>]*>/gi, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+function faqAnswerText(html: string): string {
+  function readText(node: DefaultTreeAdapterTypes.Node): string {
+    if ("value" in node) return node.value;
+    if (!("childNodes" in node)) return "";
+    const text = node.childNodes.map(readText).join("");
+    return /^(p|br|li|blockquote|h[1-6]|pre)$/.test(node.nodeName) ? ` ${text} ` : text;
+  }
+
+  return readText(parseFragment(html)).replace(/\s+/g, " ").trim();
 }
 
 interface HtmlSection {
@@ -194,7 +198,7 @@ function parseHomeHtml(html: string, locale: SiteMarketingLocale, filename: stri
     alerts: {
       id: alertsSection.id,
       question: labels.alertsQuestion,
-      answer: stripHtmlToText(alertsSection.content),
+      answer: faqAnswerText(alertsSection.content),
       bodyHtml: alertsSection.content,
     },
     installation: {
