@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { eligible, publish, verifyAssets, withReceipt } from "./coordinate-release.mjs";
+import { auditRelease, eligible, publish, verifyAssets, withReceipt } from "./coordinate-release.mjs";
 import { requireEditable, storefronts, submitReview } from "./app-review.mjs";
 
 const version = "1.1.13";
@@ -85,18 +85,63 @@ test("rejection, missing assets, changed SHA or wrong Apple build fail the run",
   assert.equal(publishes, 0);
 });
 
-test("matching storefronts publish once and allow a Homebrew retry", async () => {
+test("audit stays read-only through review, publication and a Homebrew retry", async () => {
   const item = draft();
+  const snapshot = {
+    value: version, item, store: { ...store, state: "WAITING_FOR_REVIEW" },
+    versions: [old, old], latest: "v" + old, tagSha: "",
+    cask: { version: old, sha256: "4".repeat(64) },
+  };
   let publishes = 0;
-  for (let i = 0; i < 2; i++) {
-    const result = await publish(item, version, store, () => [version, version], r => {
-      publishes++;
-      r.draft = false;
-      return r;
-    });
-    assert.deepEqual(result, candidate);
-  }
+  const run = () => publish(item, version, snapshot.store, () => snapshot.versions, release => {
+    publishes++;
+    snapshot.latest = release.tag_name;
+    snapshot.tagSha = release.target_commitish;
+    release.draft = false;
+    return release;
+  });
+  assert.equal(await auditRelease(snapshot), "pending Apple distribution");
+  assert.equal(await run(), undefined);
+  snapshot.store = store;
+  snapshot.versions = [version, old];
+  assert.equal(await auditRelease(snapshot), "pending Apple distribution");
+  assert.equal(await run(), undefined);
+  snapshot.versions = [version, version];
+  snapshot.store = { ...store, buildId: "other" };
+  await assert.rejects(auditRelease(snapshot), /different build ID/);
+  await assert.rejects(run(), /different build ID/);
+  snapshot.store = store;
+  assert.equal(await auditRelease(snapshot), "pending GitHub publication");
+  await assert.rejects(auditRelease({ ...snapshot, cask: { version, sha256: candidate.zip } }), /Homebrew/);
+  await assert.rejects(auditRelease({ ...snapshot, tagSha: candidate.sha }), /tag/);
+  assert.equal(item.draft, true);
+  assert.equal(publishes, 0);
+
+  assert.deepEqual(await run(), candidate);
+  assert.equal(await auditRelease(snapshot), "pending Homebrew update");
+  assert.deepEqual(await run(), candidate);
   assert.equal(publishes, 1);
+  snapshot.cask = { version, sha256: candidate.dmg };
+  await assert.rejects(auditRelease(snapshot), /Homebrew/);
+  snapshot.cask.sha256 = candidate.zip;
+  await assert.rejects(auditRelease({ ...snapshot, latest: "v" + old }), /latest/);
+  await assert.rejects(auditRelease({ ...snapshot, tagSha: "0".repeat(40) }), /tag/);
+  await assert.rejects(auditRelease({ ...snapshot, versions: [old, version] }), /diverged/);
+  const before = structuredClone(snapshot);
+  assert.equal(await auditRelease(snapshot), "synchronized");
+  assert.deepEqual(snapshot, before);
+});
+
+test("legacy audit checks public versions and the ZIP without requiring an Apple receipt", async () => {
+  const snapshot = {
+    value: old, item: { ...draft(old), draft: false, body: "Legacy release" },
+    store, versions: [old, old], latest: "v" + old, tagSha: candidate.sha,
+    cask: { version: old, sha256: candidate.zip },
+  };
+  assert.equal(await auditRelease(snapshot), "synchronized");
+  await assert.rejects(auditRelease({ ...snapshot, versions: [old, version] }), /diverged/);
+  snapshot.cask.sha256 = candidate.dmg;
+  await assert.rejects(auditRelease(snapshot), /Homebrew/);
 });
 
 test("storefronts require the right app ID and bundle in both countries", async () => {

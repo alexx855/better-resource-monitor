@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       audit_only:
-        description: 'Read-only Apple and GitHub status check'
+        description: 'Check Apple, GitHub and Homebrew without publishing'
         type: boolean
         default: true
 

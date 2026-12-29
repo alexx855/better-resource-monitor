@@ -31,14 +31,25 @@ function release() {
   return found[0];
 }
 
-function caskMatches(value, digest) {
+function readCask() {
   const cask = read("Casks/better-resource-monitor.rb");
-  return cask.includes(`  version "${value}"`) && (!digest || cask.includes(`  sha256 "${digest}"`));
+  return {
+    version: cask.match(/^  version "(\d+\.\d+\.\d+)"$/m)?.[1],
+    sha256: cask.match(/^  sha256 "([a-f0-9]{64})"$/m)?.[1],
+  };
 }
 
-function checkTag(expected) {
+function caskMatches(value, digest, cask = readCask()) {
+  return cask.version === value && (!digest || cask.sha256 === digest);
+}
+
+function publicTagSha() {
   const ref = run("git", "ls-remote", "--refs", "origin", "refs/tags/" + tag);
-  assert.equal(ref.split(/\s/)[0], expected, "Unexpected public release tag");
+  return ref.split(/\s/)[0];
+}
+
+function checkTag(expected, actual = publicTagSha()) {
+  assert.equal(actual, expected, "Unexpected public release tag");
 }
 
 async function preflight() {
@@ -79,6 +90,14 @@ function draft() {
   });
 }
 
+function assetDigest(item, value, ext) {
+  const name = `Better-Resource-Monitor-${value}-macOS-universal.${ext}`;
+  const asset = item.assets.find(a => a.name === name);
+  assert.equal(asset?.state, "uploaded", "Missing " + name);
+  assert.match(asset.digest, /^sha256:[a-f0-9]{64}$/, "Invalid digest for " + name);
+  return asset.digest.slice("sha256:".length);
+}
+
 export function verifyAssets(item, candidate, value) {
   assert(eligible(value), "Legacy release assets are ineligible");
   assert.equal(item.tag_name, "v" + value);
@@ -90,10 +109,7 @@ export function verifyAssets(item, candidate, value) {
   assert.equal(item.assets.length, 2);
   for (const ext of ["zip", "dmg"]) {
     assert.match(candidate[ext], /^[a-f0-9]{64}$/);
-    const name = `Better-Resource-Monitor-${value}-macOS-universal.${ext}`;
-    const asset = item.assets.find(a => a.name === name);
-    assert.equal(asset?.state, "uploaded", "Missing " + name);
-    assert.equal(asset.digest, "sha256:" + candidate[ext], "Digest mismatch for " + name);
+    assert.equal(assetDigest(item, value, ext), candidate[ext], "Digest mismatch for " + ext);
   }
 }
 
@@ -115,13 +131,12 @@ async function submit() {
   await submitReview(version, candidate, notes);
 }
 
-export async function publish(item, value, store, lookup, publishDraft) {
+async function readyCandidate(item, value, store, lookup) {
   assert(eligible(value), "Cannot publish a legacy release");
   const receipt = item.body.match(receiptPattern);
   assert(receipt, "Incomplete release. Check both build jobs and App Review submission");
   const candidate = JSON.parse(receipt[1]);
   verifyAssets(item, candidate, value);
-  console.log("App Store Connect", value, store?.state);
   if (!checkBuild(store, candidate)) return;
   const versions = await lookup();
   assert.equal(versions.length, 2);
@@ -130,10 +145,47 @@ export async function publish(item, value, store, lookup, publishDraft) {
     console.log("Waiting for both storefronts");
     return;
   }
+  return candidate;
+}
+
+export async function publish(item, value, store, lookup, publishDraft) {
+  console.log("App Store Connect", value, store?.state);
+  const candidate = await readyCandidate(item, value, store, lookup);
+  if (!candidate) return;
   const live = item.draft ? publishDraft(item, candidate) : item;
   assert.equal(live.draft, false);
   verifyAssets(live, candidate, value);
   return candidate;
+}
+
+export async function auditRelease({ value, item, store, versions, latest, tagSha, cask }) {
+  assert(item, "Release draft missing");
+  let zip;
+  if (eligible(value)) {
+    const candidate = await readyCandidate(item, value, store, () => versions);
+    if (item.draft) {
+      checkTag("", tagSha);
+      assert.notEqual(latest, item.tag_name, "Draft already listed as latest");
+      assert.equal("v" + cask.version, latest, "Homebrew differs from the public GitHub release");
+      return candidate ? "pending GitHub publication" : "pending Apple distribution";
+    }
+    assert(candidate, "GitHub is public before Apple distribution");
+    checkTag(candidate.sha, tagSha);
+    zip = candidate.zip;
+  } else {
+    // Releases before 1.1.13 have no paired-build receipt.
+    assert.equal(item.tag_name, "v" + value, "Unexpected legacy release");
+    assert.equal(store?.state, "READY_FOR_DISTRIBUTION", "Legacy release unavailable on Apple");
+    assert.deepEqual(versions, [value, value], "Public versions have diverged");
+    assert.match(tagSha, /^[a-f0-9]{40}$/, "Missing public release tag");
+    zip = assetDigest(item, value, "zip");
+  }
+  assert.equal(item.draft, false);
+  assert.equal(item.prerelease, false);
+  assert.equal(latest, "v" + value, "GitHub latest differs from the release");
+  if (cask.version?.localeCompare(value, "en", { numeric: true }) < 0) return "pending Homebrew update";
+  assert(caskMatches(value, zip, cask), "Homebrew version or ZIP SHA-256 mismatch");
+  return "synchronized";
 }
 
 async function monitor() {
@@ -164,8 +216,18 @@ async function main(command) {
     const store = await appleVersion(version);
     console.log("Apple", version, store?.state, store?.number, store?.releaseType);
     if (store) console.log("Locales", (await localizations(store.id)).map(l => l.attributes.locale));
-    console.log("GitHub", github("releases/latest").tag_name);
-    await storefronts(identifier);
+    const latest = github("releases/latest");
+    const cask = readCask();
+    console.log("GitHub", latest.tag_name, "Homebrew", cask.version);
+    const result = await auditRelease({
+      value: version, item: latest.tag_name === tag ? latest : release(), store,
+      versions: await storefronts(identifier), latest: latest.tag_name, tagSha: publicTagSha(), cask,
+    });
+    if (result === "synchronized") console.log("Release audit", tag, result);
+    else {
+      console.warn("::warning::Release audit", tag, result);
+      process.exitCode = 2;
+    }
     return;
   }
   if (command === "monitor") return monitor();
@@ -179,7 +241,8 @@ async function main(command) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv[2]).catch(error => {
-    console.error("::error::" + error.message);
+    const prefix = process.argv[2] === "audit" && error.code === "ERR_ASSERTION" ? "Release audit discrepancy: " : "";
+    console.error("::error::" + prefix + error.message);
     process.exitCode = 1;
   });
 }
