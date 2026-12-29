@@ -90,14 +90,14 @@ const faqItems = [
 
     <section class="comparison-grid" aria-label={copy.heading}>
       {comparisons.map((comparison) => (
-        <a class="comparison-card content-panel" href={comparison.href}>
+        <article class="comparison-card content-panel">
           <h2 class="card-title">{comparison.title}</h2>
           <p class="card-description">{comparison.description}</p>
-          <span class="card-link">
-            {copy.cardLabel}
+          <a class="card-link" href={comparison.href}>
+            <span>{copy.cardLabel}<span class="sr-only">: {comparison.title}</span></span>
             <svg xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </span>
-        </a>
+          </a>
+        </article>
       ))}
     </section>
 
@@ -113,12 +113,12 @@ const faqItems = [
   }
 
   .comparison-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     min-block-size: 0;
     padding: var(--space-5);
-    text-decoration: none;
   }
 
   @media (min-width: 820px) {
@@ -134,8 +134,14 @@ const faqItems = [
       grid-template-rows: subgrid;
     }
 
-    .card-link {
+    a.card-link {
       justify-self: start;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .comparison-card:has(.card-link:hover) {
+      background: var(--c-surface-alt);
     }
   }
 
@@ -147,14 +153,24 @@ const faqItems = [
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .comparison-card:hover {
-        background: var(--c-surface-alt);
+      .comparison-card:has(.card-link:hover) {
         transform: translateY(-2px);
       }
     }
 
-    .comparison-card:active {
+    .comparison-card:has(.card-link:active) {
       transform: scale(0.985);
+    }
+  }
+
+  @supports selector(:has(*)) {
+    .comparison-card:has(.card-link:focus-visible) {
+      outline: var(--border-width-thick) solid var(--c-brand);
+      outline-offset: 2px;
+    }
+
+    .comparison-card:has(.card-link:focus-visible) .card-link:focus-visible {
+      outline: none;
     }
   }
 
@@ -171,7 +187,8 @@ const faqItems = [
     line-height: 1.6;
   }
 
-  .card-link {
+  a.card-link {
+    position: static;
     color: var(--c-on-brand);
     background-color: var(--c-brand);
     font-weight: 700;
@@ -186,5 +203,16 @@ const faqItems = [
     align-items: center;
     gap: var(--space-1);
     line-height: 1.3;
+  }
+
+  a.card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  a.card-link:hover,
+  a.card-link:active {
+    transform: none;
   }
 </style>

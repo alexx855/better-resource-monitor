@@ -292,7 +292,12 @@ faqItems.splice(notBestFitIndex + 1, 0, {
 
     .copy-button[data-failed] {
       background: var(--c-surface-alt);
-      color: var(--c-brand);
+      color: var(--c-text);
+    }
+
+    .copy-button[data-failed]:not(:focus-visible) {
+      outline: var(--border-width) solid var(--c-brand);
+      outline-offset: calc(-1 * var(--border-width));
     }
 
     @media (prefers-reduced-motion: reduce) {
