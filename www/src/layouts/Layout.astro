@@ -162,12 +162,12 @@ const footerPages = [
         --astro-code-token-constant: var(--c-text);
         --astro-code-token-string: var(--c-text);
         --astro-code-token-comment: var(--c-text-muted);
-        --astro-code-token-keyword: var(--c-brand);
+        --astro-code-token-keyword: color-mix(in srgb, var(--c-brand) 68%, var(--c-text));
         --astro-code-token-parameter: var(--c-text-dim);
         --astro-code-token-function: var(--c-text);
         --astro-code-token-string-expression: var(--c-text);
         --astro-code-token-punctuation: var(--c-text-muted);
-        --astro-code-token-link: var(--c-brand);
+        --astro-code-token-link: color-mix(in srgb, var(--c-brand) 68%, var(--c-text));
 
         /* Spacing — 4px / 8px geometric rhythm */
         --space-1: 4px;
@@ -188,7 +188,7 @@ const footerPages = [
         /* Layout */
         --content-max-width: 1039px;
         --max-width: calc(var(--content-max-width) + var(--sheet-pad-x) * 2);
-        --touch-target: 44px;
+        --touch-target: 48px;
         --border-width: 1px;
         --border-width-thick: 4px;
 
@@ -449,6 +449,7 @@ const footerPages = [
       /* Lists — square orange marker distinct from FAQ disclosure chevrons */
       ul {
         list-style: none;
+        list-style-type: "";
         margin: 0 0 var(--space-4);
         padding-inline-start: 0;
         color: var(--c-text-dim);
@@ -1159,15 +1160,59 @@ const footerPages = [
           min-block-size: var(--touch-target);
         }
 
-        a.footer-link:not(:has(img)) {
+        .site-footer__inner {
+          row-gap: var(--space-6);
+        }
+
+        .footer-links {
+          row-gap: var(--space-6);
+          column-gap: var(--space-4);
+        }
+
+        a.footer-link:not(:has(img)),
+        thead th a:not(:has(img)),
+        a.not-found-home:not(:has(img)) {
           position: relative;
         }
 
         a.footer-link:not(:has(img))::after {
           content: "";
           position: absolute;
-          inset-block: -8px;
-          inset-inline: -4px;
+          inset-block: -15px;
+          inset-inline: -6px;
+        }
+
+        thead th a:not(:has(img))::after {
+          content: "";
+          position: absolute;
+          inset-block: -16px;
+          inset-inline: -12px;
+        }
+
+        a.not-found-home:not(:has(img))::after {
+          content: "";
+          position: absolute;
+          inset-block: -15px;
+          inset-inline: -8px;
+        }
+      }
+
+      @media (forced-colors: active) {
+        a:not(:has(img)):not(.comparison-card) {
+          text-decoration: underline;
+          text-underline-offset: 0.16em;
+        }
+
+        .copy-button,
+        .content-panel,
+        pre,
+        pre.astro-code {
+          border: var(--border-width) solid ButtonBorder;
+        }
+
+        ul > li::before,
+        .faq-disclosure > summary::before {
+          background-color: CanvasText;
         }
       }
     </style>
@@ -1182,15 +1227,15 @@ const footerPages = [
     </header>
     <div class="page-frame">
       {!isHome && (
-        <div class="container subpage-brand">
-          <a class="brand-lockup-link" href={homeUrl} aria-label={labels.backToHome}>
+        <nav class="container subpage-brand" aria-label={labels.backToHome}>
+          <a class="brand-lockup-link" href={homeUrl}>
             <BrandMark compact />
             <span class="brand-lockup__text">
               <span class="brand-lockup__title"><Fragment set:html={heroTitleHtml} /></span>
               <span class="brand-lockup__tagline"><Fragment set:html={heroTaglineHtml} /></span>
             </span>
           </a>
-        </div>
+        </nav>
       )}
       <slot />
     </div>

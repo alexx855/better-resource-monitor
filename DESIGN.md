@@ -56,7 +56,7 @@ All colors live as CSS custom properties in `:root` inside [`Layout.astro`](www/
 
 ### Syntax Highlighting (`--astro-code-*`)
 
-`www/astro.config.mjs` uses Shiki's `'css-variables'` theme so rendered HTML contains zero inline hex literals. Declare `--astro-code-foreground: var(--c-text)`, `--astro-code-background: var(--c-surface)`, `--astro-code-token-keyword: var(--c-brand)`, `--astro-code-token-string: var(--c-text)`, `--astro-code-token-comment: var(--c-text-muted)`, and `--astro-code-token-punctuation: var(--c-text-muted)` inside `:root` so `<pre class="astro-code">` code blocks sit visibly on `#1b2124` over the `#121618` ground with strictly the 3 palette colors + white.
+`www/astro.config.mjs` uses Shiki's `'css-variables'` theme so rendered HTML contains zero inline hex literals. Declare `--astro-code-foreground: var(--c-text)`, `--astro-code-background: var(--c-surface)`, `--astro-code-token-keyword: color-mix(in srgb, var(--c-brand) 68%, var(--c-text))`, `--astro-code-token-string: var(--c-text)`, `--astro-code-token-comment: var(--c-text-muted)`, and `--astro-code-token-punctuation: var(--c-text-muted)` inside `:root` so `<pre class="astro-code">` code blocks sit visibly on `#1b2124` over the `#121618` ground with strictly the 3 palette colors + white.
 
 ---
 

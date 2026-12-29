@@ -39,7 +39,7 @@ const ICON_SIZE = 128;
 
 const COLORS = {
   primaryFill: "#d14715",
-  primarySubText: "rgba(255, 255, 255, 0.86)",
+  primarySubText: "#ffffff",
   secondaryFill: "#1b2124",
   secondarySubText: "#c1c5c7",
   ink: "#ffffff",
