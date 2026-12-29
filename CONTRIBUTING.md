@@ -54,7 +54,9 @@ and the same public version in Spain and the US. Publishing the draft creates
 the final tag. The workflow verifies the tag, downloads the public ZIP, checks
 its SHA-256, merges the cask PR after CI and verifies the merged cask.
 
-- Run Publish manually with `audit_only` enabled for read-only diagnostics.
+- Run Publish manually with `audit_only` enabled to check Apple, GitHub and
+  the Homebrew cask without publishing. Only a synchronized release passes
+  (exit 0). A pending step exits 2. A mismatch or failed check exits 1.
   Disable it to retry the gate immediately. Actions reports failures for
   rejected builds, mismatches and failed jobs. Enable workflow failure
   notifications for this repository.
